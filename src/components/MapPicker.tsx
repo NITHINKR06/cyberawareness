@@ -67,7 +67,7 @@ export default function MapPicker({ onLocationSelect, onClose }: MapPickerProps)
             setIsSearching(false);
             return;
           }
-        } catch (postalError) {
+        } catch {
           console.log('Postal API search failed, trying fallback');
         }
       }

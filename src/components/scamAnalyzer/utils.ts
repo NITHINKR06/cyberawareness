@@ -15,7 +15,7 @@ export const validateBasicInput = (type: 'text' | 'url', content: string): { isV
       if (content.length > 2000) {
         return { isValid: false, error: 'URL is too long (maximum 2000 characters)' };
       }
-    } catch (e) {
+    } catch {
       return { isValid: false, error: 'Invalid URL format. Please enter a valid URL starting with http:// or https://' };
     }
   } else {
