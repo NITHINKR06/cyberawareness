@@ -1,23 +1,27 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { FirebaseAuthProvider as AuthProvider } from '../contexts/FirebaseAuthContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
-import Auth from '../components/Auth';
-import Dashboard from '../components/Dashboard';
-import LearningModules from '../components/LearningModules';
-import Achievements from '../components/Achievements';
-import ReportScam from '../components/ReportScam';
 import ScamAnalyzer from '../components/ScamAnalyzer';
-import SecuritySandbox from '../components/SecuritySandbox';
-import TimeMachine from '../components/TimeMachine';
-import TimeMachinePage from '../pages/TimeMachinePage';
-import UserProfile from '../components/UserProfile';
-import Settings from '../components/Settings';
 import AppLayout from '../components/AppLayout';
 import PublicLayout from '../components/PublicLayout';
-import Community from '../components/Community';
-import AdminPanel from '../admin/AdminPanel';
-import FirebaseAdminLogin from '../components/FirebaseAdminLogin';
-import FirebaseAdminRegister from '../components/FirebaseAdminRegister';
+
+const Auth = lazy(() => import('../components/Auth'));
+const Dashboard = lazy(() => import('../components/Dashboard'));
+const LearningModules = lazy(() => import('../components/LearningModules'));
+const Achievements = lazy(() => import('../components/Achievements'));
+const ReportScam = lazy(() => import('../components/ReportScam'));
+const SecuritySandbox = lazy(() => import('../components/SecuritySandbox'));
+const TimeMachine = lazy(() => import('../components/TimeMachine'));
+const TimeMachinePage = lazy(() => import('../pages/TimeMachinePage'));
+const UserProfile = lazy(() => import('../components/UserProfile'));
+const Settings = lazy(() => import('../components/Settings'));
+const Community = lazy(() => import('../components/Community'));
+const AdminPanel = lazy(() => import('../admin/AdminPanel'));
+const FirebaseAdminLogin = lazy(() => import('../components/FirebaseAdminLogin'));
+const FirebaseAdminRegister = lazy(() => import('../components/FirebaseAdminRegister'));
+
+const routeLoading = <p role="status" className="p-6 text-center">Loading page…</p>;
 
 export const router = createBrowserRouter([
   // Public routes - accessible without login
@@ -35,15 +39,15 @@ export const router = createBrowserRouter([
       },
       {
         path: 'modules',
-        element: <LearningModules />,
+        element: <Suspense fallback={routeLoading}><LearningModules /></Suspense>,
       },
       {
         path: 'community',
-        element: <Community />,
+        element: <Suspense fallback={routeLoading}><Community /></Suspense>,
       },
       {
         path: 'timemachine',
-        element: <TimeMachine />,
+        element: <Suspense fallback={routeLoading}><TimeMachine /></Suspense>,
       },
     ],
   },
@@ -55,23 +59,23 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Dashboard />,
+        element: <Suspense fallback={routeLoading}><Dashboard /></Suspense>,
       },
       {
         path: 'dashboard',
-        element: <Dashboard />,
+        element: <Suspense fallback={routeLoading}><Dashboard /></Suspense>,
       },
       {
         path: 'modules',
-        element: <LearningModules />,
+        element: <Suspense fallback={routeLoading}><LearningModules /></Suspense>,
       },
       {
         path: 'achievements',
-        element: <Achievements />,
+        element: <Suspense fallback={routeLoading}><Achievements /></Suspense>,
       },
       {
         path: 'report',
-        element: <ReportScam />,
+        element: <Suspense fallback={routeLoading}><ReportScam /></Suspense>,
       },
       {
         path: 'analyzer',
@@ -79,23 +83,23 @@ export const router = createBrowserRouter([
       },
       {
         path: 'sandbox',
-        element: <SecuritySandbox />,
+        element: <Suspense fallback={routeLoading}><SecuritySandbox /></Suspense>,
       },
       {
         path: 'timemachine',
-        element: <TimeMachine />,
+        element: <Suspense fallback={routeLoading}><TimeMachine /></Suspense>,
       },
       {
         path: 'profile',
-        element: <UserProfile />,
+        element: <Suspense fallback={routeLoading}><UserProfile /></Suspense>,
       },
       {
         path: 'settings',
-        element: <Settings />,
+        element: <Suspense fallback={routeLoading}><Settings /></Suspense>,
       },
       {
         path: 'community',
-        element: <Community />,
+        element: <Suspense fallback={routeLoading}><Community /></Suspense>,
       },
     ],
   },
@@ -129,26 +133,26 @@ export const router = createBrowserRouter([
   // Auth routes
   {
     path: '/auth',
-    element: <ThemeProvider><AuthProvider><Auth /></AuthProvider></ThemeProvider>,
+    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><Auth /></Suspense></AuthProvider></ThemeProvider>,
   },
   
   // Admin routes
   {
     path: '/admin/login',
-    element: <ThemeProvider><AuthProvider><FirebaseAdminLogin /></AuthProvider></ThemeProvider>,
+    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><FirebaseAdminLogin /></Suspense></AuthProvider></ThemeProvider>,
   },
   {
     path: '/admin/register',
-    element: <ThemeProvider><AuthProvider><FirebaseAdminRegister /></AuthProvider></ThemeProvider>,
+    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><FirebaseAdminRegister /></Suspense></AuthProvider></ThemeProvider>,
   },
   {
     path: '/admin/*',
-    element: <ThemeProvider><AuthProvider><AdminPanel /></AuthProvider></ThemeProvider>,
+    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><AdminPanel /></Suspense></AuthProvider></ThemeProvider>,
   },
   
   // Standalone routes
   {
     path: '/timemachine-standalone',
-    element: <ThemeProvider><AuthProvider><TimeMachinePage /></AuthProvider></ThemeProvider>,
+    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><TimeMachinePage /></Suspense></AuthProvider></ThemeProvider>,
   },
 ]);
