@@ -88,8 +88,7 @@ export default function UrlAnalysisResult({ result }: UrlAnalysisResultProps) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <InfoRow label="IP address" value={result.domain?.ip || 'Hidden'} mono />
           <InfoRow label="Registrar" value={result.domain?.registrar || 'Unknown'} />
-          <InfoRow label="Server country" value={result.domain?.country || 'Unknown'} />
-          <InfoRow label="Last scan" value={result.scannedAt ? new Date(result.scannedAt).toLocaleString() : 'Unknown'} />
+          <InfoRow label="Last scan" value={result.scanDate ? new Date(result.scanDate).toLocaleString() : 'Unknown'} />
         </div>
         <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">{selectedCopy}</p>
       </section>
@@ -142,7 +141,6 @@ export default function UrlAnalysisResult({ result }: UrlAnalysisResultProps) {
           <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Domain & hosting</h3>
           <InfoRow label="Domain Age" value={result.domain?.age ? `${result.domain.age} days` : 'Unknown'} />
           <InfoRow label="Registrar" value={result.domain?.registrar || 'Unknown'} />
-          <InfoRow label="Nameservers" value={result.domain?.nameServers?.join(', ') || 'Unknown'} />
           <InfoRow label="Page Title" value={result.page?.title || 'No title detected'} />
         </div>
 
