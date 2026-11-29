@@ -37,13 +37,10 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       
-      # Auto-links Frontend URL for CORS
+      # Public frontend origin, including https:// and no trailing slash
       - key: FRONTEND_URL
-        fromService:
-          type: web
-          name: cyberawareness-frontend
-          property: host
-      
+        sync: false
+
       # OPTIONAL: AI Services & Keys (Set in Render Dashboard if used)
       - key: GEMINI_API_KEY
         sync: false
@@ -71,9 +68,6 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      # Auto-links Backend URL to Vite frontend
+      # Public backend URL, including https:// and ending in /api
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: cyberawareness-backend
-          property: host
+        sync: false

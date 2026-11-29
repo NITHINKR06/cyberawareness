@@ -418,9 +418,10 @@ vercel --prod   # Production deploy
 # MONGODB_URI, FIREBASE_ADMIN_*, HUGGINGFACE_API_KEY, JWT_SECRET, SESSION_SECRET
 ```
 
-- Built-in keep-alive to prevent server sleep
-- MongoDB connection retry logic included
-- See [`md/RENDER_DEPLOYMENT.md`](md/RENDER_DEPLOYMENT.md) for full guide
+- Set `FRONTEND_URL` on the backend to the public frontend origin, such as `https://your-frontend.onrender.com`, with no trailing slash.
+- Set `VITE_API_URL` on the static site to the public backend API base, such as `https://your-backend.onrender.com/api`, with no trailing slash. Rebuild the static site after changing this value.
+- For an existing Blueprint, update both values on the corresponding services in the Render dashboard.
+- Verify the backend at `/api/health`, then open the deployed frontend and check that its API requests use the public backend URL.
 
 ### Manual / PM2
 
