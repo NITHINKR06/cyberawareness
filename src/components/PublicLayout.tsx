@@ -120,7 +120,7 @@ export default function PublicLayout() {
                   <span>{t('auth.signIn')}</span>
                 </button>
                 <button
-                  onClick={() => navigate('/auth')}
+                  onClick={() => navigate('/auth?mode=register')}
                   className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm bg-gradient-to-r from-cyan-500 to-indigo-500 text-white hover:from-cyan-600 hover:to-indigo-600 transition-all"
                 >
                   <UserPlus className="w-4 h-4" />
@@ -182,7 +182,7 @@ export default function PublicLayout() {
                 </button>
                 <button
                   onClick={() => {
-                    navigate('/auth');
+                    navigate('/auth?mode=register');
                     setMobileMenuOpen(false);
                   }}
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium text-sm bg-gradient-to-r from-cyan-500 to-indigo-500 text-white hover:from-cyan-600 hover:to-indigo-600 transition-all"
@@ -215,7 +215,7 @@ export default function PublicLayout() {
               </div>
             </div>
             <button
-              onClick={() => navigate('/auth')}
+              onClick={() => navigate('/auth?mode=register')}
               className="px-4 py-2 rounded-lg font-medium bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 whitespace-nowrap"
             >
               {t('publicLayout.signUpFree', 'Sign Up Free')}
