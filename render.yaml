@@ -3,15 +3,11 @@ services:
   - type: web
     name: cyberawareness-backend
     env: node
-    region: oregon  # Choose region closest to your users
-    plan: starter  # Free tier, upgrade to standard for production
+    region: oregon
+    plan: free
     
     # Build configuration
-    buildCommand: |
-      npm install &&
-      npm install -g puppeteer &&
-      apt-get update &&
-      apt-get install -y chromium chromium-sandbox libx11-xcb1 libxcomposite1 libxcursor1 libxdamage1 libxi6 libxtst6 libnss3 libcups2 libxss1 libxrandr2 libasound2 libpangocairo-1.0-0 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 || true
+    buildCommand: npm install
     
     # Start command
     startCommand: npm run server
@@ -63,15 +59,8 @@ services:
       
       - key: PHISHTANK_API_KEY
         sync: false
-      
-      # Puppeteer Configuration
-      - key: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
-        value: true
-      
-      - key: PUPPETEER_EXECUTABLE_PATH
-        value: /usr/bin/chromium
 
-  # 2. Frontend Static Site
+  # 2. Frontend Static Site (Always 100% Free on Render)
   - type: web
     name: cyberawareness-frontend
     env: static
