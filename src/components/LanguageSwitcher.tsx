@@ -39,7 +39,7 @@ export default function LanguageSwitcher() {
     closeAndFocusTrigger();
   };
 
-  const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
+  const currentLanguage = languages.find(lang => lang.code === i18n.resolvedLanguage) || languages[0];
 
   return (
     <div
@@ -85,15 +85,15 @@ export default function LanguageSwitcher() {
             <button
               key={language.code}
               onClick={() => handleLanguageChange(language.code)}
-              className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 flex items-center justify-between transition-colors duration-150 ${i18n.language === language.code ? 'bg-indigo-50 dark:bg-indigo-900/20' : ''
+              className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 flex items-center justify-between transition-colors duration-150 ${currentLanguage.code === language.code ? 'bg-indigo-50 dark:bg-indigo-900/20' : ''
                 }`}
               type="button"
-              aria-pressed={i18n.language === language.code}
+              aria-pressed={currentLanguage.code === language.code}
             >
               <div className="flex items-center gap-3">
                 <span className="text-2xl leading-none">{language.flag}</span>
                 <div>
-                  <div className={`font-medium ${i18n.language === language.code
+                  <div className={`font-medium ${currentLanguage.code === language.code
                       ? 'text-indigo-600 dark:text-indigo-400'
                       : 'text-slate-900 dark:text-white'
                     }`}>
@@ -102,7 +102,7 @@ export default function LanguageSwitcher() {
                   <div className="text-xs text-slate-500 dark:text-slate-400">{language.name}</div>
                 </div>
               </div>
-              {i18n.language === language.code && (
+              {currentLanguage.code === language.code && (
                 <Check className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
               )}
             </button>
