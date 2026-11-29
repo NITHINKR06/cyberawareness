@@ -77,10 +77,10 @@ describe('User Input Validation', () => {
   describe('Password Validation', () => {
     it('should accept strong passwords', () => {
       const strongPasswords = [
-        'Password123!',
+        'Cedar7!Orbit9',
         'MyStr0ng#Pass',
-        'SecureP@ssw0rd',
-        'ComplexP@ss1!'
+        'Quartz8!River',
+        'Velvet4#Comet'
       ];
       
       strongPasswords.forEach(password => {
@@ -94,28 +94,29 @@ describe('User Input Validation', () => {
     it('should reject weak passwords', () => {
       const weakPasswords = [
         { input: '', expected: 'Password is required' },
-        { input: '123456', expected: 'Password must be at least 8 characters long' },
+        { input: '123456', expected: 'Password must be at least 12 characters long' },
         { input: 'password', expected: 'Password must contain at least one uppercase letter' },
         { input: 'PASSWORD', expected: 'Password must contain at least one lowercase letter' },
         { input: 'Password', expected: 'Password must contain at least one number' },
-        { input: 'Password123', expected: 'Password must contain at least one special character' },
-        { input: 'Password123!', expected: 'Password is too common, please choose a stronger password' }
+        { input: 'Cedar7Orbit9', expected: /^Password must contain at least one special character/ },
+        { input: 'Password123', expected: 'Password is too common, please choose a stronger password' },
+        { input: 'Password123!', expected: 'Password contains common patterns that are easy to guess' }
       ];
       
       weakPasswords.forEach(({ input, expected }) => {
         const result = validateUserInput.password(input);
         expect(result.isValid).toBe(false);
-        expect(result.errors).toContain(expected);
+        expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(expected)]));
       });
     });
     
     it('should calculate password strength correctly', () => {
       const testCases = [
         { password: '123456', expectedLevel: 0 },
-        { password: 'password', expectedLevel: 1 },
-        { password: 'Password', expectedLevel: 2 },
+        { password: 'password', expectedLevel: 2 },
+        { password: 'Password', expectedLevel: 3 },
         { password: 'Password123', expectedLevel: 3 },
-        { password: 'Password123!', expectedLevel: 4 },
+        { password: 'Password123!', expectedLevel: 5 },
         { password: 'MyStr0ng#Pass!', expectedLevel: 5 }
       ];
       
@@ -157,7 +158,7 @@ describe('User Input Validation', () => {
       });
     });
     
-    it('should warn about suspicious URLs', () => {
+    it('should reject shortened URLs with a warning', () => {
       const suspiciousUrls = [
         'https://bit.ly/short',
         'https://tinyurl.com/abc123',
@@ -166,7 +167,7 @@ describe('User Input Validation', () => {
       
       suspiciousUrls.forEach(url => {
         const result = validateUserInput.url(url);
-        expect(result.isValid).toBe(true);
+        expect(result.isValid).toBe(false);
         expect(result.errors).toContain('Warning: This appears to be a shortened URL. Proceed with caution.');
       });
     });

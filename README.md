@@ -439,9 +439,7 @@ pm2 save && pm2 startup
 npm run test:all              # Run all test suites
 npm run test:validation       # Input validation tests
 npm run test:security         # Security middleware tests
-npm run test:quick            # Quick security smoke test
-npm run test:server           # Server security test
-npm run test:manual           # Manual testing guide
+npm run test:validation:debug # Print validation diagnostics
 ```
 
 **Coverage areas:** input sanitization · XSS/CSRF/NoSQL injection · API security · auth & authorization
