@@ -1,230 +1,70 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/FirebaseAuthContext';
-import { useTheme } from '../contexts/ThemeContext';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { BookOpen, Clock, LogIn, MessageSquare, Search } from 'lucide-react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import {
-  Shield,
-  Search,
-  Clock,
-  BookOpen,
-  MessageSquare,
-  Menu,
-  X,
-  LogIn,
-  UserPlus,
-  Bell,
-  PartyPopper
-} from 'lucide-react';
+import { useAuth } from '../contexts/FirebaseAuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function PublicLayout() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const { isDark } = useTheme();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // If user is logged in, redirect to main app
-  if (user) {
-    navigate('/app/dashboard');
-    return null;
-  }
-
-  const publicNavigation = [
-    { id: 'analyzer', name: t('nav.scamAnalyzer'), icon: Search, path: '/analyzer', color: 'from-violet-500 to-purple-600' },
-    { id: 'modules', name: t('modules.title'), icon: BookOpen, path: '/modules', color: 'from-emerald-500 to-teal-600' },
-    { id: 'community', name: t('nav.community'), icon: MessageSquare, path: '/community', color: 'from-purple-500 to-pink-500' },
-    { id: 'timemachine', name: t('nav.timeMachine'), icon: Clock, path: '/timemachine', color: 'from-amber-500 to-orange-600' },
-  ] as const;
-
-  const isActiveRoute = (path: string) => {
-    return location.pathname === path;
-  };
+  const navigation = [
+    { label: t('guestDemo.analyze'), icon: Search, path: '/analyzer' },
+    { label: t('nav.learn'), icon: BookOpen, path: '/modules' },
+    { label: t('nav.timeMachine'), icon: Clock, path: '/timemachine' },
+    { label: t('nav.community'), icon: MessageSquare, path: '/community' },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 relative overflow-x-hidden transition-colors duration-300">
-      {/* Animated background elements */}
-      <div className="fixed inset-0 opacity-30 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 -left-4 w-96 h-96 bg-purple-400/30 dark:bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-0 -right-4 w-96 h-96 bg-cyan-400/30 dark:bg-cyan-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-96 h-96 bg-indigo-400/30 dark:bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 px-3 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
+          <Link to="/analyzer" className="col-start-1 row-start-1 flex h-14 w-fit items-center gap-2 rounded-md font-black tracking-wide">
+            <img src="/WalrusLogo.png" alt="" width="32" height="32" className="size-8 object-contain" />
+            WALRUS
+          </Link>
 
-      <nav className="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 sm:h-20">
-            {/* Logo Section */}
-            <div className="flex items-center flex-shrink-0">
-              <button
-                onClick={() => navigate('/analyzer')}
-                className="flex items-center gap-2 sm:gap-3"
+          <nav aria-label={t('guestDemo.navigation')} className="col-span-2 col-start-1 row-start-2 grid grid-cols-4 border-t border-slate-100 dark:border-slate-800 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:gap-2 lg:border-0">
+            {navigation.map(({ label, icon: Icon, path }) => (
+              <NavLink
+                key={path}
+                to={path}
+                className={({ isActive }) => `flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-xs font-semibold leading-tight sm:px-3 sm:text-sm lg:flex-row lg:gap-2 lg:whitespace-nowrap ${
+                  isActive
+                    ? 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
               >
-                <div className="bg-gradient-to-br from-cyan-500 to-indigo-600 p-2 sm:p-3 rounded-xl">
-                  <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                </div>
-                <div className="hidden sm:block">
-                  <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-400 dark:to-indigo-400 bg-clip-text text-transparent">
-                    WALRUS
-                  </h1>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wide">SECURITY SUITE</p>
-                </div>
-              </button>
-            </div>
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
 
-            {/* Main Navigation - Desktop */}
-            <div className="hidden lg:flex items-center gap-2 flex-1 justify-center max-w-2xl">
-              {publicNavigation.map((item) => {
-                const Icon = item.icon;
-                const isActive = isActiveRoute(item.path);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => navigate(item.path)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${
-                      isActive
-                        ? `bg-gradient-to-r ${item.color} text-white`
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Section */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Utility Controls */}
-              {/* <div className="flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
-                <LanguageSwitcher />
-                <button
-                  onClick={toggleTheme}
-                  aria-label="Toggle theme"
-                  className="p-2 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  {isDark ? <Moon className="w-4 h-4 sm:w-5 sm:h-5" /> : <Sun className="w-4 h-4 sm:w-5 sm:h-5" />}
-                </button>
-              </div> */}
-
-              {/* Auth Buttons - Desktop */}
-              <div className="hidden md:flex items-center gap-2">
-                <button
-                  onClick={() => navigate('/auth')}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>{t('auth.signIn')}</span>
-                </button>
-                <button
-                  onClick={() => navigate('/auth?mode=register')}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm bg-gradient-to-r from-cyan-500 to-indigo-500 text-white hover:from-cyan-600 hover:to-indigo-600 transition-all"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>{t('auth.signUp')}</span>
-                </button>
-              </div>
-
-              {/* Mobile Menu Button */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-            </div>
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 lg:col-start-3">
+            {user ? (
+              <Link to="/app/dashboard" className="rounded-md px-2 py-2 text-sm font-semibold hover:underline">
+                {t('nav.dashboard')}
+              </Link>
+            ) : (
+              <>
+                <Link to="/auth?mode=register" className="hidden rounded-md px-2 py-2 text-sm font-semibold text-slate-600 hover:underline sm:inline dark:text-slate-300">
+                  {t('auth.signUp')}
+                </Link>
+                <Link to="/auth" className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+                  <LogIn className="size-4" aria-hidden="true" />
+                  {t('auth.signIn')}
+                </Link>
+              </>
+            )}
           </div>
         </div>
+      </header>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden absolute inset-x-0 top-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-lg">
-            <div className="px-4 py-4 space-y-4 max-h-[calc(100vh-80px)] overflow-y-auto">
-              {/* Navigation Links */}
-              <div className="space-y-2">
-                {publicNavigation.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = isActiveRoute(item.path);
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        navigate(item.path);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium text-sm transition-colors ${
-                        isActive
-                          ? `bg-gradient-to-r ${item.color} text-white`
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Auth Buttons - Mobile */}
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                <button
-                  onClick={() => {
-                    navigate('/auth');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <LogIn className="w-4 h-4" />
-                  <span>{t('auth.signIn')}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    navigate('/auth?mode=register');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium text-sm bg-gradient-to-r from-cyan-500 to-indigo-500 text-white hover:from-cyan-600 hover:to-indigo-600 transition-all"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>{t('publicLayout.signUpFree', 'Sign Up Free')}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* Sign Up Banner */}
-      <div className="relative z-10 bg-gradient-to-r from-cyan-500/10 via-indigo-500/10 to-purple-500/10 border-b border-cyan-500/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-500">
-                <Bell className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <PartyPopper className="w-4 h-4" />
-                  {t('publicLayout.bannerTitle', 'Create a free account to save your progress and earn rewards!')}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-                  {t('publicLayout.bannerSubtitle', 'Track your learning, participate in the community, and unlock achievements')}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => navigate('/auth?mode=register')}
-              className="px-4 py-2 rounded-lg font-medium bg-gradient-to-r from-cyan-500 to-indigo-500 text-white text-sm hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 whitespace-nowrap"
-            >
-              {t('publicLayout.signUpFree', 'Sign Up Free')}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <main className="relative z-10 max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-9">
         <Outlet />
       </main>
 
@@ -232,14 +72,12 @@ export default function PublicLayout() {
         position="bottom-right"
         autoClose={3000}
         hideProgressBar={false}
-        newestOnTop={true}
+        newestOnTop
         closeOnClick
-        rtl={false}
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme={isDark ? "dark" : "light"}
-        toastClassName="backdrop-blur-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/50"
+        theme={isDark ? 'dark' : 'light'}
       />
     </div>
   );
