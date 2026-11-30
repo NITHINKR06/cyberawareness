@@ -1,10 +1,7 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
-import mongoose from 'mongoose';
 import AnalyzerHistory from '../models/AnalyzerHistory.js';
 import User from '../models/User.js';
-import { authenticateToken } from './auth.js';
-import { verifyFirebaseAuth } from '../middleware/firebaseAdminAuth.js';
+import { authenticateToken, optionalAccount } from './auth.js';
 import { analyzerRateLimit } from '../middleware/security.js';
 import aiAnalyzer from '../services/aiAnalyzer.js';
 import configurableAnalyzer from '../services/aiAnalyzerConfigurable.js';
@@ -22,7 +19,7 @@ const USE_CONFIGURABLE_ANALYZER = false;
 // - Text analysis: Public (no auth required)
 // - URL analysis: Requires authentication
 // Apply general rate limiting first, then check type in handler
-router.post('/analyze', analyzerRateLimit, async (req, res) => {
+router.post('/analyze', analyzerRateLimit, optionalAccount, async (req, res) => {
   try {
     const { inputType, inputContent } = req.body;
 
@@ -41,54 +38,14 @@ router.post('/analyze', analyzerRateLimit, async (req, res) => {
       });
     }
 
-    // URL analysis requires authentication
-    if (inputType === 'url') {
-      const authHeader = req.headers['authorization'];
-      const token = authHeader && authHeader.split(' ')[1];
-      
-      if (!token) {
-        return res.status(401).json({
-          error: 'Authentication required for URL analysis. Please login to use this feature.',
-          requiresAuth: true
-        });
-      }
-
-      // Verify Firebase token (basic validation - in production use Firebase Admin SDK)
-      if (token.length < 20 || token.length > 1000) {
-        return res.status(401).json({
-          error: 'Invalid authentication token. Please login again.',
-          requiresAuth: true
-        });
-      }
+    if (inputType === 'url' && !req.userId) {
+      return res.status(401).json({
+        error: 'Authentication required for URL analysis. Please login to use this feature.',
+        requiresAuth: true
+      });
     }
 
-    // Get user ID from token if authenticated
-    let userId = null;
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-
-    if (token) {
-      // Try Firebase UID first (current implementation)
-      if (token.length >= 20 && token.length <= 1000) {
-        // This is likely a Firebase UID
-        userId = token;
-      } else {
-        // Try JWT token (legacy)
-        const JWT_SECRET = process.env.JWT_SECRET;
-        try {
-          const decoded = jwt.verify(token, JWT_SECRET);
-          userId = decoded.userId;
-        } catch (err) {
-          // Token invalid or expired, continue as anonymous for text analysis
-          if (inputType === 'url') {
-            return res.status(401).json({
-              error: 'Invalid authentication token. Please login again.',
-              requiresAuth: true
-            });
-          }
-        }
-      }
-    }
+    const mongoUserId = req.userId ?? null;
 
     // Use configurable analyzer if enabled
     const analyzer = USE_CONFIGURABLE_ANALYZER ? configurableAnalyzer : aiAnalyzer;
@@ -126,27 +83,6 @@ router.post('/analyze', analyzerRateLimit, async (req, res) => {
       analysisResult = await analyzer.analyze(inputType, inputContent);
     }
 
-    // Resolve userId to MongoDB ObjectId if it's a Firebase UID
-    let mongoUserId = null;
-    if (userId) {
-      // Check if userId is a valid MongoDB ObjectId
-      if (mongoose.Types.ObjectId.isValid(userId) && userId.length === 24) {
-        mongoUserId = userId;
-      } else {
-        // It's likely a Firebase UID - try to find the MongoDB user
-        try {
-          const user = await User.findOne({ firebaseUid: userId });
-          if (user) {
-            mongoUserId = user._id;
-          }
-          // If user not found, mongoUserId remains null (anonymous user)
-        } catch (userError) {
-          console.warn('Error finding user by Firebase UID:', userError.message);
-          // Continue with null userId (anonymous user)
-        }
-      }
-    }
-
     // Save to history
     const history = new AnalyzerHistory({
       userId: mongoUserId, // Use MongoDB ObjectId or null
@@ -177,19 +113,10 @@ router.post('/analyze', analyzerRateLimit, async (req, res) => {
 
     // Award points if user is authenticated and content is dangerous
     let pointsAwarded = 0;
-    if (userId && analysisResult.threatLevel === 'dangerous') {
+    if (mongoUserId && analysisResult.threatLevel === 'dangerous') {
       try {
-        // Check if userId is a MongoDB ObjectId or Firebase UID
-        let user = null;
-        
-        // Try to find by MongoDB ObjectId first (24 character hex string)
-        if (mongoose.Types.ObjectId.isValid(userId) && userId.length === 24) {
-          user = await User.findById(userId);
-        } else {
-          // If not a valid ObjectId, it's likely a Firebase UID - search by firebaseUid field
-          user = await User.findOne({ firebaseUid: userId });
-        }
-        
+        const user = await User.findById(mongoUserId);
+
         if (user) {
           pointsAwarded = 10;
           user.totalPoints += pointsAwarded;
@@ -229,7 +156,7 @@ router.post('/analyze', analyzerRateLimit, async (req, res) => {
 // ADD THIS NEW ROUTE to analyzer.js, before the existing '/history' route
 
 // Cloudflare URL Scanner endpoint (optional direct access)
-router.post('/cloudflare-scan', async (req, res) => {
+router.post('/cloudflare-scan', analyzerRateLimit, authenticateToken, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -271,7 +198,7 @@ router.post('/cloudflare-scan', async (req, res) => {
 });
 
 // Vulnerable endpoint for the Security Sandbox demonstration
-router.post('/analyze-vulnerable', async (req, res) => {
+router.post('/analyze-vulnerable', analyzerRateLimit, authenticateToken, async (req, res) => {
   try {
     const { inputType, inputContent } = req.body;
     if (!inputType || !inputContent) {

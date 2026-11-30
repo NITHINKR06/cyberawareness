@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Tag } from 'lucide-react';
-import { getApiBaseUrl } from '../../services/backendApi';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
 import DataTable from './shared/DataTable';
 import '../styles/kali-theme.css';
 
@@ -34,7 +34,7 @@ const TopicsManager: React.FC = () => {
   const fetchTopics = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/topics`, {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -56,7 +56,7 @@ const TopicsManager: React.FC = () => {
 
   const handleCreate = async () => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch('${getApiBaseUrl()}/admin/topics', {
         method: 'POST',
         headers: {
@@ -91,7 +91,7 @@ const TopicsManager: React.FC = () => {
     if (!editingTopic) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/topics/${editingTopic._id}`, {
         method: 'PUT',
         headers: {
@@ -114,7 +114,7 @@ const TopicsManager: React.FC = () => {
 
   const handleDelete = async (topic: Topic) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/topics/${topic._id}`, {
         method: 'DELETE',
         headers: {

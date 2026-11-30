@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getApiBaseUrl } from '../../services/backendApi';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
 import DataTable from './shared/DataTable';
 import '../styles/kali-theme.css';
 
@@ -38,7 +38,7 @@ const ReportsManager: React.FC = () => {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: '10',
@@ -68,7 +68,7 @@ const ReportsManager: React.FC = () => {
 
   const handleStatusUpdate = async (report: Report, newStatus: string) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/reports/${report._id}`, {
         method: 'PUT',
         headers: {
@@ -88,7 +88,7 @@ const ReportsManager: React.FC = () => {
 
   const handleBulkStatusUpdate = async (reportIds: string[], status: string) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/bulk/reports/update-status`, {
         method: 'POST',
         headers: {
@@ -108,7 +108,7 @@ const ReportsManager: React.FC = () => {
 
   const handleDelete = async (report: Report) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/reports/${report._id}`, {
         method: 'DELETE',
         headers: {

@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { auth } from '../config/firebase';
 import { toastService } from '../utils/toast';
 
 // Use environment variable for API URL, fallback to relative path for production
-const API_BASE_URL = import.meta.env.VITE_API_URL || 
+const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') ||
   (import.meta.env.PROD ? 'https://cyberawareness.onrender.com/api' : 'http://localhost:5000/api');
 
 // Export API base URL for use in components that need direct fetch calls
@@ -19,34 +20,14 @@ const api = axios.create({
   }
 });
 
-// Add token to requests if it exists
-api.interceptors.request.use((config) => {
-  // First, try to get the standard auth token
-  const token = localStorage.getItem('authToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  } else {
-    // If no standard token, check for Firebase user ID
-    // This is needed for Firebase auth users
-    const firebaseUserId = localStorage.getItem('firebaseUserId');
-    if (firebaseUserId) {
-      // For Firebase auth, the backend expects the Firebase UID as the token
-      config.headers.Authorization = `Bearer ${firebaseUserId}`;
-    } else {
-      // Fallback: try to get user ID from user object
-      try {
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
-          const user = JSON.parse(userStr);
-          if (user.id) {
-            config.headers.Authorization = `Bearer ${user.id}`;
-          }
-        }
-      } catch {
-        // Ignore errors parsing user data
-      }
-    }
-  }
+export async function getFirebaseIdToken() {
+  await auth.authStateReady();
+  return auth.currentUser?.getIdToken();
+}
+
+api.interceptors.request.use(async (config) => {
+  const token = await getFirebaseIdToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -372,7 +353,7 @@ export const isAuthenticated = () => {
 export const keepAliveService = {
   ping: async () => {
     try {
-      const response = await fetch('https://wlarus.onrender.com/api/health', {
+      const response = await fetch(`${API_BASE_URL}/health`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -381,12 +362,9 @@ export const keepAliveService = {
       if (!response.ok) {
         throw new Error(`Server responded with status ${response.status}`);
       }
-      console.log('Keep-alive ping sent: hy server dont sleep');
       return response;
     } catch (error) {
       console.warn('Keep-alive ping failed:', error);
-      // Show warning toast if server is unreachable
-      toastService.warning('Please try again later.');
       return null;
     }
   }

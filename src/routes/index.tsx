@@ -20,7 +20,6 @@ const Settings = lazy(() => import('../components/Settings'));
 const Community = lazy(() => import('../components/Community'));
 const AdminPanel = lazy(() => import('../admin/AdminPanel'));
 const FirebaseAdminLogin = lazy(() => import('../components/FirebaseAdminLogin'));
-const FirebaseAdminRegister = lazy(() => import('../components/FirebaseAdminRegister'));
 
 const routeLoading = <p role="status" className="p-6 text-center">Loading page…</p>;
 
@@ -148,7 +147,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/admin/register',
-    element: <ThemeProvider><AuthProvider><Suspense fallback={routeLoading}><FirebaseAdminRegister /></Suspense></AuthProvider></ThemeProvider>,
+    element: <Navigate to="/admin/login" replace />,
   },
   {
     path: '/admin/*',

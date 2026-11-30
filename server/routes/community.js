@@ -3,7 +3,7 @@ import Topic from '../models/Topic.js';
 import Post from '../models/Post.js';
 import Comment from '../models/Comment.js';
 import User from '../models/User.js';
-import { verifyFirebaseAuth } from '../middleware/firebaseAdminAuth.js';
+import { verifyFirebaseAdmin, verifyFirebaseAuth } from '../middleware/firebaseAdminAuth.js';
 
 const router = express.Router();
 
@@ -32,18 +32,6 @@ const getOrCreateUserFromFirebase = async (firebaseUid) => {
     console.error('Error getting/creating user from Firebase UID:', error);
     throw error;
   }
-};
-
-// Middleware to check if user is authenticated (optional for some routes)
-const requireAuth = (req, res, next) => {
-  // For Firebase auth, we'll check if Authorization header is present
-  const token = req.headers.authorization?.split(' ')[1];
-  if (!token) {
-    return res.status(401).json({ error: 'Authentication required' });
-  }
-  // Store the Firebase user ID for use in routes
-  req.firebaseUserId = token;
-  next();
 };
 
 // Get all topics
@@ -173,7 +161,7 @@ router.get('/posts/:postId', async (req, res) => {
 });
 
 // Create new post
-router.post('/posts', requireAuth, async (req, res) => {
+router.post('/posts', verifyFirebaseAuth, async (req, res) => {
   try {
     const { title, content, topicId, tags } = req.body;
     
@@ -217,7 +205,7 @@ router.post('/posts', requireAuth, async (req, res) => {
 });
 
 // Like/unlike a post
-router.post('/posts/:postId/like', requireAuth, async (req, res) => {
+router.post('/posts/:postId/like', verifyFirebaseAuth, async (req, res) => {
   try {
     const { postId } = req.params;
     const user = await getOrCreateUserFromFirebase(req.firebaseUserId);
@@ -256,7 +244,7 @@ router.post('/posts/:postId/like', requireAuth, async (req, res) => {
 });
 
 // Create comment
-router.post('/posts/:postId/comments', requireAuth, async (req, res) => {
+router.post('/posts/:postId/comments', verifyFirebaseAuth, async (req, res) => {
   try {
     const { postId } = req.params;
     const { content, parentCommentId } = req.body;
@@ -300,7 +288,7 @@ router.post('/posts/:postId/comments', requireAuth, async (req, res) => {
 });
 
 // Like/unlike a comment
-router.post('/comments/:commentId/like', requireAuth, async (req, res) => {
+router.post('/comments/:commentId/like', verifyFirebaseAuth, async (req, res) => {
   try {
     const { commentId } = req.params;
     const user = await getOrCreateUserFromFirebase(req.firebaseUserId);
@@ -374,7 +362,7 @@ router.get('/search', async (req, res) => {
 });
 
 // Initialize default topics (run once)
-router.post('/topics/init', async (req, res) => {
+router.post('/topics/init', verifyFirebaseAdmin, async (req, res) => {
   try {
     const existingTopics = await Topic.countDocuments();
     if (existingTopics > 0) {

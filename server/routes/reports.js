@@ -1,17 +1,17 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import ScamReport from '../models/ScamReport.js';
 import User from '../models/User.js';
-import { authenticateToken } from './auth.js';
+import { authenticateToken, optionalAccount } from './auth.js';
 import { generateComplaintPDFBuffer } from '../services/pdfGenerator.js';
+
+import { verifyFirebaseAdmin } from '../middleware/firebaseAdminAuth.js';
 
 const router = express.Router();
 
 // Submit a scam report (public endpoint - no auth required)
-router.post('/', async (req, res) => {
+router.post('/', optionalAccount, async (req, res) => {
   try {
-    console.log('Report submission request received:', req.body);
     const {
       scamType,
       description,
@@ -53,21 +53,7 @@ router.post('/', async (req, res) => {
       });
     }
 
-    // Get user ID from token if authenticated
-    let userId = null;
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    
-    if (token) {
-      const JWT_SECRET = process.env.JWT_SECRET || 'your-jwt-secret-change-in-production';
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        userId = decoded.userId;
-      } catch (err) {
-        // Token invalid or expired, continue as anonymous
-        console.log('Invalid token, proceeding as anonymous');
-      }
-    }
+    const userId = req.userId ?? null;
 
     // Generate PDF if official complaint data is provided
     let pdfData = null;
@@ -179,8 +165,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Get all reports (admin endpoint - would need admin auth in production)
-router.get('/all', authenticateToken, async (req, res) => {
+// Get all reports (admin only)
+router.get('/all', verifyFirebaseAdmin, async (req, res) => {
   try {
     const reports = await ScamReport.find()
       .populate('userId', 'username email')
@@ -284,7 +270,7 @@ router.get('/stats', async (req, res) => {
 });
 
 // Download PDF for a specific report
-router.get('/pdf/:reportId', async (req, res) => {
+router.get('/pdf/:reportId', optionalAccount, async (req, res) => {
   try {
     const { reportId } = req.params;
     
@@ -293,24 +279,10 @@ router.get('/pdf/:reportId', async (req, res) => {
       return res.status(404).json({ error: 'Report not found' });
     }
 
-    // Check if user has access to this report
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    let hasAccess = false;
-    
-    if (token) {
-      const JWT_SECRET = process.env.JWT_SECRET || 'your-jwt-secret-change-in-production';
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        hasAccess = report.userId && report.userId.toString() === decoded.userId;
-      } catch (err) {
-        // Token invalid
-      }
-    }
-    
-    // Also allow access if it's the same session
-    hasAccess = hasAccess || report.sessionId === req.session.sessionId;
-    
+    const hasAccess = report.userId
+      ? report.userId.toString() === req.userId?.toString()
+      : Boolean(report.sessionId && report.sessionId === req.session?.sessionId);
+
     if (!hasAccess) {
       return res.status(403).json({ error: 'Access denied' });
     }
