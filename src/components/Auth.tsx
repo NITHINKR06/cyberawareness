@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/FirebaseAuthContext';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, User, Check, X, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { validateUsername, validateEmail, validatePassword } from '../utils/validationTest';
 import MatrixBackground from './MatrixBackground';
 
 export default function Auth() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isLogin = searchParams.get('mode') !== 'register';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -255,7 +256,12 @@ export default function Auth() {
               <button
                 type="button"
                 onClick={() => {
-                  setIsLogin(!isLogin);
+                  setSearchParams(params => {
+                    const next = new URLSearchParams(params);
+                    if (isLogin) next.set('mode', 'register');
+                    else next.delete('mode');
+                    return next;
+                  });
                   setError('');
                   setValidationErrors({});
                   setPassword('');
