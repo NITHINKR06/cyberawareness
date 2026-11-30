@@ -2,9 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Shield, Mail, Lock, Terminal } from 'lucide-react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../config/firebase';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { auth, hasAdminAccess } from '../config/firebase';
 
 const FirebaseAdminLogin: React.FC = () => {
   const { t } = useTranslation();
@@ -16,28 +15,14 @@ const FirebaseAdminLogin: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Check if already logged in
-    const checkAuthState = () => {
-      const unsubscribe = auth.onAuthStateChanged(async (user) => {
-        if (user) {
-          // Check if user is admin
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (userDoc.exists()) {
-            const userData = userDoc.data();
-            if (userData.isAdmin || userData.role === 'admin') {
-              navigate('/admin');
-              return;
-            }
-          }
-        }
-      });
-      return unsubscribe;
-    };
-
-    const unsubscribe = checkAuthState();
-    return () => unsubscribe();
-  }, [navigate]);
+  useEffect(() => auth.onAuthStateChanged(async (user) => {
+    if (!user) return;
+    try {
+      if (hasAdminAccess(await user.getIdTokenResult())) navigate('/admin');
+    } catch {
+      setError(t('admin.loginFailed'));
+    }
+  }), [navigate, t]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -63,66 +48,15 @@ const FirebaseAdminLogin: React.FC = () => {
       const userCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
       const user = userCredential.user;
 
-      // Check if user is admin in Firestore
-      let userDoc = await getDoc(doc(db, 'users', user.uid));
-      
-      if (!userDoc.exists()) {
-        // Create user document if it doesn't exist
-        console.log('User document not found in Firestore. Creating...');
-        await setDoc(doc(db, 'users', user.uid), {
-          email: user.email,
-          username: user.displayName || user.email?.split('@')[0] || 'admin',
-          isAdmin: true,
-          role: 'admin',
-          level: 1,
-          totalPoints: 0,
-          currentStreak: 0,
-          isActive: true,
-          isBanned: false,
-          createdAt: serverTimestamp(),
-          lastLoginDate: serverTimestamp(),
-          lastActivity: serverTimestamp()
-        });
-        
-        console.log('Admin user document created in Firestore');
-        
-        // Re-fetch the document after creating it
-        userDoc = await getDoc(doc(db, 'users', user.uid));
+      if (!hasAdminAccess(await user.getIdTokenResult())) {
+        await signOut(auth);
+        setError(t('admin.accessDenied', 'This account does not have admin access.'));
+        return;
       }
 
-      const userData = userDoc.data();
-      
-      // If user document doesn't have isAdmin flag, create/update it
-      if (userData && (!userData.isAdmin && userData.role !== 'admin')) {
-        // For now, allow login if user document exists but flag isn't set
-        // This handles cases where user was created in Firebase but not in Firestore properly
-        console.warn('User document exists but isAdmin flag not set. Updating...');
-        
-        // Update the user document to include admin flag
-        await updateDoc(doc(db, 'users', user.uid), {
-          isAdmin: true,
-          role: 'admin'
-        });
-      }
-      
-      // Ensure userData exists for localStorage
-      const finalUserData = userData || {
-        username: user.displayName || user.email?.split('@')[0] || 'admin',
-        isAdmin: true
-      };
-
-      // Store admin info in localStorage for session management
-      localStorage.setItem('adminToken', user.uid);
-      localStorage.setItem('adminUser', JSON.stringify({
-        uid: user.uid,
-        email: user.email,
-        username: finalUserData.username,
-        isAdmin: true
-      }));
-      
-      // Redirect to admin panel
       navigate('/admin');
-    } catch (err: any) {
+    } catch (error) {
+      const err = error as { code?: string; message?: string };
       console.error('Admin login error:', err);
       
       // Provide user-friendly error messages
@@ -237,9 +171,6 @@ const FirebaseAdminLogin: React.FC = () => {
               <span>{t('admin.encryption')}</span>
             </div>
             <div className="mt-4 text-center space-y-2">
-              <Link to="/admin/register" className="block text-gray-400 hover:text-green-400 text-sm transition-colors">
-                {t('admin.needAdminAccount')}
-              </Link>
               <Link to="/" className="block text-gray-400 hover:text-green-400 text-sm transition-colors">
                 {t('admin.returnToMainSite')}
               </Link>

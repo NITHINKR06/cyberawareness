@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
-import { getApiBaseUrl } from '../../services/backendApi';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
 import DataTable from './shared/DataTable';
 import '../styles/kali-theme.css';
 
@@ -39,7 +39,7 @@ const UsersManager: React.FC = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: '10',
@@ -74,7 +74,7 @@ const UsersManager: React.FC = () => {
 
   const handleDelete = async (user: User) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/users/${user._id}`, {
         method: 'DELETE',
         headers: {
@@ -92,7 +92,7 @@ const UsersManager: React.FC = () => {
 
   const handleBulkDelete = async (userIds: string[]) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/bulk/users/delete`, {
         method: 'POST',
         headers: {
@@ -112,7 +112,7 @@ const UsersManager: React.FC = () => {
 
   const handleBanToggle = async (user: User) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const endpoint = user.isBanned ? 'unban' : 'ban';
       const response = await fetch(`${getApiBaseUrl()}/admin/users/${user._id}/${endpoint}`, {
         method: 'POST',
@@ -135,7 +135,7 @@ const UsersManager: React.FC = () => {
     if (!editingUser) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/users/${editingUser._id}`, {
         method: 'PUT',
         headers: {

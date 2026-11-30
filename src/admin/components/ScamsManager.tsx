@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield } from 'lucide-react';
-import { getApiBaseUrl } from '../../services/backendApi';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
 import DataTable from './shared/DataTable';
 import '../styles/kali-theme.css';
 
@@ -36,7 +36,7 @@ const ScamsManager: React.FC = () => {
   const fetchScams = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: '10',
@@ -68,7 +68,7 @@ const ScamsManager: React.FC = () => {
     const newCategory = prompt('Enter new category:', scam.category);
     if (newCategory) {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = await getFirebaseIdToken();
         const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
           method: 'PUT',
           headers: {
@@ -91,7 +91,7 @@ const ScamsManager: React.FC = () => {
     if (!window.confirm('Are you sure you want to delete this scam record?')) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
         method: 'DELETE',
         headers: {
@@ -111,7 +111,7 @@ const ScamsManager: React.FC = () => {
     if (!window.confirm(`Are you sure you want to delete ${scamIds.length} scam records?`)) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/bulk/scams/delete`, {
         method: 'POST',
         headers: {
@@ -131,7 +131,7 @@ const ScamsManager: React.FC = () => {
 
   const handleVerifyToggle = async (scam: Scam) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
         method: 'PUT',
         headers: {

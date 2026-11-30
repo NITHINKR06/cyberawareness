@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, type IdTokenResult } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 // Your Firebase configuration
@@ -45,5 +45,10 @@ export const auth = getAuth(app);
 
 // Initialize Cloud Firestore and get a reference to the service
 export const db = getFirestore(app);
+
+export function hasAdminAccess({ claims }: IdTokenResult) {
+  return claims.role === 'admin' || claims.role === 'superadmin'
+    || (claims.role == null && claims.admin === true);
+}
 
 export default app;

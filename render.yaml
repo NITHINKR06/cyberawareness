@@ -30,6 +30,10 @@ services:
       - key: MONGODB_URI
         sync: false
       
+      # Same Firebase project ID as the frontend uses
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+
       # Auto-generated security secrets
       - key: JWT_SECRET
         generateValue: true

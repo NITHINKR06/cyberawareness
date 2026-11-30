@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare } from 'lucide-react';
-import { getApiBaseUrl } from '../../services/backendApi';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
 import DataTable from './shared/DataTable';
 import '../styles/kali-theme.css';
 
@@ -38,7 +38,7 @@ const CommentsManager: React.FC = () => {
   const fetchComments = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: '10',
@@ -70,7 +70,7 @@ const CommentsManager: React.FC = () => {
     const newStatus = prompt('Enter new status (active/hidden/deleted):', comment.status);
     if (newStatus && ['active', 'hidden', 'deleted'].includes(newStatus)) {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = await getFirebaseIdToken();
         const response = await fetch(`${getApiBaseUrl()}/admin/comments/${comment._id}`, {
           method: 'PUT',
           headers: {
@@ -93,7 +93,7 @@ const CommentsManager: React.FC = () => {
     if (!window.confirm('Are you sure you want to delete this comment?')) return;
     
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/comments/${comment._id}`, {
         method: 'DELETE',
         headers: {
@@ -113,7 +113,7 @@ const CommentsManager: React.FC = () => {
     if (!window.confirm(`Are you sure you want to delete ${commentIds.length} comments?`)) return;
     
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const response = await fetch(`${getApiBaseUrl()}/admin/bulk/comments/delete`, {
         method: 'POST',
         headers: {
