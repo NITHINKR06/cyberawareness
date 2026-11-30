@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe, MessageSquare, Image as ImageIcon, XCircle } from 'lucide-react';
 import { AnalysisResult } from './scamAnalyzer/types';
+import GuestAnalyzerDemo from './scamAnalyzer/GuestAnalyzerDemo';
 import TextAnalyzer from './scamAnalyzer/TextAnalyzer';
 import UrlAnalyzer from './scamAnalyzer/UrlAnalyzer';
 import TextAnalysisResult from './scamAnalyzer/TextAnalysisResult';
@@ -14,7 +15,7 @@ const STORAGE_KEYS = {
   ACTIVE_TAB: 'scamAnalyzer_activeTab',
 };
 
-export default function ScamAnalyzer() {
+export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?: boolean }) {
   const { t } = useTranslation();
   
   // Restore state from localStorage on mount
@@ -96,26 +97,31 @@ export default function ScamAnalyzer() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold mb-3 text-gray-900 dark:text-gray-100">
-          {t('scamAnalyzer.title')}
-        </h1>
-        <p className="text-lg text-gray-600 dark:text-gray-400 mb-3">{t('scamAnalyzer.subtitle')}</p>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md">
-          <span className="text-sm text-gray-700 dark:text-gray-300">
-            Powered by Generative LLM (Gemini/ChatGPT)
-          </span>
-        </div>
-      </div>
+      {showGuestDemo ? (
+        <GuestAnalyzerDemo />
+      ) : (
+        <header className="mb-8 text-center">
+          <h1 className="mb-3 text-3xl font-bold text-gray-900 dark:text-gray-100 md:text-4xl">
+            {t('scamAnalyzer.title')}
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-400">{t('scamAnalyzer.subtitle')}</p>
+        </header>
+      )}
 
       {/* Input Container */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-3 sm:p-6 mb-6">
+        {showGuestDemo && (
+          <h2 className="mb-3 text-lg font-bold text-gray-900 dark:text-gray-100">
+            {t('guestDemo.ownAnalysis')}
+          </h2>
+        )}
         {/* Tabs */}
-        <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex flex-wrap gap-1 mb-4 border-b border-gray-200 dark:border-gray-700">
           <button
+            type="button"
+            aria-pressed={activeTab === 'text'}
             onClick={() => setActiveTab('text')}
-            className={`flex items-center gap-2 py-3 px-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
               activeTab === 'text'
                 ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
@@ -125,8 +131,10 @@ export default function ScamAnalyzer() {
             <span>{t('scamAnalyzer.analyzeText')}</span>
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'url'}
             onClick={() => setActiveTab('url')}
-            className={`flex items-center gap-2 py-3 px-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
               activeTab === 'url'
                 ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
@@ -136,15 +144,17 @@ export default function ScamAnalyzer() {
             <span>{t('scamAnalyzer.analyzeUrl')}</span>
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'image'}
             onClick={() => setActiveTab('image')}
-            className={`flex items-center gap-2 py-3 px-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
               activeTab === 'image'
                 ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
             }`}
           >
             <ImageIcon className="w-4 h-4" />
-            <span>Analyze Image</span>
+            <span>{t('scamAnalyzer.analyzeImage', 'Analyze Image')}</span>
           </button>
         </div>
 

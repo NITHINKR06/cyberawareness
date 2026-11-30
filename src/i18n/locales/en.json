@@ -4,6 +4,22 @@
     "tagline": "Learn cybersecurity, earn rewards, protect citizens",
     "description": "A Gamified Platform for Cybersecurity & Digital Safety"
   },
+  "guestDemo": {
+    "analyze": "Analyze",
+    "navigation": "Explore WALRUS",
+    "title": "Would you spot the scam?",
+    "description": "See how a suspicious message gives itself away, then practice with a lesson or an interactive scenario.",
+    "lessons": "Explore lessons",
+    "scenario": "Play a scenario",
+    "sampleTitle": "Sample message",
+    "sampleMessage": "A delivery notice asks you to pay an unexpected fee today through a link in the message.",
+    "trySample": "Try a sample",
+    "verdict": "Sample result: Likely a scam",
+    "flagDeadline": "The same-day deadline pressures you to act quickly.",
+    "flagPayment": "An unexpected fee and a payment link in the message are warning signs.",
+    "nextStep": "Open the carrier’s official app or website to check your delivery.",
+    "ownAnalysis": "Analyze your own message or link"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "learn": "Learn",

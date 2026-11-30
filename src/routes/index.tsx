@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'analyzer',
-        element: <ScamAnalyzer />,
+        element: <ScamAnalyzer showGuestDemo />,
       },
       {
         path: 'modules',
