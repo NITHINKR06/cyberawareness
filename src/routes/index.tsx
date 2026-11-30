@@ -7,6 +7,7 @@ import AppLayout from '../components/AppLayout';
 import PublicLayout from '../components/PublicLayout';
 
 const Auth = lazy(() => import('../components/Auth'));
+const DemoWorkspace = lazy(() => import('../components/DemoWorkspace'));
 const Dashboard = lazy(() => import('../components/Dashboard'));
 const LearningModules = lazy(() => import('../components/LearningModules'));
 const Achievements = lazy(() => import('../components/Achievements'));
@@ -36,6 +37,10 @@ export const router = createBrowserRouter([
       {
         path: 'analyzer',
         element: <ScamAnalyzer showGuestDemo />,
+      },
+      {
+        path: 'demo',
+        element: <Suspense fallback={routeLoading}><DemoWorkspace /></Suspense>,
       },
       {
         path: 'modules',
