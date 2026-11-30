@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/FirebaseAuthContext';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, User, Check, X, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { validateUsername, validateEmail, validatePassword } from '../utils/validationTest';
 import MatrixBackground from './MatrixBackground';
@@ -272,6 +272,14 @@ export default function Auth() {
               </button>
             </div>
           </form>
+          <div className="mt-5 border-t border-slate-600 pt-4">
+            <Link
+              to="/demo"
+              className="block rounded-xl bg-teal-300 px-4 py-3 text-center text-sm font-bold text-teal-950 hover:bg-teal-200"
+            >
+              {t('demoWorkspace.enter', 'Try demo without an account')}
+            </Link>
+          </div>
         </div>
       </div>
     </div>
