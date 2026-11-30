@@ -15,13 +15,11 @@
     "build:server": "echo 'Validating server configuration...' && node -c server/server.js && echo 'Server validation passed!'",
     "dev:all": "concurrently \"npm run dev\" \"npm run server\"",
     "install:all": "npm install && npm install -D nodemon concurrently",
-    "test:validation": "node test-validation.js",
+    "test:validation": "vitest run server/test/validation.test.js",
     "test:validation:debug": "node server/test/debug-validation.js",
-    "test:security": "node server/test/security.test.js",
-    "test:quick": "node quick-security-test.js",
-    "test:server": "node test-server-security.js",
-    "test:all": "npm run test:validation && npm run test:validation:debug && npm run test:security",
-    "test:manual": "echo 'Run: npm run test:server' && echo 'Then follow: MANUAL_SECURITY_TESTING_GUIDE.md'"
+    "test:security": "vitest run server/test/security.test.js",
+    "test:all": "npm test",
+    "test": "vitest run server/test"
   },
   "dependencies": {
     "@rive-app/react-canvas": "^4.24.0",
