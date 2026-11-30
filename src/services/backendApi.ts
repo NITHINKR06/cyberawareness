@@ -42,7 +42,7 @@ api.interceptors.request.use((config) => {
             config.headers.Authorization = `Bearer ${user.id}`;
           }
         }
-      } catch (e) {
+      } catch {
         // Ignore errors parsing user data
       }
     }

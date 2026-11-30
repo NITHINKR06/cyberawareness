@@ -111,7 +111,7 @@ export default function Settings() {
       // await saveUserSettings(settings);
       
       toast.success('Settings saved successfully!');
-    } catch (error) {
+    } catch {
       toast.error('Failed to save settings');
     } finally {
       setIsLoading(false);
