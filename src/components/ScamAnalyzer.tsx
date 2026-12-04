@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Globe, MessageSquare, Image as ImageIcon, XCircle } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnalysisResult } from './scamAnalyzer/types';
 import GuestAnalyzerDemo from './scamAnalyzer/GuestAnalyzerDemo';
 import TextAnalyzer from './scamAnalyzer/TextAnalyzer';
 import UrlAnalyzer from './scamAnalyzer/UrlAnalyzer';
-import TextAnalysisResult from './scamAnalyzer/TextAnalysisResult';
-import UrlAnalysisResult from './scamAnalyzer/UrlAnalysisResult';
+import VerdictCard, { VerdictType } from './scamAnalyzer/VerdictCard';
+import { Card, Chip, EmptyState, PageHeader, Tabs } from './ui';
+import { userService } from '../services/backendApi';
 
 const STORAGE_KEYS = {
   RESULT: 'scamAnalyzer_result',
@@ -15,56 +15,100 @@ const STORAGE_KEYS = {
   ACTIVE_TAB: 'scamAnalyzer_activeTab',
 };
 
+interface HistoryEntry {
+  _id?: string;
+  id?: string;
+  target?: string;
+  details?: string;
+  type?: string;
+  verdict?: string;
+  createdAt?: string;
+}
+
+function mapResultToVerdict(result: AnalysisResult): {
+  verdict: VerdictType;
+  score: number;
+  reasons: string[];
+  sources: string[];
+} {
+  const rawScore = Number(result.riskScore ?? 0);
+  const score10 = rawScore > 10 ? rawScore / 10 : rawScore;
+  const riskLevel = (result.riskLevel || '').toLowerCase();
+
+  let verdict: VerdictType = 'safe';
+  if (riskLevel.includes('high') || riskLevel.includes('scam') || score10 >= 7) {
+    verdict = 'scam';
+  } else if (riskLevel.includes('medium') || riskLevel.includes('warn') || score10 >= 4) {
+    verdict = 'careful';
+  }
+
+  const reasons =
+    (result.warnings && result.warnings.length > 0 ? result.warnings : null) ||
+    (result.reasons && result.reasons.length > 0 ? result.reasons : null) ||
+    (result.indicators && result.indicators.length > 0 ? result.indicators : null) || [
+      result.explanation || 'Analysis completed.',
+    ];
+
+  const sources = ['AI model', 'Patterns'];
+  if (result.virusTotal) sources.push('VirusTotal');
+  if (result.phishTank) sources.push('PhishTank');
+
+  return { verdict, score: score10, reasons, sources };
+}
+
 export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?: boolean }) {
-  const { t } = useTranslation();
-  
-  // Restore state from localStorage on mount
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   const [activeTab, setActiveTab] = useState<'text' | 'url' | 'image'>(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'url' || tabParam === 'image' || tabParam === 'text') return tabParam;
     const saved = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
     return (saved as 'text' | 'url' | 'image') || 'text';
   });
-  
+
   const [result, setResult] = useState<AnalysisResult | null>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.RESULT);
     return saved ? JSON.parse(saved) : null;
   });
-  
-  const [error, setError] = useState<string | null>(() => {
-    return localStorage.getItem(STORAGE_KEYS.ERROR);
-  });
-  
-  const [analysisType, setAnalysisType] = useState<'text' | 'url' | null>(() => {
-    return localStorage.getItem(STORAGE_KEYS.ANALYSIS_TYPE) as 'text' | 'url' | null;
-  });
 
-  // Persist state to localStorage whenever it changes
+  const [error, setError] = useState<string | null>(() => localStorage.getItem(STORAGE_KEYS.ERROR));
+  const [analysisType, setAnalysisType] = useState<'text' | 'url' | null>(
+    () => localStorage.getItem(STORAGE_KEYS.ANALYSIS_TYPE) as 'text' | 'url' | null
+  );
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'scam' | 'safe'>('all');
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+
   useEffect(() => {
-    if (result) {
-      localStorage.setItem(STORAGE_KEYS.RESULT, JSON.stringify(result));
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.RESULT);
-    }
+    if (result) localStorage.setItem(STORAGE_KEYS.RESULT, JSON.stringify(result));
+    else localStorage.removeItem(STORAGE_KEYS.RESULT);
   }, [result]);
 
   useEffect(() => {
-    if (error) {
-      localStorage.setItem(STORAGE_KEYS.ERROR, error);
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.ERROR);
-    }
+    if (error) localStorage.setItem(STORAGE_KEYS.ERROR, error);
+    else localStorage.removeItem(STORAGE_KEYS.ERROR);
   }, [error]);
 
   useEffect(() => {
-    if (analysisType) {
-      localStorage.setItem(STORAGE_KEYS.ANALYSIS_TYPE, analysisType);
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.ANALYSIS_TYPE);
-    }
+    if (analysisType) localStorage.setItem(STORAGE_KEYS.ANALYSIS_TYPE, analysisType);
+    else localStorage.removeItem(STORAGE_KEYS.ANALYSIS_TYPE);
   }, [analysisType]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, activeTab);
   }, [activeTab]);
+
+  useEffect(() => {
+    if (showGuestDemo) return;
+    userService
+      .getHistory()
+      .then((res) => setHistory(Array.isArray(res.history) ? res.history : []))
+      .catch(() => setHistory([]));
+  }, [showGuestDemo, result]);
+
+  if (showGuestDemo) {
+    return <GuestAnalyzerDemo />;
+  }
 
   const handleTextAnalysisComplete = (analysisResult: AnalysisResult) => {
     setResult(analysisResult);
@@ -84,157 +128,132 @@ export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?
     setAnalysisType(null);
   };
 
-  const handleClearResult = () => {
-    setResult(null);
-    setError(null);
-    setAnalysisType(null);
-    localStorage.removeItem(STORAGE_KEYS.RESULT);
-    localStorage.removeItem(STORAGE_KEYS.ERROR);
-    localStorage.removeItem(STORAGE_KEYS.ANALYSIS_TYPE);
-  };
+  const mapped = result ? mapResultToVerdict(result) : null;
 
-
+  const filteredHistory = history.filter((item) => {
+    if (historyFilter === 'all') return true;
+    const v = (item.verdict || '').toLowerCase();
+    if (historyFilter === 'scam') return v.includes('scam') || v.includes('high');
+    return v.includes('safe') || v.includes('low');
+  });
 
   return (
-    <div className="max-w-5xl mx-auto">
-      {showGuestDemo ? (
-        <GuestAnalyzerDemo />
-      ) : (
-        <header className="mb-8 text-center">
-          <h1 className="mb-3 text-3xl font-bold text-gray-900 dark:text-gray-100 md:text-4xl">
-            {t('scamAnalyzer.title')}
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">{t('scamAnalyzer.subtitle')}</p>
-        </header>
-      )}
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Is this a scam?" />
 
-      {/* Input Container */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-3 sm:p-6 mb-6">
-        {showGuestDemo && (
-          <h2 className="mb-3 text-lg font-bold text-gray-900 dark:text-gray-100">
-            {t('guestDemo.ownAnalysis')}
-          </h2>
-        )}
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-1 mb-4 border-b border-gray-200 dark:border-gray-700">
-          <button
-            type="button"
-            aria-pressed={activeTab === 'text'}
-            onClick={() => setActiveTab('text')}
-            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
-              activeTab === 'text'
-                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>{t('scamAnalyzer.analyzeText')}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeTab === 'url'}
-            onClick={() => setActiveTab('url')}
-            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
-              activeTab === 'url'
-                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-            }`}
-          >
-            <Globe className="w-4 h-4" />
-            <span>{t('scamAnalyzer.analyzeUrl')}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeTab === 'image'}
-            onClick={() => setActiveTab('image')}
-            className={`flex items-center gap-2 py-2 px-2 text-sm sm:px-4 font-medium transition-colors ${
-              activeTab === 'image'
-                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-            }`}
-          >
-            <ImageIcon className="w-4 h-4" />
-            <span>{t('scamAnalyzer.analyzeImage', 'Analyze Image')}</span>
-          </button>
-        </div>
-
-        {/* Text Tab */}
-        {activeTab === 'text' && (
-          <TextAnalyzer
-            onAnalysisComplete={handleTextAnalysisComplete}
-            onError={handleError}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <section className="lg:col-span-5 bg-sky rounded-3xl p-6 flex flex-col gap-4 dark:bg-sky-dark">
+          <Tabs
+            variant="pills"
+            ariaLabel="What are you checking?"
+            value={activeTab}
+            onChange={(val) => setActiveTab(val as 'text' | 'url' | 'image')}
+            items={[
+              { id: 'text', label: 'Message' },
+              { id: 'url', label: 'Link' },
+              { id: 'image', label: 'Screenshot' },
+            ]}
           />
-        )}
 
-        {/* URL Tab */}
-        {activeTab === 'url' && (
-          <UrlAnalyzer
-            onAnalysisComplete={handleUrlAnalysisComplete}
-            onError={handleError}
-          />
-        )}
-
-        {/* Image Tab */}
-        {activeTab === 'image' && (
-          <div className="text-center py-12">
-            <ImageIcon className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
-              {t('scamAnalyzer.imageAnalysis', 'Image Analysis')}
-            </h3>
-            <p className="text-lg font-medium text-gray-600 dark:text-gray-400 mb-4">
-              {t('scamAnalyzer.comingSoon', 'Coming Soon')}
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto">
-              {t('scamAnalyzer.imageComingSoonDesc', "We're working on adding image analysis with OCR and AI-powered threat detection. This feature will extract text from images and analyze them for potential scams and threats.")}
-            </p>
+          <div className="bg-surface rounded-2xl p-4 dark:bg-surface-dark">
+            {activeTab === 'url' ? (
+              <UrlAnalyzer
+                onAnalysisComplete={handleUrlAnalysisComplete}
+                onError={handleError}
+              />
+            ) : (
+              <TextAnalyzer
+                onAnalysisComplete={handleTextAnalysisComplete}
+                onError={handleError}
+                showImageUpload={activeTab === 'image'}
+              />
+            )}
           </div>
-        )}
+
+          <p className="text-[13px] text-sky-ink leading-[1.5] m-0 dark:text-sky-ink-dark">
+            Links are opened on our servers, never on your phone. No account needed for text checks.
+          </p>
+        </section>
+
+        <section className="lg:col-span-7" aria-label="Verdict">
+          {error ? (
+            <div className="bg-rose text-rose-ink rounded-3xl p-7 flex flex-col gap-3 dark:bg-rose-dark dark:text-rose-ink-dark">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">
+                CHECK ISSUE
+              </span>
+              <b className="font-display text-[28px] font-bold">Couldn’t finish check</b>
+              <p className="text-[15px] m-0">{error}</p>
+            </div>
+          ) : mapped ? (
+            <VerdictCard
+              verdict={mapped.verdict}
+              target={result?.url || undefined}
+              score={mapped.score}
+              reasons={mapped.reasons}
+              sources={mapped.sources}
+              onReport={() => navigate('/app/report')}
+            />
+          ) : (
+            <EmptyState
+              icon="?"
+              tone="sky"
+              title="Paste a message or link"
+              text="Your verdict, risk score, and reasons will appear right here."
+            />
+          )}
+        </section>
       </div>
 
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-          <div className="flex items-center gap-3">
-            <XCircle className="w-5 h-5 text-red-500" />
-            <div className="flex-1">
-              <h3 className="font-semibold text-red-800 dark:text-red-200">Error</h3>
-              <p className="text-red-700 dark:text-red-300 mt-1">{error}</p>
-            </div>
-            <button
-              onClick={() => setError(null)}
-              className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
-            >
-              <XCircle className="w-5 h-5" />
-            </button>
+      <Card
+        title="History"
+        action={
+          <Tabs
+            variant="pills"
+            onSurface
+            ariaLabel="Filter history"
+            value={historyFilter}
+            onChange={(val) => setHistoryFilter(val as 'all' | 'scam' | 'safe')}
+            items={[
+              { id: 'all', label: 'All' },
+              { id: 'scam', label: 'Scams' },
+              { id: 'safe', label: 'Safe' },
+            ]}
+          />
+        }
+      >
+        {filteredHistory.length === 0 ? (
+          <p className="text-[14px] text-secondary dark:text-secondary-dark py-2 m-0">
+            No saved checks match this filter yet.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            {filteredHistory.slice(0, 8).map((item, idx) => {
+              const v = item.verdict || 'Checked';
+              const tone = v.toLowerCase().includes('scam')
+                ? 'scam'
+                : v.toLowerCase().includes('careful')
+                  ? 'careful'
+                  : 'safe';
+              return (
+                <div
+                  key={item._id || item.id || idx}
+                  className="border border-line rounded-2xl p-4 flex flex-col gap-2.5 dark:border-line-dark"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <Chip tone={tone}>{v}</Chip>
+                    <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                      {item.type || 'Check'}
+                    </span>
+                  </div>
+                  <span className="text-[14px] text-ink dark:text-ground leading-[1.4] line-clamp-2">
+                    {item.target || item.details || 'Analysis entry'}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-        </div>
-      )}
-
-      {result && analysisType === 'text' && (
-        <div className="relative">
-          <button
-            onClick={handleClearResult}
-            className="absolute top-2 right-2 z-10 p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            title="Clear result"
-          >
-            <XCircle className="w-5 h-5" />
-          </button>
-          <TextAnalysisResult result={result} />
-        </div>
-      )}
-
-      {result && analysisType === 'url' && (
-        <div className="relative">
-          <button
-            onClick={handleClearResult}
-            className="absolute top-2 right-2 z-10 p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            title="Clear result"
-          >
-            <XCircle className="w-5 h-5" />
-          </button>
-          <UrlAnalysisResult result={result} />
-        </div>
-      )}
+        )}
+      </Card>
     </div>
   );
 }
-
