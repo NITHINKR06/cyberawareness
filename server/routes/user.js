@@ -251,11 +251,6 @@ router.post('/modules/complete', authenticateToken, async (req, res) => {
 // Delete user account (keeps filed scam reports)
 router.delete('/account', authenticateToken, async (req, res) => {
   try {
-    const user = await User.findById(req.userId);
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
     await AnalyzerHistory.deleteMany({ userId: req.userId });
     await User.findByIdAndDelete(req.userId);
 

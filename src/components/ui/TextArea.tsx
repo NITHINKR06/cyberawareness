@@ -36,6 +36,7 @@ export function TextArea({
         id={textareaId}
         rows={rows}
         value={value}
+        maxLength={maxCount}
         aria-invalid={Boolean(error) || undefined}
         className={`w-full box-border px-4 py-3.5 rounded-input text-[15px] resize-y bg-surface text-ink focus:outline-none focus:ring-[3px] focus:ring-accent/20 dark:bg-surface-dark dark:text-ground ${
           onLilacPanel

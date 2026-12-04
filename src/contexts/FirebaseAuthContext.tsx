@@ -27,7 +27,7 @@ import type { User } from '../types';
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  demoLogin: (role?: 'user' | 'admin') => Promise<User>;
+  demoLogin: () => Promise<User>;
   register: (username: string, email: string, password: string) => Promise<void>;
   updateUser: (updateData: { username?: string; email?: string; currentPassword?: string; newPassword?: string }) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -151,13 +151,13 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Demo login function (posts to backend and receives real signed JWT)
-  const demoLogin = async (role: 'user' | 'admin' = 'user'): Promise<User> => {
+  // Demo login function (standard user only; posts to backend and receives real signed JWT)
+  const demoLogin = async (): Promise<User> => {
     try {
       if (auth.currentUser) {
         await signOut(auth);
       }
-      const data = await authService.demoLogin(role);
+      const data = await authService.demoLogin();
       const demoUser: User = data.user;
       setFirebaseUser(null);
       setUser(demoUser);
@@ -341,9 +341,9 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   // Delete account permanently
   const deleteAccount = async () => {
     try {
-      await userService.deleteAccount().catch(() => {});
+      await userService.deleteAccount();
       if (firebaseUser) {
-        await deleteDoc(doc(db, 'users', firebaseUser.uid)).catch(() => {});
+        await deleteDoc(doc(db, 'users', firebaseUser.uid));
         await deleteUser(firebaseUser);
       }
       authService.logout();

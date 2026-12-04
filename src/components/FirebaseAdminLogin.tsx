@@ -8,13 +8,12 @@ import { Alert, Button, CodeInput, TextField } from './ui';
 
 const FirebaseAdminLogin: React.FC = () => {
   const { t } = useTranslation();
-  const { user: contextUser, demoLogin } = useAuth();
+  const { user: contextUser } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -38,20 +37,6 @@ const FirebaseAdminLogin: React.FC = () => {
       }),
     [navigate, t]
   );
-
-  const handleDemoAdminLogin = async () => {
-    setIsDemoLoading(true);
-    setError('');
-    try {
-      await demoLogin('admin');
-      navigate('/admin');
-    } catch (err) {
-      const e = err as { message?: string };
-      setError(e.message || t('admin.loginFailed'));
-    } finally {
-      setIsDemoLoading(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,17 +138,8 @@ const FirebaseAdminLogin: React.FC = () => {
           onChange={setTotpCode}
         />
 
-        <Button type="submit" size="lg" disabled={isLoading || isDemoLoading}>
+        <Button type="submit" size="lg" disabled={isLoading}>
           {isLoading ? 'Signing in…' : 'Sign in to admin'}
-        </Button>
-
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={handleDemoAdminLogin}
-          disabled={isLoading || isDemoLoading}
-        >
-          {isDemoLoading ? 'Signing in…' : 'Demo admin sign-in'}
         </Button>
 
         <p className="text-[13px] text-lilac-ink text-center m-0">

@@ -43,13 +43,13 @@ export default function Auth() {
     setValidationErrors({});
   };
 
-  const handleDemoLogin = async (role: 'user' | 'admin') => {
+  const handleDemoLogin = async () => {
     setError('');
     setSuccess('');
-    setDemoLoadingRole(role);
+    setDemoLoadingRole('user');
     try {
-      await demoLogin(role);
-      navigate(role === 'admin' ? '/admin' : '/app/dashboard');
+      await demoLogin();
+      navigate('/app/dashboard');
     } catch (err) {
       const e = err as { message?: string };
       setError(e.message || 'Demo login failed. Please try again.');
@@ -251,24 +251,14 @@ export default function Auth() {
             <span className="flex-1 h-px bg-border dark:bg-line-dark" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => handleDemoLogin('user')}
-              disabled={isLoading || demoLoadingRole !== null}
-            >
-              {demoLoadingRole === 'user' ? 'Signing in…' : 'Demo user'}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => handleDemoLogin('admin')}
-              disabled={isLoading || demoLoadingRole !== null}
-            >
-              {demoLoadingRole === 'admin' ? 'Signing in…' : 'Demo admin'}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDemoLogin}
+            disabled={isLoading || demoLoadingRole !== null}
+          >
+            {demoLoadingRole === 'user' ? 'Signing in…' : 'Demo user'}
+          </Button>
 
           <Link
             to="/analyzer"

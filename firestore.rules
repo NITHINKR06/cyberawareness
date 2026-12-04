@@ -11,10 +11,24 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, delete: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'username', 'email', 'emailVerified', 'level', 'totalPoints',
+          'currentStreak', 'completedModules', 'isAdmin', 'role',
+          'isActive', 'isBanned', 'createdAt', 'lastLoginDate', 'lastActivity'
+        ]) &&
+        request.resource.data.username is string &&
+        request.resource.data.email is string &&
+        request.resource.data.get('emailVerified', false) == false &&
+        request.resource.data.get('level', 1) == 1 &&
+        request.resource.data.get('totalPoints', 0) == 0 &&
+        request.resource.data.get('currentStreak', 0) == 0 &&
+        request.resource.data.get('completedModules', []).size() == 0 &&
         request.resource.data.get('role', 'user') == 'user' &&
-        request.resource.data.get('isAdmin', false) == false;
+        request.resource.data.get('isAdmin', false) == false &&
+        request.resource.data.get('isActive', true) == true &&
+        request.resource.data.get('isBanned', false) == false;
       allow update: if request.auth != null && request.auth.uid == userId &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin']);
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin', 'isActive', 'isBanned']);
       // Admins can read all user data
       allow read: if request.auth != null && 
         isAdmin();

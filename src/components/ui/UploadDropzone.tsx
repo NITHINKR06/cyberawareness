@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
 export interface UploadDropzoneProps {
@@ -20,6 +20,15 @@ export function UploadDropzone({
 }: UploadDropzoneProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setPreviewUrls(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [files]);
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
@@ -86,11 +95,13 @@ export function UploadDropzone({
               key={`${file.name}-${idx}`}
               className="relative w-16 h-16 rounded-input bg-ground overflow-hidden flex items-center justify-center text-[11px] text-secondary dark:bg-surface-dark"
             >
-              <img
-                src={URL.createObjectURL(file)}
-                alt={file.name}
-                className="w-full h-full object-cover"
-              />
+              {previewUrls[idx] && (
+                <img
+                  src={previewUrls[idx]}
+                  alt={file.name}
+                  className="w-full h-full object-cover"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => removeAt(idx)}

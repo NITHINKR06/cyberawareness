@@ -49,27 +49,16 @@ const DEMO_PROFILES = {
     currentStreak: 3,
     level: 2,
   },
-  admin: {
-    firebaseUid: 'demo-admin-uid',
-    username: 'demo_admin',
-    email: 'demo.admin@walrus.local',
-    role: 'admin',
-    isAdmin: true,
-    totalPoints: 500,
-    currentStreak: 7,
-    level: 5,
-  },
 };
 
-// Demo login endpoint (works in both local and production)
+// Demo login endpoint (standard demo user only; admin demo login disabled)
 router.post('/demo-login', authRateLimit, sanitizeInput, async (req, res) => {
   try {
-    const requestedRole = req.body?.role === 'admin' ? 'admin' : req.body?.role === 'user' || !req.body?.role ? 'user' : null;
-    if (!requestedRole) {
-      return res.status(400).json({ error: 'Invalid demo role. Must be "user" or "admin".' });
+    if (req.body?.role && req.body.role !== 'user') {
+      return res.status(403).json({ error: 'Admin demo login is disabled.' });
     }
 
-    const profile = DEMO_PROFILES[requestedRole];
+    const profile = DEMO_PROFILES.user;
     let userData = {
       id: profile.firebaseUid,
       firebaseUid: profile.firebaseUid,

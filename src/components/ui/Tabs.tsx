@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 export interface TabItem {
   id: string;
@@ -23,13 +23,23 @@ export function Tabs({
   onSurface = false,
   ariaLabel = 'Tabs',
 }: TabsProps) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
   const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    let nextIdx: number | null = null;
     if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      onChange(items[(idx + 1) % items.length].id);
+      nextIdx = (idx + 1) % items.length;
     } else if (e.key === 'ArrowLeft') {
+      nextIdx = (idx - 1 + items.length) % items.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = items.length - 1;
+    }
+    if (nextIdx !== null) {
       e.preventDefault();
-      onChange(items[(idx - 1 + items.length) % items.length].id);
+      onChange(items[nextIdx].id);
+      tabRefs.current[nextIdx]?.focus();
     }
   };
 
@@ -45,8 +55,12 @@ export function Tabs({
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
               role="tab"
               type="button"
+              tabIndex={selected ? 0 : -1}
               aria-selected={selected}
               onClick={() => onChange(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
@@ -76,8 +90,12 @@ export function Tabs({
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
               role="tab"
               type="button"
+              tabIndex={selected ? 0 : -1}
               aria-selected={selected}
               onClick={() => onChange(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
@@ -109,8 +127,12 @@ export function Tabs({
         return (
           <button
             key={item.id}
+            ref={(el) => {
+              tabRefs.current[idx] = el;
+            }}
             role="tab"
             type="button"
+            tabIndex={selected ? 0 : -1}
             aria-selected={selected}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}

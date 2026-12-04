@@ -107,8 +107,8 @@ export const authService = {
     return response.data;
   },
 
-  demoLogin: async (role: 'user' | 'admin' = 'user') => {
-    const response = await api.post('/auth/demo-login', { role });
+  demoLogin: async () => {
+    const response = await api.post('/auth/demo-login', { role: 'user' });
     if (response.data?.token) {
       localStorage.setItem(DEMO_TOKEN_KEY, response.data.token);
       localStorage.setItem(DEMO_USER_KEY, JSON.stringify(response.data.user));
