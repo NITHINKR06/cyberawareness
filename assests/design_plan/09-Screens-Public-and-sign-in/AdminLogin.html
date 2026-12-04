@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#14161A}
+a{color:#E7E1FF}a:hover{color:#FFFFFF}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.04em}
+input{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:1px solid #DADDE2;border-radius:14px;font:inherit;font-size:16px;background:#FFFFFF;color:#14161A}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #14161A; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; box-sizing: border-box; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px">
+  <div style="display: flex; align-items: baseline; gap: 10px">
+    <span style="display: flex; align-items: baseline; gap: 2px"><span class="d" style="font-size: 30px; font-weight: 700">walrus</span><span style="width: 10px; height: 10px; border-radius: 999px; background: #7C5CF0"></span></span>
+    <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E7E1FF; color: #3B2A85">Admin</span>
+  </div>
+
+  <form style="width: 100%; max-width: 460px; background: #E7E1FF; color: #14161A; border-radius: 32px; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="d" style="margin: 0; font-size: 40px; font-weight: 700">Staff sign-in</h1>
+      <p style="margin: 0; font-size: 14px; color: #3B2A85; line-height: 1.5">For moderators and admins. Every action you take here is logged.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><label for="ae" style="font-size: 14px; font-weight: 600">Work email</label><input id="ae" type="email" value="moderator@walrus.app"></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><label for="ap" style="font-size: 14px; font-weight: 600">Password</label><input id="ap" type="password" value="xxxxxxxxxxxx"></div>
+    <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">6-digit code from your authenticator</legend>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{code}}" as="c" hint-placeholder-count="6"><input aria-label="{{c.l}}" value="{{c.v}}" maxlength="1" style="height: 56px; padding: 0; text-align: center; font-size: 22px; font-weight: 600"></sc-for>
+      </div>
+    </fieldset>
+    <button type="button" style="height: 56px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600">Sign in to admin</button>
+    <p style="margin: 0; font-size: 13px; color: #3B2A85; text-align: center">After 5 wrong tries, sign-in pauses for 15 minutes.</p>
+  </form>
+
+  <div style="display: flex; gap: 20px; font-size: 14px">
+    <a href="#">Request admin access</a>
+    <a href="Login.dc.html">Back to the user app</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const code = ['4', '8', '1', '', '', ''].map((v, i) => ({ v, l: 'Digit ' + (i + 1) }));
+    return { code };
+  }
+}
+</script>
+</body>
+</html>

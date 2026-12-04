@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="learn" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Your learning route</h1>
+      <p style="margin: 0; font-size: 16px; color: #555B66">7 stops, from first scam basics to safe shopping. Each stop ends with a short quiz.</p>
+    </div>
+    <div role="group" aria-label="Filter by level" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{levels}}" as="l" hint-placeholder-count="4"><button onClick="{{l.pick}}" style="{{l.style}}">{{l.name}}</button></sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <ol style="flex: 999 1 600px; min-width: 0; list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 16px">
+      <span aria-hidden="true" style="position: absolute; left: 50%; top: 20px; bottom: 20px; border-left: 3px dashed #9ED9B6; transform: translateX(-1px)"></span>
+      <sc-for list="{{mods}}" as="m" hint-placeholder-count="7">
+        <li style="position: relative; display: flex; align-items: center; gap: 0">
+          <div style="flex: 1; display: flex; justify-content: flex-end; padding-right: 32px">
+            <sc-if value="{{m.left}}" hint-placeholder-val="{{ true }}">
+              <a href="Lesson.dc.html" style="{{m.card}}">
+                <span style="{{m.tag}}">{{m.level}} · {{m.lessons}}</span>
+                <span class="d" style="font-size: 22px; font-weight: 700; line-height: 1.15">{{m.title}}</span>
+                <span style="font-size: 13px; color: #555B66; line-height: 1.45">{{m.desc}}</span>
+                <span style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><span style="flex: 1; height: 6px; border-radius: 999px; background: #EEF0F3"><span style="{{m.bar}}"></span></span><span style="font-size: 13px; font-weight: 600">{{m.cta}}</span></span>
+              </a>
+            </sc-if>
+          </div>
+          <span style="{{m.node}}">{{m.mark}}</span>
+          <div style="flex: 1; padding-left: 32px">
+            <sc-if value="{{m.right}}" hint-placeholder-val="{{ false }}">
+              <a href="Lesson.dc.html" style="{{m.card}}">
+                <span style="{{m.tag}}">{{m.level}} · {{m.lessons}}</span>
+                <span class="d" style="font-size: 22px; font-weight: 700; line-height: 1.15">{{m.title}}</span>
+                <span style="font-size: 13px; color: #555B66; line-height: 1.45">{{m.desc}}</span>
+                <span style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><span style="flex: 1; height: 6px; border-radius: 999px; background: #EEF0F3"><span style="{{m.bar}}"></span></span><span style="font-size: 13px; font-weight: 600">{{m.cta}}</span></span>
+              </a>
+            </sc-if>
+          </div>
+        </li>
+      </sc-for>
+    </ol>
+
+    <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #14161A; color: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 13px; font-weight: 600; color: #C9CDD4">THIS WEEK</span>
+        <span class="d" style="font-size: 44px; font-weight: 700; line-height: 1">2 of 3</span>
+        <span style="font-size: 14px; color: #C9CDD4">lessons toward your weekly goal</span>
+        <div style="display: flex; gap: 6px"><span style="flex: 1; height: 8px; border-radius: 999px; background: #2FA866"></span><span style="flex: 1; height: 8px; border-radius: 999px; background: #2FA866"></span><span style="flex: 1; height: 8px; border-radius: 999px; background: #2E3238"></span></div>
+      </section>
+      <section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+        <h2 class="d" style="margin: 0; font-size: 20px; font-weight: 700">Works offline</h2>
+        <p style="margin: 0; font-size: 14px; color: #555B66; line-height: 1.5">Install WALRUS on your phone and finished modules stay readable without data.</p>
+        <button style="align-self: flex-start; height: 40px; padding: 0 16px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Install app</button>
+      </section>
+      <section style="background: #D9F2E3; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #14532D">TIP OF THE DAY</span>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5">You never need to enter your UPI PIN to <b style="font-weight: 600">receive</b> money. A PIN request means money is leaving.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { level: 'All' }; }
+  renderVals() {
+    const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'].map((name) => {
+      const sel = this.state.level === name;
+      return { name, pick: () => this.setState({ level: name }),
+        style: 'height: 36px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; border: 0; ' + (sel ? 'background: #14161A; color: #FFFFFF; font-weight: 600' : 'background: #FFFFFF; color: #14161A') };
+    });
+    const data = [
+      ['Cybercrime & Scam Basics', 'Beginner', '6 lessons', 'What scams look like in India today and the five red flags they share.', 100],
+      ['Financial Scams & Identity Protection', 'Intermediate', '8 lessons', 'Fake KYC, UPI collect requests, loan apps and investment groups.', 60],
+      ['Password Security Basics', 'Beginner', '4 lessons', 'Strong passphrases, password managers and never reusing.', 0],
+      ['Recognizing Phishing Attempts', 'Beginner', '5 lessons', 'Spot fake senders, look-alike links and urgent wording.', 0],
+      ['Two-Factor Authentication', 'Beginner', '4 lessons', 'Turn on 2FA for email, UPI and banking apps step by step.', 0],
+      ['Social Engineering Awareness', 'Intermediate', '6 lessons', 'How callers pretend to be police, courier or bank staff.', 0],
+      ['Safe Online Shopping', 'Beginner', '5 lessons', 'Check sellers, pay safely and spot fake sale sites.', 0]
+    ];
+    const lvl = this.state.level;
+    const mods = data.filter((d) => lvl === 'All' || d[1] === lvl).map(([title, level, lessons, desc, pct], i) => {
+      const done = pct === 100, cur = pct > 0 && !done, locked = pct === 0;
+      return { title, level, lessons, desc, left: i % 2 === 0, right: i % 2 === 1,
+        mark: done ? '✓' : String(i + 1),
+        cta: done ? 'Review' : cur ? pct + '% · Continue' : 'Start',
+        card: 'width: 100%; max-width: 420px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; text-decoration: none; color: #14161A; ' +
+          (cur ? 'background: #D9F2E3; border: 2px solid #14532D' : 'background: #FFFFFF; border: 2px solid transparent'),
+        tag: 'align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; ' + (cur ? 'background: #FFFFFF; color: #14532D' : 'background: #F1F3F6; color: #555B66'),
+        bar: 'display: block; height: 6px; border-radius: 999px; width: ' + pct + '%; background: #2FA866',
+        node: 'position: relative; z-index: 1; width: 44px; height: 44px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: Bricolage Grotesque, Inter, sans-serif; font-size: 18px; font-weight: 700; box-sizing: border-box; ' +
+          (done ? 'background: #14532D; color: #FFFFFF' : cur ? 'background: #FFFFFF; color: #14532D; border: 4px solid #14532D' : 'background: #F1F3F6; color: #555B66; border: 3px solid #9ED9B6') };
+    });
+    return { levels, mods };
+  }
+}
+</script>
+</body>
+</html>

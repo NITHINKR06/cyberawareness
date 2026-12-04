@@ -1,77 +1,103 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        (request.auth.token.get('role', '') in ['admin', 'superadmin'] ||
+         (request.auth.token.get('role', '') == '' && request.auth.token.get('admin', false) == true));
+    }
+
     // Users collection - users can read/write their own data
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'username', 'email', 'emailVerified', 'level', 'totalPoints',
+          'currentStreak', 'completedModules', 'isAdmin', 'role',
+          'isActive', 'isBanned', 'createdAt', 'lastLoginDate', 'lastActivity'
+        ]) &&
+        request.resource.data.username is string &&
+        request.resource.data.email is string &&
+        request.resource.data.get('emailVerified', false) == false &&
+        request.resource.data.get('level', 1) == 1 &&
+        request.resource.data.get('totalPoints', 0) == 0 &&
+        request.resource.data.get('currentStreak', 0) == 0 &&
+        request.resource.data.get('completedModules', []).size() == 0 &&
+        request.resource.data.get('role', 'user') == 'user' &&
+        request.resource.data.get('isAdmin', false) == false &&
+        request.resource.data.get('isActive', true) == true &&
+        request.resource.data.get('isBanned', false) == false;
+      allow update: if request.auth != null && request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'isAdmin', 'isActive', 'isBanned', 'createdAt', 'email'
+        ]) &&
+        request.resource.data.get('totalPoints', 0) >= resource.data.get('totalPoints', 0) &&
+        request.resource.data.get('totalPoints', 0) <= resource.data.get('totalPoints', 0) + 200 &&
+        request.resource.data.get('level', 1) >= resource.data.get('level', 1) &&
+        request.resource.data.get('level', 1) <= resource.data.get('level', 1) + 1 &&
+        request.resource.data.get('currentStreak', 0) >= 0 &&
+        request.resource.data.get('currentStreak', 0) <= resource.data.get('currentStreak', 0) + 1 &&
+        request.resource.data.get('completedModules', []).hasAll(resource.data.get('completedModules', [])) &&
+        request.resource.data.get('completedModules', []).size() <= resource.data.get('completedModules', []).size() + 1;
       // Admins can read all user data
       allow read: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+        isAdmin();
     }
     
     // Posts collection - authenticated users can read, authors can write
     match /posts/{postId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && 
-        request.auth.uid == resource.data.authorId;
+        request.auth.uid == request.resource.data.authorId;
       allow update, delete: if request.auth != null && 
         (request.auth.uid == resource.data.authorId ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+         isAdmin());
     }
     
     // Comments collection - authenticated users can read, authors can write
     match /comments/{commentId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && 
-        request.auth.uid == resource.data.authorId;
+        request.auth.uid == request.resource.data.authorId;
       allow update, delete: if request.auth != null && 
         (request.auth.uid == resource.data.authorId ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+         isAdmin());
     }
     
     // Scam reports - authenticated users can create, admins can read all
     match /scamReports/{reportId} {
       allow create: if request.auth != null && 
-        request.auth.uid == resource.data.userId;
+        request.auth.uid == request.resource.data.userId;
       allow read: if request.auth != null && 
         (request.auth.uid == resource.data.userId ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+         isAdmin());
       allow update, delete: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+        isAdmin();
     }
     
     // Analyzer history - users can read their own, admins can read all
     match /analyzerHistory/{historyId} {
       allow read: if request.auth != null && 
         (request.auth.uid == resource.data.userId ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+         isAdmin());
       allow create: if request.auth != null && 
-        request.auth.uid == resource.data.userId;
+        request.auth.uid == request.resource.data.userId;
       allow delete: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+        isAdmin();
     }
     
     // Topics - read for all authenticated users, write for admins
     match /topics/{topicId} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+        isAdmin();
     }
     
     // Scams - read for all authenticated users, write for admins
     match /scams/{scamId} {
       allow read: if request.auth != null;
       allow write: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+        isAdmin();
     }
   }
 }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Row recipes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1240px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Row recipes</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The allowed column splits and where each is used. If a new page needs a layout, pick one of these instead of inventing a new split.</p>
+    <span class="m" style="color: #3451F0">grid grid-cols-12 gap-4 · children col-span-N</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 14px; color: #555B66; line-height: 1.5">Only these splits are used. Tiles in one row are the same height (align-items: stretch).</p>
+    <sc-for list="{{recipes}}" as="r" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #EEF0F3">
+        <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{r.parts}}" as="p" hint-placeholder-count="2"><div style="{{p.style}}">{{p.n}}</div></sc-for>
+        </div>
+        <span style="font-size: 13px"><b style="font-weight: 600">{{r.t}}</b> <span style="color: #555B66">· {{r.use}}</span></span>
+      </div>
+    </sc-for>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Equal height", "v": "items-stretch on the row; CTA uses mt-auto"}, {"k": "Below 1100", "v": "side blocks drop under the main block (col-span-12)"}, {"k": "Below 768", "v": "everything is col-span-4 (full width)"}];
+    const part = (n, bg) => ({ n: n + ' col', style: 'grid-column: span ' + n + '; height: 32px; border-radius: 8px; background: ' + bg + '; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600' });
+    const recipes = [
+      { t: '12 · full', use: 'page headers, check bar, tables, history grids', parts: [part(12, '#DCE6FF')] },
+      { t: '8 + 4 · feature + side', use: 'Learn route + points, recent checks + explore, admin charts', parts: [part(8, '#D9F2E3'), part(4, '#14161A;color:#FFFFFF')] },
+      { t: '4 + 4 + 4 · three equals', use: 'hygiene / community / rewards, landing pillars, sandbox tricks, eras', parts: [part(4, '#E7E1FF'), part(4, '#FFE3D1'), part(4, '#FFF0BF')] },
+      { t: '5 + 7 · input + result', use: 'Check page, hygiene score + habits, admin queue + detail', parts: [part(5, '#DCE6FF'), part(7, '#FFDDE1')] },
+      { t: '6 + 6 · compare', use: 'sandbox plain AI vs WALRUS, sign-in split', parts: [part(6, '#F1F3F6'), part(6, '#D9F2E3')] },
+      { t: '3 + 9 · nav + content', use: 'lesson outline, settings sections', parts: [part(3, '#F1F3F6'), part(9, '#FFFFFF;border:1px solid #DADDE2')] },
+      { t: '2 + 7 + 3 · topics, feed, aside', use: 'community', parts: [part(2, '#F1F3F6'), part(7, '#FFFFFF;border:1px solid #DADDE2'), part(3, '#FFE3D1')] },
+      { t: '8 + 4 · content + aside', use: 'report form + tickets, admin tables + edit panel (9 + 3)', parts: [part(8, '#FFFFFF;border:1px solid #DADDE2'), part(4, '#FFDDE1')] }
+    ];
+    return { specs, recipes };
+  }
+}
+</script>
+</body>
+</html>

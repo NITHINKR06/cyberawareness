@@ -423,6 +423,13 @@ vercel --prod   # Production deploy
 - For an existing Blueprint, update both values on the corresponding services in the Render dashboard.
 - Verify the backend at `/api/health`, then open the deployed frontend and check that its API requests use the public backend URL.
 
+### Firebase authentication rollout
+
+- Set the backend's `FIREBASE_PROJECT_ID` to the same project ID as the frontend's `VITE_FIREBASE_PROJECT_ID`. In that project, enable email/password sign-in and configure the hosted frontend domain.
+- Assign the `role` custom claim to approved administrators through a trusted Firebase Admin environment. Express recognizes `moderator`, `admin`, and `superadmin`. The full admin panel requires `admin` or `superadmin`. Existing admins should sign in again to obtain refreshed claims.
+- Deploy the checked-in Firestore rules to the same Firebase project. Test regular and administrator accounts in staging before deploying the backend and frontend together.
+- Verify `/api/auth/verify` with a real signed-in session, then check profile, community writes, report history and admin access. Keep API provider secrets in the backend environment.
+
 ### Manual / PM2
 
 ```bash

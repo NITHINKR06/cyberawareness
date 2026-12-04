@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RouteStop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 920px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">RouteStop</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">One stop on the learning route: a numbered node on a dashed line plus a module card. Cards alternate left and right of the line on desktop; on phones they all sit to the right.</p>
+    <span class="m" style="color: #3451F0">src/components/learn/RouteStop.tsx  props: index, module, progress, side</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span class="d" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; box-sizing: border-box; background: #14532D; color: #FFFFFF">✓</span><span style="font-size: 12px; color: #555B66">done</span><span class="d" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; box-sizing: border-box; background: #FFFFFF; color: #14532D; border: 4px solid #14532D">2</span><span style="font-size: 12px; color: #555B66">current</span><span class="d" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; box-sizing: border-box; background: #F1F3F6; color: #555B66; border: 3px solid #9ED9B6">3</span><span style="font-size: 12px; color: #555B66">upcoming</span></div><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="width: 380px; background: #D9F2E3; border: 2px solid #14532D; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: #14532D; white-space: nowrap">Intermediate · 8 lessons</span><span class="d" style="font-size: 22px; font-weight: 700">Financial Scams & Identity Protection</span><span style="font-size: 13px; color: #555B66">Fake KYC, UPI collect requests, loan apps.</span><span style="display: flex; gap: 10px; align-items: center"><span style="flex: 1; height: 6px; border-radius: 999px; background: #FFFFFF"><span style="display: block; width: 60%; height: 6px; border-radius: 999px; background: #2FA866"></span></span><b style="font-size: 13px">60% · Continue</b></span></div><span style="font-size: 12px; color: #555B66">current stop card (others: white, no border)</span></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Node", "v": "44 circle · done mint-ink fill ✓ · current white + 4px ring · upcoming ground + 3px #9ED9B6"}, {"k": "Line", "v": "3px dashed #9ED9B6, centred (phone: left 21)"}, {"k": "Card", "v": "max-w 420 · radius 20 · p 20 · current = mint + 2px ink-green border"}, {"k": "Gap", "v": "node ↔ card 32 · stops 16 apart"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

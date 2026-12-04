@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="AdminNav" active="overview" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <h1 class="d" style="margin: 0; font-size: 44px; font-weight: 700; line-height: 1.05">18 reports are waiting.</h1>
+    <div style="display: flex; gap: 6px">
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">7 days</button>
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px">30 days</button>
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px">Export</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px">
+    <a href="AdminReports.dc.html" style="flex: 1.4 1 300px; min-width: 0; background: #FFDDE1; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #14161A">
+      <span style="font-size: 13px; font-weight: 600; color: #881337">PENDING REPORTS</span>
+      <span class="d" style="font-size: 64px; font-weight: 700; line-height: 1">18</span>
+      <span style="font-size: 14px">Oldest waiting 2 days · 4 marked High</span>
+      <span style="margin-top: auto; font-size: 14px; font-weight: 600">Open the queue →</span>
+    </a>
+    <sc-for list="{{kpis}}" as="k" hint-placeholder-count="3">
+      <div style="{{k.card}}"><span style="font-size: 13px; font-weight: 600; color: #555B66">{{k.l}}</span><span class="d" style="font-size: 40px; font-weight: 700; line-height: 1">{{k.v}}</span><span style="{{k.deltaStyle}}">{{k.d}}</span></div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+    <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Reports per day</h2>
+        <div style="display: flex; gap: 14px; font-size: 12px; color: #555B66">
+          <sc-for list="{{legend}}" as="l" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 6px"><span style="{{l.sw}}"></span>{{l.t}}</span></sc-for>
+        </div>
+      </div>
+      <div role="img" aria-label="Reports per day, last 7 days, stacked by type" style="display: flex; align-items: flex-end; gap: 14px; height: 200px; border-bottom: 1px solid #EEF0F3">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <div style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px">
+            <span style="{{d.a}}"></span><span style="{{d.b}}"></span><span style="{{d.c}}"></span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 14px"><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-size: 12px; color: #555B66">{{d.l}}</span></sc-for></div>
+    </section>
+
+    <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">By scam type</h2>
+      <sc-for list="{{types}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{t.t}}</span><b style="font-weight: 600">{{t.n}}</b></div><div style="height: 10px; border-radius: 999px; background: #F1F3F6"><div style="{{t.bar}}"></div></div></div>
+      </sc-for>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+    <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Oldest in the queue</h2><a href="AdminReports.dc.html" style="font-size: 13px; font-weight: 600">All 18</a></div>
+      <sc-for list="{{queue}}" as="q" hint-placeholder-count="4">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid #EEF0F3">
+          <span style="{{q.sev}}">{{q.s}}</span>
+          <span style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{q.t}}</span><span style="font-size: 12px; color: #555B66">{{q.id}} · {{q.who}} · {{q.when}}</span></span>
+          <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #D9F2E3; color: #14532D; font: inherit; font-size: 13px; font-weight: 600">Verify</button>
+          <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 13px">Dismiss</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="flex: 1 1 300px; min-width: 0; background: #14161A; color: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+      <h2 class="d" style="margin: 0 0 10px; font-size: 22px; font-weight: 700">Services</h2>
+      <sc-for list="{{services}}" as="s" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #2E3238; font-size: 14px"><span style="{{s.dot}}"></span><span style="flex: 1">{{s.t}}</span><span style="color: #C9CDD4; font-size: 13px">{{s.v}}</span></div>
+      </sc-for>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const card = (bg) => 'flex: 1 1 200px; min-width: 0; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: ' + bg;
+    const up = 'font-size: 13px; font-weight: 600; color: #14532D', down = 'font-size: 13px; font-weight: 600; color: #881337';
+    const kpis = [
+      { l: 'ACTIVE USERS', v: '2,340', d: '+8% this week', deltaStyle: up, card: card('#FFFFFF') },
+      { l: 'SCAM RECORDS', v: '1,128', d: '+41 verified', deltaStyle: up, card: card('#E7E1FF') },
+      { l: 'BANNED USERS', v: '12', d: '+2 this week', deltaStyle: down, card: card('#FFFFFF') }
+    ];
+    const C = ['#3451F0', '#F2683C', '#C9BEF7'];
+    const legend = [['UPI & banking', C[0]], ['SMS & phishing', C[1]], ['Other', C[2]]].map(([t, c]) => ({ t, sw: 'width: 10px; height: 10px; border-radius: 3px; background: ' + c }));
+    const D = [['Mon', 9, 6, 3], ['Tue', 12, 7, 4], ['Wed', 8, 9, 2], ['Thu', 15, 10, 5], ['Fri', 13, 8, 6], ['Sat', 6, 4, 2], ['Sun', 7, 5, 1]];
+    const seg = (n, c, top) => 'display: block; height: ' + Math.round(n / 30 * 190) + 'px; background: ' + c + (top ? '; border-radius: 6px 6px 0 0' : '');
+    const days = D.map(([l, a, b, c]) => ({ l, c: seg(a, C[0], false), b: seg(b, C[1], false), a: seg(c, C[2], true) }));
+    const T = [['UPI frauds', 64], ['SMS scams', 48], ['Fake websites', 31], ['Job / task scams', 22], ['Phone calls', 17]];
+    const types = T.map(([t, n]) => ({ t, n, bar: 'height: 10px; border-radius: 999px; background: #7C5CF0; width: ' + Math.round(n / 64 * 100) + '%' }));
+    const sev = (bg, fg) => 'width: 64px; text-align: center; font-size: 12px; font-weight: 600; padding: 4px 0; border-radius: 999px; background: ' + bg + '; color: ' + fg;
+    const queue = [
+      { s: 'High', sev: sev('#FFDDE1', '#881337'), t: 'UPI collect “Flipkart refund” · ₹4,999 lost', id: '#WR-221', who: 'Asha R.', when: '2 days ago' },
+      { s: 'High', sev: sev('#FFDDE1', '#881337'), t: 'Digital arrest video call · ₹1.2 lakh', id: '#WR-219', who: 'Karan M.', when: '2 days ago' },
+      { s: 'Medium', sev: sev('#FFF0BF', '#713F12'), t: 'Fake electricity bill SMS', id: '#WR-216', who: 'Meera S.', when: '1 day ago' },
+      { s: 'Low', sev: sev('#F1F3F6', '#555B66'), t: 'Suspicious Telegram job group', id: '#WR-214', who: 'Asha R.', when: '1 day ago' }
+    ];
+    const dot = (c) => 'width: 9px; height: 9px; border-radius: 999px; background: ' + c;
+    const services = [
+      { t: 'API server', v: 'OK · 120 ms', dot: dot('#2FA866') },
+      { t: 'Database', v: 'OK', dot: dot('#2FA866') },
+      { t: 'AI model', v: 'OK · 1.4 s', dot: dot('#2FA866') },
+      { t: 'VirusTotal quota', v: '212 / 500 today', dot: dot('#E8B21C') },
+      { t: 'PhishTank', v: 'OK', dot: dot('#2FA866') }
+    ];
+    return { kpis, legend, days, types, queue, services };
+  }
+}
+</script>
+</body>
+</html>

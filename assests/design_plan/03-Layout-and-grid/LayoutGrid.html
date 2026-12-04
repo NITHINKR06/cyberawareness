@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1400px; height: 960px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Grid</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Rows are CSS grid with 12 columns on desktop. Blocks span whole columns only; nothing is placed with fixed pixel widths except popups (360) and form inputs inside their column.</p>
+    <span class="m" style="color: #3451F0">grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-3 md:gap-4</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><b class="d" style="font-size: 20px">Desktop ≥ 1100</b><span style="font-size: 12px; color: #555B66">12 cols · gutter 16 · padding 24</span><div style="width: 520px; height: 220px; background: #F1F3F6; border-radius: 14px; outline: 1px solid #DADDE2; box-sizing: border-box; padding: 12px 14px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px"><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><b class="d" style="font-size: 20px">Tablet 768–1099</b><span style="font-size: 12px; color: #555B66">8 cols · gutter 16 · padding 24</span><div style="width: 340px; height: 220px; background: #F1F3F6; border-radius: 14px; outline: 1px solid #DADDE2; box-sizing: border-box; padding: 12px 14px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px"><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><b class="d" style="font-size: 20px">Phone < 768</b><span style="font-size: 12px; color: #555B66">4 cols · gutter 12 · padding 16</span><div style="width: 190px; height: 220px; background: #F1F3F6; border-radius: 14px; outline: 1px solid #DADDE2; box-sizing: border-box; padding: 12px 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span><span style="background: rgba(52,81,240,0.12); border-radius: 4px"></span></div></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1400, "height": 960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Desktop", "v": "12 × ≈85 px, gutter 16, content 1192"}, {"k": "Tablet", "v": "8 columns, gutter 16"}, {"k": "Phone", "v": "4 columns, gutter 12, padding 16"}, {"k": "Spans used", "v": "12 · 8+4 · 4+4+4 · 5+7 · 6+6 · 3+9 · 2+7+3 (see Row recipes)"}, {"k": "Auto grids", "v": "card lists use repeat(auto-fill, minmax(260px, 1fr))"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

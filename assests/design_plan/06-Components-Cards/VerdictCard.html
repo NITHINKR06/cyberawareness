@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VerdictCard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1200px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">VerdictCard</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The result of a check. A tinted band with one big word, then reasons, sources and next steps on white. The band colour comes from the verdict.</p>
+    <span class="m" style="color: #3451F0">src/components/scamAnalyzer/VerdictCard.tsx  props: verdict: safe | careful | scam, score, reasons[], sources[]</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="max-width: 620px; background: #FFFFFF; border-radius: 24px; overflow: hidden; border: 1px solid #EEF0F3">
+  <div style="background: #FFDDE1; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #881337">VERDICT · sbi-kyc-update.in</span><span class="d" style="font-size: 64px; font-weight: 700; line-height: 0.95; color: #881337">Scam.</span><span style="font-size: 15px">Don’t open it, and don’t share any OTP.</span></div>
+    <span style="font-size: 13px; color: #881337"><b class="d" style="font-size: 32px; color: #14161A">8.6</b> / 10 risk</span>
+  </div>
+  <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 10px"><b class="d" style="font-size: 20px">Why</b><span style="font-size: 14px">01 · The site copies SBI’s name, but the domain is 3 days old.</span><span style="font-size: 14px">02 · It asks for your card number and OTP on one form.</span></div>
+  <div style="margin: 0 28px 28px; padding: 16px; background: #F1F3F6; border-radius: 16px; display: flex; gap: 10px; align-items: center"><span style="flex: 1; font-size: 14px">Already entered details? Call 1930.</span><button style="height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Report it</button></div>
+</div><div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span style="padding: 10px 16px; border-radius: 14px; background: #D9F2E3; color: #14532D"><b class="d" style="font-size: 28px">Safe.</b></span><span style="padding: 10px 16px; border-radius: 14px; background: #FFF0BF; color: #713F12"><b class="d" style="font-size: 28px">Careful.</b></span><span style="padding: 10px 16px; border-radius: 14px; background: #FFDDE1; color: #881337"><b class="d" style="font-size: 28px">Scam.</b></span></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Band", "v": "padding 28 · tint by verdict · kicker 13/600 · word Bricolage 64 (phone 52–64)"}, {"k": "Score", "v": "number Bricolage 32 + “/ 10 risk” 13 · RiskMeter under it"}, {"k": "Body", "v": "padding 24/28 · “Why” 20 + numbered reasons 14 · “Checked against” chips"}, {"k": "Next steps", "v": "ground box radius 16 · primary “Report it” + secondary “Save PDF”"}, {"k": "Words", "v": "Safe. · Careful. · Scam. — always with the full stop"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

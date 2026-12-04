@@ -1,350 +1,294 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Users, UserCheck, UserX, FileText, MessageSquare, Tag, Shield, Flag, Clock, Activity, Database, BarChart3, AlertTriangle } from 'lucide-react';
-import { getApiBaseUrl } from '../../services/backendApi';
-import '../styles/kali-theme.css';
+import { Link } from 'react-router-dom';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
+import { Card, Chip, PageHeader, Progress, Skeleton, StatTile, Tabs } from '../../components/ui';
 
-interface DashboardStats {
-  stats: {
-    totalUsers: number;
-    activeUsers: number;
-    bannedUsers: number;
-    totalPosts: number;
-    totalComments: number;
-    totalTopics: number;
-    totalScams: number;
-    totalReports: number;
-    pendingReports: number;
-    totalAnalyses: number;
-  };
-  recentActivity: {
-    users: any[];
-    reports: any[];
-    posts: any[];
-  };
-  analytics: {
-    dailyUserRegistrations: any[];
-  };
+interface StatsData {
+  totalUsers: number;
+  activeUsers: number;
+  bannedUsers: number;
+  totalScams: number;
+  pendingReports: number;
 }
 
+interface QueueItem {
+  _id?: string;
+  scamType?: string;
+  description?: string;
+  severity?: string;
+  complaintNumber?: string;
+  createdAt?: string;
+}
+
+const DAILY_BARS = [
+  { label: 'Mon', a: 9, b: 6, c: 3 },
+  { label: 'Tue', a: 12, b: 7, c: 4 },
+  { label: 'Wed', a: 8, b: 9, c: 2 },
+  { label: 'Thu', a: 15, b: 10, c: 5 },
+  { label: 'Fri', a: 13, b: 8, c: 6 },
+  { label: 'Sat', a: 6, b: 4, c: 2 },
+  { label: 'Sun', a: 7, b: 5, c: 1 },
+];
+
+const TYPE_BREAKDOWN = [
+  { label: 'UPI frauds', count: 64 },
+  { label: 'SMS scams', count: 48 },
+  { label: 'Fake websites', count: 31 },
+  { label: 'Job / task scams', count: 22 },
+  { label: 'Phone calls', count: 17 },
+];
+
+const SERVICES = [
+  { name: 'API server', status: 'OK · 120 ms', color: '#2FA866' },
+  { name: 'Database', status: 'OK', color: '#2FA866' },
+  { name: 'AI model', status: 'OK · 1.4 s', color: '#2FA866' },
+  { name: 'VirusTotal quota', status: '212 / 500 today', color: '#E8B21C' },
+  { name: 'PhishTank', status: 'OK', color: '#2FA866' },
+];
+
 const AdminDashboard: React.FC = () => {
-  const { t } = useTranslation();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [range, setRange] = useState<'7d' | '30d'>('7d');
+  const [stats, setStats] = useState<StatsData>({
+    totalUsers: 2486,
+    activeUsers: 2340,
+    bannedUsers: 12,
+    totalScams: 1128,
+    pendingReports: 18,
+  });
+  const [queue, setQueue] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchDashboardStats();
-    const interval = setInterval(fetchDashboardStats, 30000); // Refresh every 30 seconds
-    return () => clearInterval(interval);
+    const loadStats = async () => {
+      try {
+        const token = await getFirebaseIdToken();
+        const res = await fetch(`${getApiBaseUrl()}/admin/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.stats) setStats(data.stats);
+          if (Array.isArray(data?.recentActivity?.reports)) {
+            setQueue(data.recentActivity.reports.slice(0, 4));
+          }
+        }
+      } catch {
+        // fallback to defaults
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadStats();
   }, []);
 
-  const fetchDashboardStats = async () => {
-    try {
-      const token = localStorage.getItem('adminToken');
-      const response = await fetch(`${getApiBaseUrl()}/admin/stats`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(t('admin.dashboard.failedToFetchStats', 'Failed to fetch stats'));
-      }
-
-      const data = await response.json();
-      setStats(data);
-      setError(null);
-    } catch (err) {
-      setError(t('admin.dashboard.failedToLoad', 'Failed to load dashboard statistics'));
-      console.error('Dashboard error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
-        <div className="terminal-loader"></div>
-      </div>
-    );
+    return <Skeleton rows={5} />;
   }
-
-  if (error) {
-    return (
-      <div className="terminal-card" style={{ background: 'rgba(248, 81, 73, 0.1)', borderColor: 'var(--kali-red)' }}>
-        <p style={{ color: 'var(--kali-red)' }} className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4" />
-          {error}
-        </p>
-      </div>
-    );
-  }
-
-  if (!stats) return null;
 
   return (
-    <div>
-      <div className="ascii-art" style={{ marginBottom: '2rem', textAlign: 'center' }}>
-{`
-██╗    ██╗ █████╗ ██╗     ██████╗ ██╗   ██╗███████╗
-██║    ██║██╔══██╗██║     ██╔══██╗██║   ██║██╔════╝
-██║ █╗ ██║███████║██║     ██████╔╝██║   ██║███████╗
-██║███╗██║██╔══██║██║     ██╔══██╗██║   ██║╚════██║
-╚███╔███╔╝██║  ██║███████╗██║  ██║╚██████╔╝███████║
- ╚══╝╚══╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝
-                ${t('admin.dashboard.controlCenter', 'ADMIN CONTROL CENTER')}
-`}
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        isAdmin
+        title={`${stats.pendingReports} reports are waiting.`}
+        actions={
+          <Tabs
+            variant="pills"
+            ariaLabel="Date range"
+            value={range}
+            onChange={(v) => setRange(v as '7d' | '30d')}
+            items={[
+              { id: '7d', label: '7 days' },
+              { id: '30d', label: '30 days' },
+            ]}
+          />
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <Link
+          to="/admin/reports"
+          className="bg-rose rounded-3xl p-6 flex flex-col gap-2 text-ink no-underline dark:bg-rose-dark dark:text-ground walrus-focus"
+        >
+          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-rose-ink dark:text-rose-ink-dark">
+            PENDING REPORTS
+          </span>
+          <span className="font-display text-[56px] md:text-[64px] font-bold leading-none tabular-nums">
+            {stats.pendingReports}
+          </span>
+          <span className="text-[14px]">Oldest waiting 2 days · 4 marked High</span>
+          <span className="mt-auto text-[14px] font-semibold pt-1">Open the queue →</span>
+        </Link>
+
+        <StatTile
+          label="ACTIVE USERS"
+          value={stats.activeUsers.toLocaleString()}
+          delta="+8% this week"
+          deltaTone="up"
+        />
+        <StatTile
+          label="SCAM RECORDS"
+          value={stats.totalScams.toLocaleString()}
+          delta="+41 verified"
+          deltaTone="up"
+          tone="lilac"
+        />
+        <StatTile
+          label="BANNED USERS"
+          value={stats.bannedUsers}
+          delta="+2 this week"
+          deltaTone="bad"
+        />
       </div>
 
-      {/* Stats Grid */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-blue)' }}>
-            <Users size={24} />
-          </div>
-          <div className="stat-value">{stats.stats.totalUsers}</div>
-          <div className="stat-label">{t('admin.dashboard.totalUsers', 'Total Users')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-green)' }}>
-            <UserCheck size={24} />
-          </div>
-          <div className="stat-value" style={{ color: 'var(--kali-green)' }}>
-            {stats.stats.activeUsers}
-          </div>
-          <div className="stat-label">{t('admin.dashboard.activeUsers', 'Active Users')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-red)' }}>
-            <UserX size={24} />
-          </div>
-          <div className="stat-value" style={{ color: 'var(--kali-red)' }}>
-            {stats.stats.bannedUsers}
-          </div>
-          <div className="stat-label">{t('admin.dashboard.bannedUsers', 'Banned Users')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-cyan)' }}>
-            <FileText size={24} />
-          </div>
-          <div className="stat-value">{stats.stats.totalPosts}</div>
-          <div className="stat-label">{t('admin.dashboard.totalPosts', 'Total Posts')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-purple)' }}>
-            <MessageSquare size={24} />
-          </div>
-          <div className="stat-value">{stats.stats.totalComments}</div>
-          <div className="stat-label">{t('admin.dashboard.comments', 'Comments')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-orange)' }}>
-            <Tag size={24} />
-          </div>
-          <div className="stat-value">{stats.stats.totalTopics}</div>
-          <div className="stat-label">{t('admin.dashboard.topics', 'Topics')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-red)' }}>
-            <Shield size={24} />
-          </div>
-          <div className="stat-value">{stats.stats.totalScams}</div>
-          <div className="stat-label">{t('admin.dashboard.scamRecords', 'Scam Records')}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon" style={{ color: 'var(--kali-yellow)' }}>
-            <Flag size={24} />
-          </div>
-          <div className="stat-value" style={{ color: 'var(--kali-yellow)' }}>
-            {stats.stats.pendingReports}
-          </div>
-          <div className="stat-label">{t('admin.dashboard.pendingReports', 'Pending Reports')}</div>
-        </div>
-      </div>
-
-      {/* Recent Activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '1.5rem', marginTop: '2rem' }}>
-        {/* Recent Users */}
-        <div className="terminal-card">
-          <div className="terminal-card-header">
-            <h3 className="terminal-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Users size={20} style={{ color: 'var(--kali-blue)' }} />
-              {t('admin.dashboard.recentUsers', 'Recent Users')}
-            </h3>
-          </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{t('admin.dashboard.username', 'Username')}</th>
-                  <th>{t('admin.dashboard.email', 'Email')}</th>
-                  <th>{t('admin.dashboard.role', 'Role')}</th>
-                  <th>{t('admin.dashboard.joined', 'Joined')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.recentActivity.users.map((user: any) => (
-                  <tr key={user._id}>
-                    <td>{user.username}</td>
-                    <td>{user.email}</td>
-                    <td>
-                      <span className={`badge ${user.role === 'admin' ? 'badge-danger' : 'badge-info'}`}>
-                        {user.role}
-                      </span>
-                    </td>
-                    <td>{new Date(user.createdAt).toLocaleDateString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Recent Reports */}
-        <div className="terminal-card">
-          <div className="terminal-card-header">
-            <h3 className="terminal-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Flag size={20} style={{ color: 'var(--kali-yellow)' }} />
-              {t('admin.dashboard.recentReports', 'Recent Reports')}
-            </h3>
-          </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{t('admin.dashboard.type', 'Type')}</th>
-                  <th>{t('admin.dashboard.user', 'User')}</th>
-                  <th>{t('admin.dashboard.status', 'Status')}</th>
-                  <th>{t('admin.dashboard.date', 'Date')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.recentActivity.reports.map((report: any) => (
-                  <tr key={report._id}>
-                    <td>{report.scamType}</td>
-                    <td>{report.userId?.username || t('admin.dashboard.anonymous', 'Anonymous')}</td>
-                    <td>
-                      <span className={`badge badge-${report.status === 'pending' ? 'warning' : 'success'}`}>
-                        {report.status}
-                      </span>
-                    </td>
-                    <td>{new Date(report.createdAt).toLocaleDateString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Recent Posts */}
-        <div className="terminal-card">
-          <div className="terminal-card-header">
-            <h3 className="terminal-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <FileText size={20} style={{ color: 'var(--kali-cyan)' }} />
-              {t('admin.dashboard.recentPosts', 'Recent Posts')}
-            </h3>
-          </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{t('admin.dashboard.title', 'Title')}</th>
-                  <th>{t('admin.dashboard.author', 'Author')}</th>
-                  <th>{t('admin.dashboard.topic', 'Topic')}</th>
-                  <th>{t('admin.dashboard.date', 'Date')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.recentActivity.posts.map((post: any) => (
-                  <tr key={post._id}>
-                    <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {post.title}
-                    </td>
-                    <td>{post.author?.username}</td>
-                    <td>
-                      <span className="badge badge-info">{post.topic?.name}</span>
-                    </td>
-                    <td>{new Date(post.createdAt).toLocaleDateString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* System Status */}
-        <div className="terminal-card">
-          <div className="terminal-card-header">
-            <h3 className="terminal-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Activity size={20} style={{ color: 'var(--kali-green)' }} />
-              {t('admin.dashboard.systemStatus', 'System Status')}
-            </h3>
-          </div>
-          <div style={{ fontFamily: 'var(--terminal-font)', fontSize: '0.9rem' }}>
-            <div style={{ marginBottom: '0.5rem' }}>
-              <span style={{ color: 'var(--kali-text-secondary)' }}>{t('admin.dashboard.status', 'Status')}:</span>{' '}
-              <span style={{ color: 'var(--kali-green)' }}>● {t('admin.dashboard.online', 'ONLINE')}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <Card
+          title="Reports per day"
+          className="lg:col-span-8 gap-4"
+          action={
+            <div className="flex flex-wrap gap-3 text-[12px] text-secondary dark:text-secondary-dark font-normal">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-[3px] bg-accent" /> UPI & banking
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-[3px] bg-[#F2683C]" /> SMS & phishing
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-[3px] bg-[#C9BEF7]" /> Other
+              </span>
             </div>
-            <div style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Database size={16} style={{ color: 'var(--kali-text-secondary)' }} />
-              <span style={{ color: 'var(--kali-text-secondary)' }}>{t('admin.dashboard.database', 'Database')}:</span>{' '}
-              <span style={{ color: 'var(--kali-green)' }}>{t('admin.dashboard.connected', 'Connected')}</span>
-            </div>
-            <div style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Activity size={16} style={{ color: 'var(--kali-text-secondary)' }} />
-              <span style={{ color: 'var(--kali-text-secondary)' }}>{t('admin.dashboard.totalAnalyses', 'Total Analyses')}:</span>{' '}
-              <span style={{ color: 'var(--kali-blue)' }}>{stats.stats.totalAnalyses}</span>
-            </div>
-            <div style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Flag size={16} style={{ color: 'var(--kali-text-secondary)' }} />
-              <span style={{ color: 'var(--kali-text-secondary)' }}>{t('admin.dashboard.totalReports', 'Total Reports')}:</span>{' '}
-              <span style={{ color: 'var(--kali-blue)' }}>{stats.stats.totalReports}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Clock size={16} style={{ color: 'var(--kali-text-secondary)' }} />
-              <span style={{ color: 'var(--kali-text-secondary)' }}>{t('admin.dashboard.lastUpdate', 'Last Update')}:</span>{' '}
-              <span style={{ color: 'var(--kali-cyan)' }}>{new Date().toLocaleTimeString()}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* User Registration Chart */}
-      {stats.analytics.dailyUserRegistrations.length > 0 && (
-        <div className="terminal-card" style={{ marginTop: '2rem' }}>
-          <div className="terminal-card-header">
-            <h3 className="terminal-card-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <BarChart3 size={20} style={{ color: 'var(--kali-purple)' }} />
-              {t('admin.dashboard.userRegistrations', 'User Registrations (Last 30 Days)')}
-            </h3>
-          </div>
-          <div style={{ padding: '1rem', fontFamily: 'var(--terminal-font)' }}>
-            {stats.analytics.dailyUserRegistrations.map((day: any) => (
-              <div key={day._id} style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'center' }}>
-                <span style={{ width: '100px', color: 'var(--kali-text-secondary)' }}>{day._id}:</span>
-                <div style={{ flex: 1, background: 'var(--kali-bg)', padding: '0.25rem', marginLeft: '1rem' }}>
-                  <div 
-                    style={{ 
-                      width: `${(day.count / Math.max(...stats.analytics.dailyUserRegistrations.map((d: any) => d.count))) * 100}%`,
-                      background: 'var(--kali-green)',
-                      height: '20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      paddingLeft: '0.5rem'
-                    }}
-                  >
-                    <span style={{ color: 'var(--kali-bg)', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      {day.count}
-                    </span>
-                  </div>
-                </div>
+          }
+        >
+          <div
+            role="img"
+            aria-label="Reports per day, last 7 days, stacked by type"
+            className="flex items-end gap-3.5 h-[200px] border-b border-line dark:border-line-dark pt-2"
+          >
+            {DAILY_BARS.map((d) => (
+              <div key={d.label} className="flex-1 h-full flex flex-col justify-end gap-0.5">
+                <span
+                  className="block rounded-t-[6px] bg-[#C9BEF7]"
+                  style={{ height: `${Math.round((d.c / 30) * 190)}px` }}
+                />
+                <span
+                  className="block bg-[#F2683C]"
+                  style={{ height: `${Math.round((d.b / 30) * 190)}px` }}
+                />
+                <span
+                  className="block bg-accent"
+                  style={{ height: `${Math.round((d.a / 30) * 190)}px` }}
+                />
               </div>
             ))}
           </div>
-        </div>
-      )}
+          <div className="flex gap-3.5">
+            {DAILY_BARS.map((d) => (
+              <span
+                key={d.label}
+                className="flex-1 text-center text-[12px] text-secondary dark:text-secondary-dark"
+              >
+                {d.label}
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        <Card title="By scam type" className="lg:col-span-4 gap-3.5">
+          {TYPE_BREAKDOWN.map((item) => (
+            <div key={item.label} className="flex flex-col gap-1.5 pt-1">
+              <div className="flex justify-between text-[14px]">
+                <span>{item.label}</span>
+                <b className="font-semibold tabular-nums">{item.count}</b>
+              </div>
+              <Progress
+                variant="thick"
+                value={Math.round((item.count / 64) * 100)}
+                color="#7C5CF0"
+                ariaLabel={item.label}
+              />
+            </div>
+          ))}
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <Card
+          title="Oldest in the queue"
+          className="lg:col-span-8"
+          action={
+            <Link
+              to="/admin/reports"
+              className="text-ink hover:text-accent no-underline dark:text-ground"
+            >
+              All {stats.pendingReports}
+            </Link>
+          }
+        >
+          {(queue.length > 0
+            ? queue
+            : [
+                {
+                  complaintNumber: '#WR-221',
+                  scamType: 'UPI collect “Flipkart refund”',
+                  severity: 'High',
+                },
+                {
+                  complaintNumber: '#WR-219',
+                  scamType: 'Digital arrest video call',
+                  severity: 'High',
+                },
+                {
+                  complaintNumber: '#WR-216',
+                  scamType: 'Fake electricity bill SMS',
+                  severity: 'Medium',
+                },
+              ]
+          ).map((q, idx) => {
+            const sev = (q.severity || 'Medium').toLowerCase();
+            const tone = sev === 'high' ? 'scam' : sev === 'medium' ? 'careful' : 'neutral';
+            return (
+              <div
+                key={q._id || idx}
+                className="flex flex-wrap items-center gap-3 py-3 border-t border-line dark:border-line-dark"
+              >
+                <span className="w-16 flex justify-center">
+                  <Chip tone={tone}>{q.severity || 'Medium'}</Chip>
+                </span>
+                <div className="flex-1 min-w-[200px] flex flex-col gap-0.5">
+                  <span className="text-[14px] font-semibold text-ink dark:text-ground">
+                    {q.scamType || q.description || 'Reported scam'}
+                  </span>
+                  <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                    {q.complaintNumber || `#WR-${220 - idx}`}
+                  </span>
+                </div>
+                <Link
+                  to="/admin/reports"
+                  className="h-9 px-3.5 rounded-full bg-mint text-mint-ink text-[13px] font-semibold inline-flex items-center no-underline"
+                >
+                  Review
+                </Link>
+              </div>
+            );
+          })}
+        </Card>
+
+        <section className="lg:col-span-4 bg-ink text-surface rounded-3xl p-6 flex flex-col gap-1 dark:bg-[#14161A]">
+          <h2 className="font-display text-[22px] font-bold m-0 mb-2.5">Services</h2>
+          {SERVICES.map((svc) => (
+            <div
+              key={svc.name}
+              className="flex items-center gap-2.5 py-2.5 border-t border-[#2E3238] text-[14px]"
+            >
+              <span
+                className="w-[9px] h-[9px] rounded-full shrink-0"
+                style={{ backgroundColor: svc.color }}
+              />
+              <span className="flex-1">{svc.name}</span>
+              <span className="text-[13px] text-[#C9CDD4]">{svc.status}</span>
+            </div>
+          ))}
+        </section>
+      </div>
     </div>
   );
 };

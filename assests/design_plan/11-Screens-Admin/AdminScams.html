@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin scam database</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+th{font-weight:500;text-align:left;font-size:12px;color:#555B66;padding:12px 10px;border-bottom:1px solid #EEF0F3}
+td{padding:14px 10px;border-bottom:1px solid #EEF0F3;font-size:14px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="AdminNav" active="scams" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 class="d" style="margin: 0; font-size: 44px; font-weight: 700">Scam database <span style="color: #555B66; font-size: 28px">1,128</span></h1>
+      <span style="font-size: 14px; color: #555B66">Every entry here powers the checker and the browser extension.</span>
+    </div>
+    <button style="height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Add entry</button>
+  </div>
+
+  <section style="background: #E7E1FF; border-radius: 24px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+    <span class="d" style="font-size: 36px; font-weight: 700">5</span>
+    <span style="flex: 1 1 300px; font-size: 15px">verified reports this week aren’t in the database yet. Adding them makes the extension block those sites for everyone.</span>
+    <a href="AdminReports.dc.html" style="height: 44px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">Review the 5</a>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.t}}</button></sc-for>
+  </div>
+
+  <section style="background: #FFFFFF; border-radius: 24px; padding: 12px 16px">
+    <div style="overflow-x: auto">
+      <table style="width: 100%; min-width: 860px; border-collapse: collapse">
+        <thead><tr><th>Entry</th><th>Category</th><th>Severity</th><th>Reports</th><th>Verified</th><th>Added</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+            <tr>
+              <td><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 600">{{r.t}}</b><span style="font-size: 12px; color: #555B66; font-family: ui-monospace, Menlo, monospace">{{r.u}}</span></span></td>
+              <td>{{r.c}}</td>
+              <td><span style="{{r.sev}}">{{r.s}}</span></td>
+              <td style="font-variant-numeric: tabular-nums">{{r.n}}</td>
+              <td><span style="{{r.vs}}">{{r.v}}</span></td>
+              <td style="color: #555B66">{{r.d}}</td>
+              <td><span style="display: flex; gap: 6px"><button style="height: 34px; padding: 0 12px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px">Edit</button><button aria-label="Delete entry" style="height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 13px">Delete</button></span></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { c: 'All' }; }
+  renderVals() {
+    const cats = ['All', 'Phishing', 'Fraud', 'Investment', 'Identity theft', 'Romance', 'Other'].map((t) => ({ t, pick: () => this.setState({ c: t }),
+      style: 'height: 38px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; ' + (this.state.c === t ? 'background: #14161A; color: #FFFFFF; font-weight: 600' : 'background: #FFFFFF') }));
+    const sev = (s) => 'font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; ' + (s === 'High' ? 'background: #FFDDE1; color: #881337' : s === 'Medium' ? 'background: #FFF0BF; color: #713F12' : 'background: #F1F3F6; color: #555B66');
+    const vs = (v) => 'font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; ' + (v === 'Verified' ? 'background: #D9F2E3; color: #14532D' : 'background: #F1F3F6; color: #555B66');
+    const R = [
+      ['Fake SBI KYC update', 'sbi-kyc-update.in', 'Phishing', 'High', 12, 'Verified', '1 Dec'],
+      ['“Flipkart refund” collect', 'flipkartrefund@ybl', 'Fraud', 'High', 4, 'Verified', '3 Dec'],
+      ['Flipkart big-sale clone', 'flipkart-bigsale-offer.shop', 'Phishing', 'Medium', 2, 'Pending', '4 Dec'],
+      ['Crypto “double your money” group', 't.me/doubleinr_signals', 'Investment', 'High', 19, 'Verified', '22 Nov'],
+      ['Like-videos task job', 't.me/likejobs_in', 'Fraud', 'Medium', 7, 'Verified', '28 Nov'],
+      ['Aadhaar update via WhatsApp', 'uidai-update-help.com', 'Identity theft', 'High', 9, 'Verified', '25 Nov'],
+      ['Army officer romance profile', 'Instagram · @capt.rohan_92', 'Romance', 'Low', 3, 'Pending', '2 Dec']
+    ];
+    const rows = R.filter((r) => this.state.c === 'All' || r[2] === this.state.c).map(([t, u, c, s, n, v, d]) => ({ t, u, c, s, n, v, d, sev: sev(s), vs: vs(v) }));
+    return { cats, rows };
+  }
+}
+</script>
+</body>
+</html>

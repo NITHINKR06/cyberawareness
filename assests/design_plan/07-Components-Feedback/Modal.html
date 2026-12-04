@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Modal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 960px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Modal</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Only for confirming destructive or irreversible actions (delete account, ban user, delete scam entry).</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Modal.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="position: relative; height: 320px; border-radius: 20px; overflow: hidden; background: rgba(20,22,26,0.45); display: flex; align-items: center; justify-content: center"><div role="dialog" aria-labelledby="mt" style="width: 440px; background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 64px rgba(20,22,26,0.18)"><h3 id="mt" class="d" style="margin: 0; font-size: 26px; font-weight: 700">Delete your account?</h3><p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Your points, stamps and history go for good. Filed reports stay with the police.</p><div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px"><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Keep account</button><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFDDE1; color: #881337; border: 0; ">Delete</button></div></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Scrim", "v": "rgba(20,22,26,.45)"}, {"k": "Dialog", "v": "w 440 · radius 28 · p 28 · shadow overlay"}, {"k": "Buttons", "v": "right-aligned · cancel secondary first, destructive last"}, {"k": "A11y", "v": "role=dialog · focus trap · Esc closes · focus returns to trigger"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stamp & badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1100px; height: 800px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Stamp & badge</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Achievements are rubber stamps; point badges are small cards with a tier tag. Locked ones are dashed outlines.</p>
+    <span class="m" style="color: #3451F0">src/components/rewards/Stamp.tsx · BadgeCard.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFF0BF; border-radius: 24px; padding: 24px; display: flex; gap: 28px; align-items: center"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 104px; height: 104px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; transform: rotate(-8deg); background: #FFFFFF; color: #713F12; border: 3px solid #713F12; outline: 2px solid #713F12; outline-offset: -10px"><b class="d" style="font-size: 20px">7D</b><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em">4 DEC</span></span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 104px; height: 104px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; transform: rotate(5deg); color: #9C7A2A; border: 2px dashed #C9A23A"><b class="d" style="font-size: 20px">3</b><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em">1 / 3</span></span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; background: #FFFFFF; width: 170px"><span style="align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 6px; background: #F4CF55; color: #5C4208">GOLD</span><b style="font-size: 14px">Gold Protector</b><span style="font-size: 12px; color: #6B4E12">1,000 points</span></div><div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; border: 2px dashed #C9A23A; width: 170px"><span style="align-self: flex-start; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: #FFFFFF; color: #555B66">PLATINUM</span><b style="font-size: 14px">Platinum Champion</b><span style="font-size: 12px; color: #6B4E12">750 to go</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1100, "height": 800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Stamp", "v": "104 circle · rotate −8…+7° · collected: white, 3px ring + inner ring (outline −10) · locked: 2px dashed"}, {"k": "Stamp text", "v": "code Bricolage 20 + date 10/600 tracking .08em"}, {"k": "Badge card", "v": "radius 18 · p 16 · tier tag radius 6 (bronze/silver/gold/platinum colours)"}, {"k": "Grid", "v": "auto-fill minmax(150px,1fr) · row gap 20"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

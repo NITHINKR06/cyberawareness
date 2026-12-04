@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CheckBar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1100px; height: 1040px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CONTROLS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">CheckBar</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The signature input. One pill that accepts any text, link or number, with screenshot upload and a Check button. It appears on Home, Landing and mobile.</p>
+    <span class="m" style="color: #3451F0">src/components/CheckBar.tsx  props: size: default | hero | compact, onSubmit</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Desktop · h 64</span><div style="display: flex; gap: 8px; align-items: center; background: #FFFFFF; border: 1px solid #DADDE2; border-radius: 999px; padding: 8px 8px 8px 24px"><span style="flex: 1; font-size: 16px; color: #555B66">Paste a message, link or phone number — we’ll tell you if it’s a scam</span><span style="width: 48px; height: 48px; border-radius: 999px; background: #F1F3F6"></span><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Check it</button></div><div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span style="font-size: 12px; color: #555B66">Try one:</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: transparent; color: #14161A; white-space: nowrap">“Your KYC is pending…” SMS</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: transparent; color: #14161A; white-space: nowrap">UPI collect request</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Landing hero · h 76, shadow float</span><div style="display: flex; gap: 8px; align-items: center; background: #FFFFFF; border-radius: 999px; padding: 10px 10px 10px 28px; box-shadow: 0 12px 32px rgba(20,22,26,0.08)"><span style="flex: 1; font-size: 17px">Dear customer your SBI account will be blocked today…</span><button style="height: 56px; padding: 0 28px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Check it</button></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Phone · h 56, opens Check screen</span><div style="width: 358px; display: flex; gap: 10px; align-items: center; background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 999px; padding: 0 7px 0 18px; height: 56px"><span style="flex: 1; color: #555B66; font-size: 15px">Paste anything to check…</span><button style="height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Check</button></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1100, "height": 1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Shape", "v": "pill · padding 8 8 8 24 · input flex 1, no border, 16px"}, {"k": "Parts", "v": "input · screenshot icon button 48 · primary “Check it”"}, {"k": "Helper chips", "v": "under it, 12 gap, outline chips h 32 that fill the input"}, {"k": "Submit", "v": "Enter or button → navigate to /app/analyzer with the text"}, {"k": "Label", "v": "visually hidden <label>, placeholder is not the label"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

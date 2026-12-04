@@ -1,46 +1,13 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
-import { validateUserInput, rateLimitValidation, sanitizeInput } from '../middleware/validation.js';
+import { sanitizeInput } from '../middleware/validation.js';
 import { authRateLimit } from '../middleware/security.js';
 import { csrfProtectionMiddleware } from '../middleware/csrfProtection.js';
 
+import { optionalFirebaseAuth, signDemoToken, verifyFirebaseAuth } from '../middleware/firebaseAdminAuth.js';
+
 const router = express.Router();
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET environment variable is required for security');
-}
-
-// ==========================================
-// AUTHENTICATION MIGRATION NOTICE
-// ==========================================
-// 
-// As of the latest update, authentication is handled entirely by Firebase/Firestore.
-// The MongoDB User model is NO LONGER used for authentication.
-//
-// Authentication Flow:
-// 1. Frontend uses Firebase Authentication (src/contexts/FirebaseAuthContext.tsx)
-// 2. User data is stored in Firestore 'users' collection
-// 3. Backend APIs verify Firebase tokens using Firebase Admin SDK
-//
-// MongoDB is ONLY used for:
-// - ScamReports
-// - Posts/Comments (Community features)
-// - Topics
-// - AnalyzerHistory
-// - Other business data
-//
-// DO NOT use these endpoints for user registration or login:
-// - POST /api/auth/register (DEPRECATED - use Firebase)
-// - POST /api/auth/login (DEPRECATED - use Firebase)
-//
-// Use these endpoints instead (via frontend):
-// - Firebase: createUserWithEmailAndPassword()
-// - Firebase: signInWithEmailAndPassword()
-// - Firestore: users collection
-//
-// ==========================================
 
 // Test endpoint
 router.get('/test', (req, res) => {
@@ -71,85 +38,134 @@ router.post('/login', authRateLimit, csrfProtectionMiddleware, sanitizeInput, as
   });
 });
 
-// Verify token endpoint - can be used for Firebase token verification in future
-router.get('/verify', async (req, res) => {
-  // This endpoint can be used to verify Firebase tokens
-  // Implementation depends on Firebase Admin SDK integration
-  return res.status(200).json({ 
-    message: 'Token verification endpoint',
-    note: 'Implement Firebase token verification here'
+const DEMO_PROFILES = {
+  user: {
+    firebaseUid: 'demo-user-uid',
+    username: 'demo_user',
+    email: 'demo.user@walrus.local',
+    role: 'user',
+    isAdmin: false,
+    totalPoints: 150,
+    currentStreak: 3,
+    level: 2,
+  },
+};
+
+// Demo login endpoint (standard demo user only; admin demo login disabled)
+router.post('/demo-login', authRateLimit, sanitizeInput, async (req, res) => {
+  try {
+    if (req.body?.role && req.body.role !== 'user') {
+      return res.status(403).json({ error: 'Admin demo login is disabled.' });
+    }
+
+    const profile = DEMO_PROFILES.user;
+    let userData = {
+      id: profile.firebaseUid,
+      firebaseUid: profile.firebaseUid,
+      username: profile.username,
+      email: profile.email,
+      role: profile.role,
+      isAdmin: profile.isAdmin,
+      totalPoints: profile.totalPoints,
+      currentStreak: profile.currentStreak,
+      level: profile.level,
+    };
+
+    if (mongoose.connection.readyState === 1) {
+      let user = await User.findOne({
+        $or: [{ firebaseUid: profile.firebaseUid }, { email: profile.email }],
+      });
+
+      if (!user) {
+        user = await User.create({
+          firebaseUid: profile.firebaseUid,
+          username: profile.username,
+          email: profile.email,
+          role: profile.role,
+          isAdmin: profile.isAdmin,
+          totalPoints: profile.totalPoints,
+          currentStreak: profile.currentStreak,
+          level: profile.level,
+          isActive: true,
+          isBanned: false,
+        });
+      } else {
+        user.firebaseUid = profile.firebaseUid;
+        user.role = profile.role;
+        user.isAdmin = profile.isAdmin;
+        user.isActive = true;
+        user.isBanned = false;
+        user.lastLoginDate = new Date();
+        user.lastActivity = new Date();
+        await user.save();
+      }
+
+      userData = {
+        id: user._id.toString(),
+        firebaseUid: profile.firebaseUid,
+        username: user.username,
+        email: user.email,
+        role: profile.role,
+        isAdmin: profile.isAdmin,
+        totalPoints: user.totalPoints,
+        currentStreak: user.currentStreak,
+        level: user.level,
+      };
+    } else {
+      console.warn('⚠️ MongoDB not connected; issuing demo token without DB persistence');
+    }
+
+    const token = signDemoToken({
+      uid: profile.firebaseUid,
+      email: userData.email,
+      username: userData.username,
+      role: profile.role,
+      isAdmin: profile.isAdmin,
+    });
+
+    return res.json({
+      token,
+      isDemo: true,
+      user: userData,
+    });
+  } catch (error) {
+    console.error('Demo login error:', error);
+    return res.status(500).json({ error: 'Failed to create demo session' });
+  }
+});
+
+router.get('/verify', verifyFirebaseAuth, (req, res) => {
+  res.json({
+    authenticated: true,
+    isDemo: Boolean(req.firebaseIdentity?.isDemo),
+    role: req.firebaseIdentity?.role || (req.firebaseIdentity?.admin ? 'admin' : 'user'),
   });
 });
 
-// Middleware to authenticate token - adapted for Firebase tokens
-// This middleware finds or creates a MongoDB User from Firebase UID
-async function authenticateToken(req, res, next) {
-  try {
-    const authHeader = req.headers.authorization;
-    
-    if (!authHeader) {
-      return res.status(401).json({ error: 'Authentication required', message: 'No authorization header provided' });
+async function attachMongoUser(req, _res, next) {
+  const firebaseUid = req.firebaseUserId;
+  if (!firebaseUid) return next();
+
+  let user = await User.findOne({ firebaseUid });
+  if (!user) {
+    try {
+      user = await User.create({
+        username: `user_${firebaseUid.substring(0, 8)}`,
+        email: `${firebaseUid}@firebase.local`,
+        firebaseUid,
+      });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      user = await User.findOne({ firebaseUid });
+      if (!user) throw error;
     }
-
-    const token = authHeader.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ error: 'Authentication required', message: 'No token provided in authorization header' });
-    }
-
-    // For now, we treat the token as the Firebase UID
-    // In production, you should verify the Firebase ID token using Firebase Admin SDK
-    // const decodedToken = await admin.auth().verifyIdToken(token);
-    // const firebaseUid = decodedToken.uid;
-    
-    // TEMPORARY: Use token directly as Firebase UID (basic validation)
-    // This is NOT secure for production - implement proper Firebase Admin SDK verification
-    if (token.length < 20 || token.length > 1000) {
-      return res.status(401).json({ error: 'Invalid token format', message: 'Token length validation failed' });
-    }
-
-    const firebaseUid = token;
-
-    // Find or create MongoDB User from Firebase UID
-    let user = await User.findOne({ firebaseUid });
-    
-    if (!user) {
-      // If user doesn't exist, create a placeholder user
-      // In production, you should get user details from Firebase Auth
-      try {
-        user = new User({
-          username: `user_${firebaseUid.substring(0, 8)}`, // Generate a username
-          email: `${firebaseUid}@firebase.local`, // Placeholder email
-          firebaseUid: firebaseUid,
-          // No password required for Firebase users
-        });
-        
-        await user.save();
-        console.log(`Created new MongoDB user for Firebase UID: ${firebaseUid.substring(0, 8)}...`);
-      } catch (createError) {
-        console.error('Error creating user:', createError);
-        // If creation fails (e.g., duplicate username), try to find again
-        user = await User.findOne({ firebaseUid });
-        if (!user) {
-          throw createError;
-        }
-      }
-    }
-
-    // Set userId for use in routes (MongoDB ObjectId)
-    req.userId = user._id;
-    req.firebaseUserId = firebaseUid;
-    
-    // Continue to the next middleware/route handler
-    next();
-  } catch (error) {
-    console.error('Authentication error:', error);
-    return res.status(401).json({ 
-      error: 'Authentication failed', 
-      message: error.message || 'Failed to authenticate user'
-    });
   }
+
+  req.userId = user._id;
+  return next();
 }
 
+export const authenticateToken = [verifyFirebaseAuth, attachMongoUser];
+export const optionalAccount = [optionalFirebaseAuth, attachMongoUser];
+
 export default router;
-export { authenticateToken };

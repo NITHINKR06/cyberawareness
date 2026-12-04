@@ -1,32 +1,32 @@
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/FirebaseAuthContext';
-import { 
-  MessageSquare, 
-  Plus, 
-  Search, 
-  Eye,
-  Heart,
-  MessageCircle,
-  X,
-  ChevronLeft
-} from 'lucide-react';
-import { toast } from 'react-toastify';
 import { communityService } from '../services/backendApi';
+import { toastService } from '../utils/toast';
+import PostCard from './community/PostCard';
+import {
+  BackLink,
+  Button,
+  Card,
+  EmptyState,
+  Modal,
+  PageHeader,
+  Select,
+  Skeleton,
+  Tabs,
+  TextArea,
+  TextField,
+} from './ui';
 
 interface Topic {
   _id: string;
   name: string;
   description: string;
-  icon: string;
-  color: string;
   postCount: number;
 }
 
 interface Author {
   _id: string;
   username: string;
-  level: number;
 }
 
 interface Post {
@@ -50,7 +50,6 @@ interface Comment {
 }
 
 export default function Community() {
-  const { t } = useTranslation();
   const { user } = useAuth();
   const [topics, setTopics] = useState<Topic[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
@@ -61,446 +60,371 @@ export default function Community() {
   const [sortBy, setSortBy] = useState<'recent' | 'popular' | 'views'>('recent');
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewPostModal, setShowNewPostModal] = useState(false);
-  const [newPost, setNewPost] = useState({
-    title: '',
-    content: '',
-    topicId: '',
-    tags: ''
-  });
+  const [newPost, setNewPost] = useState({ title: '', content: '', topicId: '', tags: '' });
   const [newComment, setNewComment] = useState('');
 
   useEffect(() => {
-    fetchTopics();
-    initializeTopics();
+    communityService
+      .getTopics()
+      .then((data) => setTopics(Array.isArray(data) ? data : []))
+      .catch(() => setTopics([]));
   }, []);
 
   useEffect(() => {
-    if (!selectedPost) {
-      fetchPosts();
-    }
-  }, [selectedTopic, sortBy]);
-
-  const initializeTopics = async () => {
-    try {
-      await communityService.initializeTopics();
-    } catch (error: any) {
-      // Silently fail - topics initialization is optional
-      if (error.code !== 'ERR_NETWORK') {
-        console.error('Error initializing topics:', error);
-      }
-    }
-  };
-
-  const fetchTopics = async () => {
-    try {
-      const data = await communityService.getTopics();
-      setTopics(Array.isArray(data) ? data : []);
-    } catch (error: any) {
-      console.error('Error fetching topics:', error);
-      if (error.code === 'ERR_NETWORK') {
-        console.warn('Backend server is not running. Community features will be unavailable.');
-      }
-      setTopics([]);
-    }
-  };
-
-  const fetchPosts = async () => {
+    if (selectedPost) return;
     setLoading(true);
-    try {
-      const data = await communityService.getPosts({
+    communityService
+      .getPosts({
         topicId: selectedTopic === 'all' ? undefined : selectedTopic,
         page: 1,
         limit: 20,
-        sort: sortBy
-      });
-      setPosts(Array.isArray(data.posts) ? data.posts : []);
-    } catch (error: any) {
-      console.error('Error fetching posts:', error);
-      if (error.code === 'ERR_NETWORK') {
-        console.warn('Backend server is not running. Community features will be unavailable.');
-      }
-      setPosts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+        sort: sortBy,
+      })
+      .then((data) => setPosts(Array.isArray(data.posts) ? data.posts : []))
+      .catch(() => setPosts([]))
+      .finally(() => setLoading(false));
+  }, [selectedTopic, sortBy, selectedPost]);
 
-  const fetchPostDetails = async (postId: string) => {
+  const openPost = async (postId: string) => {
     try {
       const data = await communityService.getPostDetails(postId);
       setSelectedPost(data.post);
       setComments(Array.isArray(data.comments) ? data.comments : []);
-    } catch (error: any) {
-      console.error('Error fetching post details:', error);
-      if (error.code === 'ERR_NETWORK') {
-        toast.error('Unable to load post details. Please check if the server is running.');
+    } catch {
+      toastService.error('Unable to load post details.');
+    }
+  };
+
+  const handleVote = async (postId: string) => {
+    if (!user) {
+      toastService.info('Sign in to upvote posts.');
+      return;
+    }
+    try {
+      const res = await communityService.likePost(postId);
+      setPosts((prev) =>
+        prev.map((p) => (p._id === postId ? { ...p, likes: res.likes || p.likes } : p))
+      );
+      if (selectedPost?._id === postId && res.likes) {
+        setSelectedPost({ ...selectedPost, likes: res.likes });
       }
+    } catch {
+      toastService.error('Could not update vote.');
     }
   };
 
   const handleCreatePost = async () => {
     if (!newPost.title || !newPost.content || !newPost.topicId) {
-      toast.error('Please fill in all required fields');
+      toastService.error('Please fill in title, topic, and what happened.');
       return;
     }
-
     if (!user) {
-      toast.error('Please log in to create posts');
+      toastService.error('Please sign in to post.');
       return;
     }
-
     try {
-      const post = await communityService.createPost({
+      const created = await communityService.createPost({
         title: newPost.title,
         content: newPost.content,
         topicId: newPost.topicId,
-        tags: newPost.tags.split(',').map(tag => tag.trim()).filter(tag => tag)
+        tags: newPost.tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
       });
-      
-      setPosts([post, ...posts]);
+      setPosts((prev) => [created, ...prev]);
       setShowNewPostModal(false);
       setNewPost({ title: '', content: '', topicId: '', tags: '' });
-      toast.success('Post created successfully!');
-    } catch (error: any) {
-      console.error('Error creating post:', error);
-      if (error.code === 'ERR_NETWORK') {
-        toast.error('Unable to create post. Please check if the server is running.');
-      } else {
-        toast.error(error.response?.data?.error || 'Failed to create post');
-      }
+      toastService.success('Post shared with the community.');
+    } catch {
+      toastService.error('Failed to create post.');
     }
   };
 
   const handleCreateComment = async () => {
     if (!newComment.trim() || !selectedPost) return;
-
     if (!user) {
-      toast.error('Please log in to comment');
+      toastService.error('Please sign in to comment.');
       return;
     }
-
     try {
-      const comment = await communityService.createComment(selectedPost._id, newComment);
-      setComments([comment, ...comments]);
+      const comment = await communityService.createComment(selectedPost._id, newComment.trim());
+      setComments((prev) => [comment, ...prev]);
       setNewComment('');
-      toast.success('Comment posted!');
-    } catch (error: any) {
-      console.error('Error creating comment:', error);
-      if (error.code === 'ERR_NETWORK') {
-        toast.error('Unable to post comment. Please check if the server is running.');
-      } else {
-        toast.error(error.response?.data?.error || 'Failed to post comment');
-      }
+      toastService.success('Reply posted.');
+    } catch {
+      toastService.error('Failed to post reply.');
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return t('community.justNow', 'just now');
-    if (diffMins < 60) return t('community.minAgo', '{{mins}} min ago', { mins: diffMins });
-    if (diffHours < 24) return t('community.hourAgo', '{{hours}} hour ago', { hours: diffHours });
-    if (diffDays < 30) return t('community.dayAgo', '{{days}} day ago', { days: diffDays });
-    return date.toLocaleDateString();
+  const formatTimeAgo = (dateString: string) => {
+    const diffMs = Date.now() - new Date(dateString).getTime();
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
   };
 
+  if (selectedPost) {
+    return (
+      <div className="flex flex-col gap-5">
+        <BackLink to="/app/community" label="All discussions" />
+        <button
+          type="button"
+          onClick={() => setSelectedPost(null)}
+          className="text-left text-[14px] font-semibold text-accent hover:underline w-fit"
+        >
+          ← Back to feed
+        </button>
+        <PostCard
+          author={selectedPost.author?.username || 'Member'}
+          timeAgo={formatTimeAgo(selectedPost.createdAt)}
+          topic={selectedPost.topic?.name}
+          title={selectedPost.title}
+          excerpt={selectedPost.content}
+          votes={selectedPost.likes?.length || 0}
+          voted={Boolean(user && selectedPost.likes?.includes(user.id))}
+          commentCount={comments.length}
+          onVote={() => handleVote(selectedPost._id)}
+        >
+          <div className="flex flex-col gap-3">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Write a helpful reply…"
+                className="flex-1 h-11 px-4 rounded-full bg-surface border border-border text-[14px] text-ink focus:outline-none dark:bg-surface-dark dark:border-line-dark dark:text-ground"
+              />
+              <Button size="sm" onClick={handleCreateComment}>
+                Reply
+              </Button>
+            </div>
+            {comments.map((c) => (
+              <div
+                key={c._id}
+                className="flex items-start gap-2.5 pt-2 border-t border-border/50 text-[14px] dark:border-line-dark"
+              >
+                <span className="w-7 h-7 rounded-full bg-lilac text-lilac-ink flex items-center justify-center text-[12px] font-semibold shrink-0">
+                  {(c.author?.username?.[0] || 'U').toUpperCase()}
+                </span>
+                <div>
+                  <b className="font-semibold text-ink dark:text-ground mr-1.5">
+                    {c.author?.username || 'Member'}
+                  </b>
+                  <span className="text-ink dark:text-ground">{c.content}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </PostCard>
+      </div>
+    );
+  }
+
+  const visiblePosts = posts.filter((p) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
+  });
+
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          {t('community.title')}
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          {t('community.subtitle')}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="What people are seeing"
+        subline="Real scam attempts shared by people across India, checked by moderators."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowNewPostModal(true)}
+            className="h-12 px-6 rounded-full bg-[#F2683C] text-ink font-semibold text-[15px] hover:opacity-90 transition-opacity walrus-focus"
+          >
+            Share what happened
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Sidebar */}
-        <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Topics
-            </h2>
-            
-            <div className="space-y-2">
-              <button
-                onClick={() => setSelectedTopic('all')}
-                className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
-                  selectedTopic === 'all'
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600'
-                    : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                }`}
-              >
-                <div className="font-medium">All Topics</div>
-              </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <nav aria-label="Topics" className="lg:col-span-3 flex flex-col gap-1">
+          <span className="text-[13px] font-semibold text-secondary px-3 pb-2 dark:text-secondary-dark">
+            TOPICS
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedTopic('all')}
+            className={`flex items-center justify-between min-h-[44px] px-3 rounded-row text-[14px] transition-colors ${
+              selectedTopic === 'all'
+                ? 'bg-surface font-semibold text-ink dark:bg-surface-dark dark:text-ground'
+                : 'text-ink hover:bg-surface/60 dark:text-ground'
+            }`}
+          >
+            <span>All topics</span>
+            <span className="text-[12px] text-secondary dark:text-secondary-dark">
+              {posts.length}
+            </span>
+          </button>
+          {topics.map((topic) => (
+            <button
+              key={topic._id}
+              type="button"
+              onClick={() => setSelectedTopic(topic._id)}
+              className={`flex items-center justify-between min-h-[44px] px-3 rounded-row text-[14px] transition-colors ${
+                selectedTopic === topic._id
+                  ? 'bg-surface font-semibold text-ink dark:bg-surface-dark dark:text-ground'
+                  : 'text-ink hover:bg-surface/60 dark:text-ground'
+              }`}
+            >
+              <span className="truncate">{topic.name}</span>
+              <span className="text-[12px] text-secondary dark:text-secondary-dark tabular-nums">
+                {topic.postCount}
+              </span>
+            </button>
+          ))}
+        </nav>
 
-              {topics.map(topic => (
-                <button
-                  key={topic._id}
-                  onClick={() => setSelectedTopic(topic._id)}
-                  className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
-                    selectedTopic === topic._id
-                      ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600'
-                      : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span>{topic.icon}</span>
-                    <span className="font-medium">{topic.name}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-6 pt-6 border-t">
-              <h3 className="text-sm font-semibold mb-3">{t('community.sortBy', 'Sort By')}</h3>
-              <div className="space-y-2">
-                <button
-                  onClick={() => setSortBy('recent')}
-                  className={`w-full text-left px-3 py-2 rounded text-sm ${
-                    sortBy === 'recent' ? 'bg-gray-100 dark:bg-gray-700' : ''
-                  }`}
-                >
-                  {t('community.mostRecent', 'Most Recent')}
-                </button>
-                <button
-                  onClick={() => setSortBy('popular')}
-                  className={`w-full text-left px-3 py-2 rounded text-sm ${
-                    sortBy === 'popular' ? 'bg-gray-100 dark:bg-gray-700' : ''
-                  }`}
-                >
-                  {t('community.mostPopular', 'Most Popular')}
-                </button>
-                <button
-                  onClick={() => setSortBy('views')}
-                  className={`w-full text-left px-3 py-2 rounded text-sm ${
-                    sortBy === 'views' ? 'bg-gray-100 dark:bg-gray-700' : ''
-                  }`}
-                >
-                  {t('community.mostViewed', 'Most Viewed')}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="lg:col-span-3">
-          {/* Search Bar */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
-            <div className="flex gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('community.searchPlaceholder')}
-                  className="w-full pl-10 pr-4 py-2 border rounded-lg"
-                />
-              </div>
-              <button
-                onClick={() => setShowNewPostModal(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                <Plus className="w-5 h-5 inline mr-2" />
-                {t('community.newPost')}
-              </button>
-            </div>
+        <section className="lg:col-span-6 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Tabs
+              variant="pills"
+              ariaLabel="Sort discussions"
+              value={sortBy}
+              onChange={(v) => setSortBy(v as 'recent' | 'popular' | 'views')}
+              items={[
+                { id: 'recent', label: 'Recent' },
+                { id: 'popular', label: 'Popular' },
+                { id: 'views', label: 'Most viewed' },
+              ]}
+            />
+            <label htmlFor="community-search" className="sr-only">
+              Search discussions
+            </label>
+            <input
+              id="community-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search discussions…"
+              className="h-10 w-full sm:w-60 px-4 rounded-full bg-surface text-[14px] text-ink border-0 focus:outline-none focus:ring-2 focus:ring-accent/45 dark:bg-surface-dark dark:text-ground"
+            />
           </div>
 
-          {/* Posts or Post Detail */}
-          {selectedPost ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-              <button
-                onClick={() => {
-                  setSelectedPost(null);
-                  setComments([]);
-                }}
-                className="mb-4 text-blue-600 hover:underline flex items-center gap-2"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                {t('common.back')} to discussions
-              </button>
-
-              <h2 className="text-2xl font-bold mb-2">{selectedPost.title}</h2>
-              <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
-                <span>By {selectedPost.author.username}</span>
-                <span>{formatDate(selectedPost.createdAt)}</span>
-                <span>{selectedPost.views} views</span>
-              </div>
-
-              <p className="whitespace-pre-wrap mb-6">{selectedPost.content}</p>
-
-              <div className="border-t pt-6">
-                <h3 className="text-lg font-semibold mb-4">{t('community.comments')}</h3>
-                
-                <div className="mb-4">
-                  <textarea
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    placeholder={t('community.addCommentPlaceholder')}
-                    className="w-full p-3 border rounded-lg"
-                    rows={3}
-                  />
-                  <button
-                    onClick={handleCreateComment}
-                    className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  >
-                    Post Comment
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {comments.map(comment => (
-                    <div key={comment._id} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="font-medium">{comment.author.username}</span>
-                        <span className="text-sm text-gray-500">{formatDate(comment.createdAt)}</span>
-                      </div>
-                      <p>{comment.content}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+          {loading ? (
+            <Skeleton rows={4} />
+          ) : visiblePosts.length === 0 ? (
+            <EmptyState
+              icon="?"
+              tone="peach"
+              title="No posts yet"
+              text="Share a scam attempt you saw so others know what to watch out for."
+              action={
+                <Button size="sm" onClick={() => setShowNewPostModal(true)}>
+                  Share what happened
+                </Button>
+              }
+            />
           ) : (
-            <div className="space-y-4">
-              {loading ? (
-                <div className="text-center py-8">Loading...</div>
-              ) : posts.length === 0 ? (
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-12 text-center">
-                  <MessageSquare className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No discussions yet</h3>
-                  <p className="text-gray-600 mb-4">Be the first to start a conversation!</p>
-                  <button
-                    onClick={() => setShowNewPostModal(true)}
-                    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  >
-                    Create First Post
-                  </button>
-                </div>
-              ) : (
-                posts.map(post => (
-                  <div
-                    key={post._id}
-                    onClick={() => fetchPostDetails(post._id)}
-                    className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl cursor-pointer"
-                  >
-                    <h3 className="text-lg font-semibold mb-2">{post.title}</h3>
-                    <p className="text-gray-600 mb-3 line-clamp-2">{post.content}</p>
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
-                      <span>{post.author.username}</span>
-                      <span>{formatDate(post.createdAt)}</span>
-                      <span className="flex items-center gap-1">
-                        <Heart className="w-4 h-4" />
-                        {post.likes.length}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MessageCircle className="w-4 h-4" />
-                        {post.commentCount || 0}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-4 h-4" />
-                        {post.views}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+            visiblePosts.map((post) => (
+              <PostCard
+                key={post._id}
+                author={post.author?.username || 'Member'}
+                timeAgo={formatTimeAgo(post.createdAt)}
+                topic={post.topic?.name}
+                title={post.title}
+                excerpt={post.content}
+                votes={post.likes?.length || 0}
+                voted={Boolean(user && post.likes?.includes(user.id))}
+                commentCount={post.commentCount || 0}
+                onVote={() => handleVote(post._id)}
+                onCommentClick={() => openPost(post._id)}
+                onShareClick={() => {
+                  navigator.clipboard?.writeText(window.location.href);
+                  toastService.success('Link copied.');
+                }}
+                onFlagClick={() => toastService.info('Post flagged for moderator review.')}
+              />
+            ))
           )}
-        </div>
+        </section>
+
+        <aside className="lg:col-span-3 flex flex-col gap-4">
+          <section className="bg-peach rounded-3xl p-6 flex flex-col gap-1 dark:bg-peach-dark">
+            <h2 className="font-display text-[20px] font-bold text-ink dark:text-ground m-0 mb-2">
+              Active topics
+            </h2>
+            {topics.length === 0 ? (
+              <span className="text-[14px] text-peach-ink dark:text-peach-ink-dark pt-2 border-t border-[#F5C6A8] dark:border-peach-ink/30">
+                No topics yet.
+              </span>
+            ) : (
+              [...topics]
+                .sort((a, b) => (b.postCount || 0) - (a.postCount || 0))
+                .slice(0, 4)
+                .map((topic) => (
+                  <button
+                    key={topic._id}
+                    type="button"
+                    onClick={() => setSelectedTopic(topic._id)}
+                    className="flex items-center justify-between gap-3 py-2.5 border-t border-[#F5C6A8] text-[14px] text-left bg-transparent border-x-0 border-b-0 cursor-pointer hover:opacity-80 dark:border-peach-ink/30"
+                  >
+                    <span className="text-ink dark:text-ground">{topic.name}</span>
+                    <span className="font-semibold text-peach-ink dark:text-peach-ink-dark tabular-nums">
+                      {topic.postCount || 0} posts
+                    </span>
+                  </button>
+                ))
+            )}
+          </section>
+
+          <Card title="House rules">
+            <p className="text-[14px] leading-[1.55] text-secondary dark:text-secondary-dark m-0">
+              Hide phone numbers and OTPs before posting. Be kind to people who got caught — it
+              happens to anyone.
+            </p>
+          </Card>
+        </aside>
       </div>
 
-      {/* New Post Modal */}
-      {showNewPostModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-2xl w-full p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold">{t('community.createPost')}</h2>
-              <button
-                onClick={() => setShowNewPostModal(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Topic *</label>
-                <select
-                  value={newPost.topicId}
-                  onChange={(e) => setNewPost({ ...newPost, topicId: e.target.value })}
-                  className="w-full p-3 border rounded-lg"
-                >
-                  <option value="">{t('common.select')} a topic</option>
-                  {topics.map(topic => (
-                    <option key={topic._id} value={topic._id}>
-                      {topic.icon} {topic.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">{t('community.postTitle')} *</label>
-                <input
-                  type="text"
-                  value={newPost.title}
-                  onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                  placeholder={t('community.postTitlePlaceholder')}
-                  className="w-full p-3 border rounded-lg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">{t('community.postContent')} *</label>
-                <textarea
-                  value={newPost.content}
-                  onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
-                  placeholder={t('community.postContentPlaceholder')}
-                  className="w-full p-3 border rounded-lg"
-                  rows={8}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">{t('community.tags')}</label>
-                <input
-                  type="text"
-                  value={newPost.tags}
-                  onChange={(e) => setNewPost({ ...newPost, tags: e.target.value })}
-                  placeholder={t('community.tagsPlaceholder')}
-                  className="w-full p-3 border rounded-lg"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-4 mt-6">
-              <button
-                onClick={() => setShowNewPostModal(false)}
-                className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-              >
-                {t('community.cancel')}
-              </button>
-              <button
-                onClick={handleCreatePost}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                {t('community.submit')}
-              </button>
-            </div>
-          </div>
+      <Modal
+        open={showNewPostModal}
+        onClose={() => setShowNewPostModal(false)}
+        title="Share what happened"
+        description="Warn others about a scam message, link, or call you received."
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setShowNewPostModal(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreatePost}>Post to community</Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <TextField
+            label="Title"
+            value={newPost.title}
+            onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+            placeholder="e.g. Fake electricity-bill SMS"
+          />
+          <Select
+            label="Topic"
+            value={newPost.topicId}
+            onChange={(e) => setNewPost({ ...newPost, topicId: e.target.value })}
+            options={[
+              { value: '', label: 'Select a topic' },
+              ...topics.map((t) => ({ value: t._id, label: t.name })),
+            ]}
+          />
+          <TextArea
+            label="What happened?"
+            rows={4}
+            value={newPost.content}
+            onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
+            placeholder="Describe the message or call (hide personal OTPs or phone numbers)…"
+          />
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

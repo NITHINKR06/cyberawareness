@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report a scam</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+input,textarea{box-sizing:border-box;width:100%;border:1px solid #DADDE2;border-radius:14px;font:inherit;font-size:15px;background:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="report" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Report a scam</h1>
+    <p style="margin: 0; font-size: 16px; color: #555B66">Takes about 4 minutes. You get a complaint number and a PDF you can take to the police.</p>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <form style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+      <ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><li style="{{s.style}}"><span style="{{s.num}}">{{s.n}}</span>{{s.t}}</li></sc-for>
+      </ol>
+
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+        <legend class="d" style="font-size: 22px; font-weight: 700; padding: 0; margin-bottom: 12px">What kind of scam was it?</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{types}}" as="t" hint-placeholder-count="11"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button></sc-for>
+        </div>
+      </fieldset>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="desc" style="font-size: 14px; font-weight: 600">What happened?</label>
+        <textarea id="desc" rows="4" style="padding: 14px 16px; resize: vertical">Got a collect request of ₹4,999 called “Flipkart refund”. I entered my PIN and the money left my account at 7:42 pm.</textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="f1" style="font-size: 14px; font-weight: 600">Scammer’s UPI ID or link</label><input id="f1" value="flipkartrefund@ybl" style="height: 48px; padding: 0 16px"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="f2" style="font-size: 14px; font-weight: 600">Phone number used</label><input id="f2" placeholder="Optional" style="height: 48px; padding: 0 16px"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="f3" style="font-size: 14px; font-weight: 600">Amount lost (₹)</label><input id="f3" value="4,999" style="height: 48px; padding: 0 16px"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><label for="f4" style="font-size: 14px; font-weight: 600">When did it happen?</label><input id="f4" value="3 Dec 2026, 7:42 pm" style="height: 48px; padding: 0 16px"></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+        <div style="flex: 1 1 260px; border: 2px dashed #DADDE2; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 6px; justify-content: center">
+          <span style="font-size: 15px; font-weight: 600">Add screenshots</span>
+          <span style="font-size: 13px; color: #555B66">Payment screen, chat, SMS. We blur phone numbers for you.</span>
+        </div>
+        <fieldset style="flex: 1 1 220px; border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">How serious is it?</legend>
+          <div style="display: flex; gap: 6px">
+            <button type="button" style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 14px">Low</button>
+            <button type="button" style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 14px">Medium</button>
+            <button type="button" aria-pressed="true" style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #881337; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">High</button>
+          </div>
+          <span style="font-size: 13px; color: #555B66">High = money lost or ID shared.</span>
+        </fieldset>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid #EEF0F3; padding-top: 20px">
+        <button type="button" style="height: 48px; padding: 0 20px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">Save draft</button>
+        <button type="button" style="height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600">Next: about you →</button>
+      </div>
+    </form>
+
+    <aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFDDE1; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #881337">LOST MONEY IN THE LAST 24 HOURS?</span>
+        <span class="d" style="font-size: 40px; font-weight: 700; line-height: 1">Call 1930</span>
+        <span style="font-size: 14px; line-height: 1.5">National Cyber Crime Helpline. Calling quickly gives the best chance of freezing the money. Also file at cybercrime.gov.in.</span>
+      </section>
+
+      <h2 class="d" style="margin: 8px 0 0; font-size: 22px; font-weight: 700">Your reports</h2>
+      <sc-for list="{{tickets}}" as="k" hint-placeholder-count="2">
+        <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden">
+          <div style="padding: 18px 20px; display: flex; justify-content: space-between; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #555B66">Complaint {{k.id}}</span><span style="font-size: 15px; font-weight: 600">{{k.title}}</span></div>
+            <span style="{{k.chip}}">{{k.status}}</span>
+          </div>
+          <div style="border-top: 2px dashed #DADDE2; padding: 16px 20px; display: flex; gap: 6px; align-items: flex-start">
+            <sc-for list="{{k.track}}" as="s" hint-placeholder-count="4">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="{{s.bar}}"></span><span style="{{s.label}}">{{s.t}}</span></div>
+            </sc-for>
+          </div>
+        </article>
+      </sc-for>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { type: 'UPI fraud' }; }
+  renderVals() {
+    const steps = [['1', 'What happened', true], ['2', 'About you', false], ['3', 'Review & submit', false]].map(([n, t, on]) => ({ n, t,
+      style: 'flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; font-size: 14px; ' + (on ? 'background: #FFDDE1; font-weight: 600' : 'background: #F1F3F6; color: #555B66'),
+      num: 'width: 26px; height: 26px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; ' + (on ? 'background: #881337; color: #FFFFFF' : 'background: #FFFFFF; color: #555B66') }));
+    const names = ['UPI fraud', 'SMS scam', 'Phishing email', 'Fake website', 'Phone call', 'Investment fraud', 'Job / task scam', 'Romance scam', 'Social media', 'Tech support', 'Other'];
+    const types = names.map((name) => {
+      const on = this.state.type === name;
+      return { name, on: on ? 'true' : 'false', pick: () => this.setState({ type: name }),
+        style: 'height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: #14161A; color: #FFFFFF; border: 1px solid #14161A; font-weight: 600' : 'background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2') };
+    });
+    const chip = (bg, fg) => 'align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; background: ' + bg + '; color: ' + fg;
+    const track = (n) => ['Sent', 'Reviewing', 'Verified', 'Resolved'].map((t, i) => ({ t,
+      bar: 'height: 6px; border-radius: 999px; background: ' + (i < n ? '#881337' : '#EEF0F3'),
+      label: 'font-size: 11px; ' + (i === n - 1 ? 'font-weight: 600; color: #14161A' : 'color: #555B66') }));
+    const tickets = [
+      { id: '#WR-214', title: 'Fake KYC SMS · ₹0 lost', status: 'Reviewing', chip: chip('#FFF0BF', '#713F12'), track: track(2) },
+      { id: '#WR-187', title: 'Part-time job scam · ₹2,500', status: 'Resolved', chip: chip('#D9F2E3', '#14532D'), track: track(4) }
+    ];
+    return { steps, types, tickets };
+  }
+}
+</script>
+</body>
+</html>

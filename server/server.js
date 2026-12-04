@@ -54,46 +54,24 @@ app.use(sanitizeInput);
 app.use(csrfTokenMiddleware);
 
 // CORS configuration
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://localhost:5000',
+const normalizeOrigin = (url) => {
+  const trimmed = url?.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+const frontendOrigin = normalizeOrigin(process.env.FRONTEND_URL);
+const allowedOrigins = new Set([
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
-  process.env.FRONTEND_URL,
-  'https://cyberawareness-iota.vercel.app', // Production frontend
-].filter(Boolean);
-
-console.log(`   Allowed CORS Origins: ${allowedOrigins.join(', ')}`);
+  frontendOrigin,
+  'https://cyberawareness-iota.vercel.app',
+].filter(Boolean));
 
 app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-
-    // Allow any localhost port for development
-    if (origin.startsWith('http://localhost:')) {
-      return callback(null, true);
-    }
-
-    // Check if origin is in allowed list
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // Allow all origins in development, or if explicitly configured
-    if (process.env.NODE_ENV === 'development' || process.env.ALLOW_ALL_ORIGINS === 'true') {
-      return callback(null, true);
-    }
-
-    // In production, be strict about CORS
-    if (isProduction && !isServerless) {
-      console.warn(`⚠️  CORS: Blocked origin ${origin}`);
-      return callback(new Error('Not allowed by CORS'));
-    }
-
-    // Fallback: log and allow (for serverless environments)
-    console.log(`CORS: Allowing origin ${origin}`);
-    callback(null, true);
+  origin(origin, callback) {
+    const allowed = !origin || allowedOrigins.has(origin)
+      || (!isProduction && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin))
+      || process.env.ALLOW_ALL_ORIGINS === 'true';
+    return callback(null, allowed);
   },
   credentials: true
 }));
@@ -103,10 +81,14 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Session configuration with security
-app.use(session({
-  secret: process.env.SESSION_SECRET || (() => {
+const sessionSecret = process.env.SESSION_SECRET || (
+  process.env.NODE_ENV !== 'production' ? 'walrus-local-dev-session-secret' : (() => {
     throw new Error('SESSION_SECRET environment variable is required for security');
-  })(),
+  })()
+);
+
+app.use(session({
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false, // Changed to false for security
   name: 'sessionId', // Custom session name

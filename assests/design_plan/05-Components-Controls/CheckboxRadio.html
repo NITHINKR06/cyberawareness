@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkbox, radio & code boxes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1100px; height: 680px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CONTROLS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Checkbox, radio & code boxes</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Native inputs with accent-color, so they stay accessible. Larger choices use QuizOption or FixCard instead.</p>
+    <span class="m" style="color: #3451F0">native <input> · accent-color per area</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Checkbox</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><input type="checkbox" checked style="width: 22px; height: 22px; accent-color: #3B2A85"><span style="font-size: 12px; color: #555B66">checked</span><input type="checkbox" style="width: 22px; height: 22px"><span style="font-size: 12px; color: #555B66">unchecked</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Radio</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><input type="radio" name="x" checked style="width: 20px; height: 20px; accent-color: #14161A"><span style="font-size: 12px; color: #555B66">selected</span><input type="radio" name="x" style="width: 20px; height: 20px"><span style="font-size: 12px; color: #555B66">not selected</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Code boxes · admin 2FA</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="width: 48px; height: 56px; border: 1px solid #DADDE2; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">4</span><span style="width: 48px; height: 56px; border: 1px solid #DADDE2; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">8</span><span style="width: 48px; height: 56px; border: 1px solid #DADDE2; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">1</span><span style="width: 48px; height: 56px; border: 1px solid #3451F0; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600"></span><span style="width: 48px; height: 56px; border: 1px solid #DADDE2; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600"></span><span style="width: 48px; height: 56px; border: 1px solid #DADDE2; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600"></span></div></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1100, "height": 680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Checkbox", "v": "22 · accent-color = area text shade"}, {"k": "Radio", "v": "20 · accent ink"}, {"k": "Code boxes", "v": "6 × (48 × 56) · gap 8 · one digit each · auto-advance · paste fills all"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

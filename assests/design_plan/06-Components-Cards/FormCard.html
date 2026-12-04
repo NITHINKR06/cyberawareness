@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FormCard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 960px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">FormCard</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Any form (report, profile, sign-in). Fields in an auto-fit grid, actions in a footer row: secondary left, primary right.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/FormCard.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #F1F3F6; border-radius: 20px; padding: 16px"><form style="background: #FFFFFF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 20px"><span class="d" style="font-size: 22px; font-weight: 700">Personal details</span><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label style="font-size: 14px; font-weight: 600">Username</label><input value="asharao" style="box-sizing: border-box; width: 100%; height: 52px; padding: 0 16px; border: 1px solid #DADDE2; border-radius: 14px; font: inherit; font-size: 15px"></div><div style="display: flex; flex-direction: column; gap: 6px"><label style="font-size: 14px; font-weight: 600">Email</label><input value="asha.rao@example.com" style="box-sizing: border-box; width: 100%; height: 52px; padding: 0 16px; border: 1px solid #DADDE2; border-radius: 14px; font: inherit; font-size: 15px"></div></div><div style="display: flex; justify-content: space-between; border-top: 1px solid #EEF0F3; padding-top: 20px"><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Cancel</button><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Save changes</button></div></form></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Card", "v": "white · radius 28 · padding 32 (phone 20)"}, {"k": "Field grid", "v": "auto-fit minmax(200px,1fr) gap 16"}, {"k": "Sections", "v": "gap 24 · legend Bricolage 22"}, {"k": "Footer", "v": "border-top line · pt 20 · secondary left, primary right"}, {"k": "Multi-step", "v": "StepTracker pills on top"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

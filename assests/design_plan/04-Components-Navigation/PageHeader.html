@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PageHeader</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1000px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · NAVIGATION</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">PageHeader</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The first block on every page: big title, one-line subline, and up to two actions on the right. Dashed boxes here only show its bounds.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/PageHeader.tsx  props: title, subline?, kicker?, count?, actions?</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Default</span><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border: 1px dashed #DADDE2; border-radius: 12px; padding: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><h2 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Your learning route</h2><span style="font-size: 16px; color: #555B66">7 stops, from first scam basics to safe shopping.</span></div><div style="display: flex; gap: 8px"><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Share</button><button style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Retake quiz</button></div></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">With kicker and count</span><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border: 1px dashed #DADDE2; border-radius: 12px; padding: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3B2A85">ADMIN</span><h2 class="d" style="margin: 0; font-size: 44px; font-weight: 700">Users <span style="color: #555B66; font-size: 28px">2,486</span></h2></div><div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #14161A; color: #FFFFFF; white-space: nowrap">All</span><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #14161A; white-space: nowrap">Admins</span></div></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Layout", "v": "flex wrap · justify-between · items-end · gap 16"}, {"k": "Title", "v": "Bricolage 48/700 lh 1.05 (admin 44) · phone 30–34"}, {"k": "Subline", "v": "Inter 16 · secondary · max 680"}, {"k": "Kicker", "v": "Inter 13/600 caps · area text colour"}, {"k": "Actions", "v": "max 2 buttons, primary last (rightmost) · or a filter group"}, {"k": "Spacing after", "v": "20 to the next block"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

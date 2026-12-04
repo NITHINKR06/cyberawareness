@@ -1,95 +1,121 @@
-// Firebase Admin SDK verification middleware
-// NOTE: This is a placeholder implementation. In production, you MUST:
-// 1. Install firebase-admin: npm install firebase-admin
-// 2. Set up service account credentials
-// 3. Initialize Firebase Admin SDK properly
+import { cert, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import jwt from 'jsonwebtoken';
 
-// SECURITY WARNING: Current implementation is NOT secure for production
-export const verifyFirebaseAuth = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ error: 'Authentication required' });
-    }
+let firebaseAuth;
 
-    // TODO: Implement proper Firebase Admin SDK verification
-    // const decodedToken = await admin.auth().verifyIdToken(token);
-    // req.firebaseUserId = decodedToken.uid;
-    
-    // TEMPORARY: Basic token format validation only
-    // This is NOT secure and must be replaced with proper Firebase verification
-    if (token.length < 20 || token.length > 1000) {
-      return res.status(401).json({ error: 'Invalid token format' });
-    }
+const DEMO_JWT_ISSUER = 'walrus-demo-auth';
 
-    // Store the user ID for later use (TEMPORARY)
-    req.firebaseUserId = token;
-    next();
-  } catch (error) {
-    console.error('Firebase auth verification error:', error);
-    return res.status(401).json({ error: 'Authentication failed' });
+function getDemoJwtSecret() {
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV !== 'production') {
+    return 'walrus-local-demo-jwt-secret';
   }
-};
+  return null;
+}
 
-// Verify if user is admin (simplified for Firebase)
-export const verifyFirebaseAdmin = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ error: 'No token provided' });
-    }
-
-    // For Firebase admin verification, we'll accept the token
-    // The frontend already verified admin status in Firestore
-    // In production, you should verify the token and check Firestore for admin status
-    
-    req.firebaseUserId = token;
-    req.isAdmin = true;
-    next();
-  } catch (error) {
-    console.error('Firebase admin verification error:', error);
-    return res.status(401).json({ error: 'Invalid token' });
+export function signDemoToken({ uid, email, username, role, isAdmin }) {
+  const secret = getDemoJwtSecret();
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required for demo authentication in production');
   }
-};
-
-// Verify if user is moderator or higher
-export const verifyFirebaseModerator = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ error: 'No token provided' });
+  return jwt.sign(
+    {
+      uid,
+      email,
+      username,
+      role,
+      isAdmin: Boolean(isAdmin),
+      isDemo: true,
+    },
+    secret,
+    {
+      expiresIn: '24h',
+      issuer: DEMO_JWT_ISSUER,
     }
+  );
+}
 
-    // For Firebase moderator verification
-    req.firebaseUserId = token;
-    req.isModerator = true;
-    req.isAdmin = true;
-    next();
-  } catch (error) {
-    console.error('Firebase moderator verification error:', error);
-    return res.status(401).json({ error: 'Invalid token' });
+async function verifyIdentity(req, res, next) {
+  const token = /^Bearer ([^\s]+)$/i.exec(req.get('authorization') ?? '')?.[1];
+  if (!token) {
+    return res.status(401).json({ error: 'Authentication required' });
   }
-};
 
-// Verify if user is super admin
-export const verifyFirebaseSuperAdmin = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ error: 'No token provided' });
+  // Check if token is a backend-signed Demo JWT
+  const demoSecret = getDemoJwtSecret();
+  if (demoSecret) {
+    try {
+      const decoded = jwt.verify(token, demoSecret, { issuer: DEMO_JWT_ISSUER });
+      if (decoded?.isDemo && decoded?.uid) {
+        req.firebaseUserId = decoded.uid;
+        req.firebaseIdentity = {
+          uid: decoded.uid,
+          email: decoded.email,
+          username: decoded.username,
+          role: decoded.role || 'user',
+          admin: decoded.isAdmin === true,
+          isDemo: true,
+        };
+        return next();
+      }
+    } catch (jwtError) {
+      if (jwtError.name === 'TokenExpiredError') {
+        return res.status(401).json({ error: 'Demo session expired. Please sign in again.' });
+      }
+      // Not a valid demo JWT; fall through to Firebase ID token verification
     }
-
-    // For Firebase super admin verification
-    req.firebaseUserId = token;
-    req.isSuperAdmin = true;
-    req.isAdmin = true;
-    next();
-  } catch (error) {
-    console.error('Firebase super admin verification error:', error);
-    return res.status(401).json({ error: 'Invalid token' });
   }
-};
+
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
+  if (!projectId || process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    return res.status(503).json({ error: 'Authentication service unavailable' });
+  }
+
+  try {
+    if (!firebaseAuth) {
+      const saJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+      const appOptions = saJson
+        ? { projectId, credential: cert(JSON.parse(saJson)) }
+        : { projectId };
+      firebaseAuth = getAuth(initializeApp(appOptions, 'walrus-api'));
+    }
+    const identity = await firebaseAuth.verifyIdToken(token);
+    req.firebaseUserId = identity.uid;
+    req.firebaseIdentity = identity;
+  } catch (error) {
+    if (['auth/argument-error', 'auth/invalid-id-token', 'auth/id-token-expired'].includes(error.code)) {
+      return res.status(401).json({ error: 'Invalid or expired sign-in' });
+    }
+    console.error('Firebase verification failed:', error.code ?? error.name);
+    return res.status(503).json({ error: 'Authentication service unavailable' });
+  }
+
+  return next();
+}
+
+export const verifyFirebaseAuth = verifyIdentity;
+
+export function optionalFirebaseAuth(req, res, next) {
+  return req.get('authorization') === undefined ? next() : verifyIdentity(req, res, next);
+}
+
+function requireRole(...roles) {
+  return (req, res, next) => verifyIdentity(req, res, () => {
+    if (req.firebaseIdentity?.isDemo) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const { role, admin } = req.firebaseIdentity;
+    const assignedRole = role ?? (admin === true ? 'admin' : 'user');
+    if (!roles.includes(assignedRole)) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    req.isSuperAdmin = assignedRole === 'superadmin';
+    return next();
+  });
+}
+
+export const verifyFirebaseAdmin = requireRole('admin', 'superadmin');
+export const verifyFirebaseModerator = requireRole('moderator', 'admin', 'superadmin');
+export const verifyFirebaseSuperAdmin = requireRole('superadmin');

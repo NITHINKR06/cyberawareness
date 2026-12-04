@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="home" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Morning, Asha.</h1>
+      <p style="margin: 0; font-size: 16px; color: #555B66">7 days of learning in a row. One lesson today keeps the streak going.</p>
+    </div>
+    <span style="font-size: 13px; color: #555B66">Friday, 4 December</span>
+  </div>
+
+  <form aria-label="Check anything" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #FFFFFF; border: 1px solid #DADDE2; border-radius: 999px; padding: 8px 8px 8px 24px">
+    <label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Paste something to check</label>
+    <input id="ask" placeholder="Paste a message, link or phone number — we’ll tell you if it’s a scam" style="flex: 1 1 280px; min-width: 0; height: 48px; border: 0; outline: none; font: inherit; font-size: 16px; background: transparent">
+    <button type="button" aria-label="Upload a screenshot" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: #F1F3F6; color: #14161A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></button>
+    <a href="Analyzer.dc.html" style="height: 48px; padding: 0 24px; border-radius: 999px; background: #14161A; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Check it</a>
+  </form>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -8px; padding-left: 16px">
+    <span style="font-size: 13px; color: #555B66">Try one:</span>
+    <sc-for list="{{tries}}" as="t" hint-placeholder-count="3"><button style="height: 32px; padding: 0 12px; border: 1px solid #DADDE2; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; color: #14161A">{{t}}</button></sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+    <section style="flex: 2 1 520px; min-width: 0; background: #D9F2E3; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600; color: #14532D">LEARN · YOUR ROUTE</span>
+          <h2 class="d" style="margin: 0; font-size: 30px; font-weight: 700">Financial scams & identity</h2>
+        </div>
+        <span class="d" style="font-size: 44px; font-weight: 700; color: #14532D">60%</span>
+      </div>
+      <div style="position: relative; padding-top: 6px">
+        <div style="position: absolute; left: 14px; right: 14px; top: 20px; height: 3px; background: #9ED9B6"></div>
+        <div style="position: absolute; left: 14px; width: 52%; top: 20px; height: 3px; background: #14532D"></div>
+        <div style="position: relative; display: flex; justify-content: space-between">
+          <sc-for list="{{stops}}" as="s" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 80px; text-align: center">
+              <span style="{{s.node}}">{{s.n}}</span>
+              <span style="{{s.label}}">{{s.name}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <a href="Lesson.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; background: #14161A; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Continue: UPI collect requests →</a>
+        <span style="font-size: 13px; color: #14532D">6 min · +40 pts</span>
+      </div>
+    </section>
+
+    <section style="flex: 1 1 280px; min-width: 0; background: #14161A; color: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 13px; font-weight: 600; color: #C9CDD4">POINTS</span>
+      <span class="d" style="font-size: 64px; font-weight: 700; line-height: 1">1,250</span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 6px; border-radius: 999px; background: #2E3238"><div style="width: 50%; height: 6px; border-radius: 999px; background: #E8B21C"></div></div>
+        <span style="font-size: 13px; color: #C9CDD4">Level 6 · 250 to level 7</span>
+      </div>
+      <div style="margin-top: auto; display: flex; gap: 6px">
+        <sc-for list="{{week}}" as="d" hint-placeholder-count="7"><span style="{{d.style}}">{{d.l}}</span></sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+    <a href="Hygiene.dc.html" style="flex: 1 1 260px; min-width: 0; background: #E7E1FF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #14161A">
+      <span style="font-size: 13px; font-weight: 600; color: #3B2A85">HYGIENE SCORE</span>
+      <span style="display: flex; align-items: baseline; gap: 8px"><span class="d" style="font-size: 56px; font-weight: 700; line-height: 1">72</span><span style="font-size: 15px; color: #3B2A85">/ 100 · Defender</span></span>
+      <span style="font-size: 14px; color: #14161A">Turn on 2FA in your bank app to gain 8 points.</span>
+      <span style="margin-top: auto; font-size: 14px; font-weight: 600">See 3 quick fixes →</span>
+    </a>
+
+    <section style="flex: 1 1 260px; min-width: 0; background: #FFE3D1; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 13px; font-weight: 600; color: #7C2D12">COMMUNITY · TRENDING</span>
+        <a href="Community.dc.html" style="font-size: 13px; font-weight: 600">All</a>
+      </div>
+      <sc-for list="{{posts}}" as="p" hint-placeholder-count="3">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding-top: 10px; border-top: 1px solid #F5C6A8">
+          <span style="min-width: 36px; height: 28px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">▲ {{p.v}}</span>
+          <span style="font-size: 14px; line-height: 1.4">{{p.t}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <a href="Achievements.dc.html" style="flex: 1 1 260px; min-width: 0; background: #FFF0BF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: #14161A">
+      <span style="font-size: 13px; font-weight: 600; color: #713F12">REWARDS · 6 OF 10 STAMPS</span>
+      <div style="display: flex; gap: 10px">
+        <sc-for list="{{stamps}}" as="s" hint-placeholder-count="4"><span style="{{s.style}}">{{s.t}}</span></sc-for>
+      </div>
+      <span style="font-size: 14px">Next: <b style="font-weight: 600">Platinum Champion</b> at 2,000 points</span>
+      <span style="margin-top: auto; font-size: 14px; font-weight: 600">Open your stamp book →</span>
+    </a>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+    <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Your recent checks</h2>
+        <a href="Analyzer.dc.html" style="font-size: 13px; font-weight: 600">History</a>
+      </div>
+      <sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 14px 0; border-top: 1px solid #EEF0F3">
+          <span style="{{c.chip}}">{{c.v}}</span>
+          <span style="flex: 1 1 240px; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.t}}</span>
+          <span style="font-size: 13px; color: #555B66">{{c.when}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="flex: 1 1 280px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+      <h2 class="d" style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Explore</h2>
+      <sc-for list="{{explore}}" as="e" hint-placeholder-count="4">
+        <a href="{{e.href}}" style="display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #EEF0F3; text-decoration: none; color: #14161A">
+          <span style="{{e.tile}}">{{e.k}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{e.t}}</span><span style="font-size: 13px; color: #555B66">{{e.d}}</span></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </sc-for>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tries = ['“Your KYC is pending…” SMS', 'WhatsApp lottery message', 'UPI collect request'];
+    const names = ['Basics', 'Fake KYC', 'UPI tricks', 'Loan apps', 'Investment', 'Quiz'];
+    const stops = names.map((name, i) => {
+      const done = i < 3, isCur = i === 3;
+      return { name, n: done ? '✓' : String(i + 1),
+        node: 'width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; box-sizing: border-box; ' +
+          (done ? 'background: #14532D; color: #FFFFFF' : isCur ? 'background: #FFFFFF; color: #14532D; border: 3px solid #14532D' : 'background: #D9F2E3; color: #14532D; border: 2px solid #9ED9B6'),
+        label: 'font-size: 12px; ' + (isCur ? 'font-weight: 600; color: #14161A' : 'color: #14532D') };
+    });
+    const week = ['M','T','W','T','F','S','S'].map((l, i) => ({ l,
+      style: 'flex: 1; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; ' + (i < 5 ? 'background: #E8B21C; color: #14161A' : 'background: #2E3238; color: #C9CDD4') }));
+    const posts = [
+      { v: 128, t: 'Fake electricity-bill SMS asking to call “officer” — Bengaluru' },
+      { v: 94, t: 'Scammers now use courier “customs duty” video calls' },
+      { v: 61, t: 'How I got my money back after a UPI collect scam' }
+    ];
+    const st = (bg, fg, dash) => 'width: 52px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; transform: rotate(-8deg); ' +
+      (dash ? 'border: 2px dashed #C9A23A; color: #8A6A16; background: transparent' : 'background: ' + bg + '; color: ' + fg + '; border: 2px solid ' + fg);
+    const stamps = [{ t: 'BRZ', style: st('#FFFFFF','#713F12') }, { t: 'SLV', style: st('#FFFFFF','#713F12') }, { t: 'GLD', style: st('#FFFFFF','#713F12') }, { t: 'PLT', style: st('', '', true) }];
+    const chip = (bg, fg) => 'min-width: 96px; text-align: center; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: ' + bg + '; color: ' + fg;
+    const checks = [
+      { v: 'Scam', chip: chip('#FFDDE1','#881337'), t: 'sbi-kyc-update.in/verify?id=8812', when: 'Today, 10:12' },
+      { v: 'Scam', chip: chip('#FFDDE1','#881337'), t: '“Congrats! You won ₹25,000. Pay ₹499 to claim…”', when: 'Today, 09:40' },
+      { v: 'Be careful', chip: chip('#FFF0BF','#713F12'), t: '+91 98xxx xx210 · missed call', when: 'Yesterday' },
+      { v: 'Looks safe', chip: chip('#D9F2E3','#14532D'), t: 'irctc.co.in/nget/train-search', when: '2 Dec' }
+    ];
+    const tile = (bg, fg) => 'width: 44px; height: 44px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-family: Bricolage Grotesque, Inter, sans-serif; font-weight: 700; font-size: 15px; background: ' + bg + '; color: ' + fg;
+    const explore = [
+      { k: '’15', t: 'Time Machine', d: 'Scams of 2015, 2025 and 2035', href: 'TimeMachine.dc.html', tile: tile('#FFF0BF','#713F12') },
+      { k: 'AI', t: 'AI sandbox', d: 'Watch WALRUS resist prompt tricks', href: 'Sandbox.dc.html', tile: tile('#E7E1FF','#3B2A85') },
+      { k: '+', t: 'Browser extension', d: 'Warnings while you browse', href: 'Extension.dc.html', tile: tile('#DCE6FF','#1E3A8A') },
+      { k: '!', t: 'Report a scam', d: 'File it and track it like a parcel', href: 'Report.dc.html', tile: tile('#FFDDE1','#881337') }
+    ];
+    return { tries, stops, week, posts, stamps, checks, explore };
+  }
+}
+</script>
+</body>
+</html>

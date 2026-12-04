@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StepTracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 800px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">StepTracker</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Shows where you are in a sequence: form steps, a ticket’s progress (see TicketCard), or a scam’s story.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/StepTracker.tsx  variants: pills | bars</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Form steps</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; font-size: 14px; background: #FFDDE1; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #881337; color: #FFFFFF">1</span>What happened</span><span style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; font-size: 14px; background: #F1F3F6; color: #555B66"><span style="width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #FFFFFF">2</span>About you</span><span style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; font-size: 14px; background: #F1F3F6; color: #555B66"><span style="width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #FFFFFF">3</span>Review & submit</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Story timeline (Time Machine)</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 8px; border-radius: 999px; background: #7C2D12; opacity: 0.4"></span><span style="font-size: 12px; color: #555B66">Week 1</span><b style="font-size: 14px">Social media studied</b></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 8px; border-radius: 999px; background: #7C2D12; opacity: 0.6000000000000001"></span><span style="font-size: 12px; color: #555B66">Week 2</span><b style="font-size: 14px">Persona created</b></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 8px; border-radius: 999px; background: #7C2D12; opacity: 0.8"></span><span style="font-size: 12px; color: #555B66">Week 3</span><b style="font-size: 14px">Voice cloned</b></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 8px; border-radius: 999px; background: #881337; opacity: 1.0"></span><span style="font-size: 12px; color: #555B66">Day 0</span><b style="font-size: 14px">Urgent call made</b></div></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Pills", "v": "equal flex · current = area tint + dark number circle · others ground"}, {"k": "Bars", "v": "h 6–8 · done = area ink · label 11–12 under"}, {"k": "A11y", "v": "ol + aria-current=\"step\""}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

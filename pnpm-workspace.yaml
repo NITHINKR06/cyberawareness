@@ -1,0 +1,10 @@
+allowBuilds:
+  '@firebase/util': false
+  core-js: false
+  esbuild: false
+  protobufjs: false
+  puppeteer: false
+  tesseract.js: false
+permissions:
+  dotenv:
+    skills: false

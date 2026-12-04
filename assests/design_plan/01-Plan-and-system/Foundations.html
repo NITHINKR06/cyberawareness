@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UI plan and system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#555B66}
+</style>
+</helmet>
+<div style="width: 1440px; height: 3200px; box-sizing: border-box; padding: 64px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="display: flex; align-items: baseline; gap: 2px"><span class="d" style="font-size: 30px; font-weight: 700">walrus</span><span style="width: 10px; height: 10px; border-radius: 999px; background: #3451F0"></span></span>
+      <h1 class="d" style="margin: 0; font-size: 72px; font-weight: 700; line-height: 0.95">UI plan: an everyday companion</h1>
+      <p style="margin: 0; font-size: 18px; color: #555B66; max-width: 860px; line-height: 1.5">Friendly, a little playful, never alarming. It shouldn’t look like a security console or a stock admin template. Colour tells you where you are; only verdicts use red, amber and green.</p>
+    </div>
+  </div>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{sig}}" as="s" hint-placeholder-count="6">
+      <div style="{{s.card}}"><span style="font-size: 12px; font-weight: 700">{{s.n}}</span><span class="d" style="font-size: 24px; font-weight: 700; line-height: 1.1">{{s.t}}</span><span style="font-size: 14px; line-height: 1.5">{{s.d}}</span></div>
+    </sc-for>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{base}}" as="c" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 6px"><span style="{{c.sw}}"></span><b style="font-size: 13px; font-weight: 600">{{c.n}}</b><span class="m">{{c.h}}</span></div></sc-for>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; color: #555B66">AREAS · tile colour / text on tile</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{areas}}" as="a" hint-placeholder-count="6"><div style="{{a.tile}}"><b style="font-size: 15px; font-weight: 600">{{a.n}}</b><span style="font-size: 12px">{{a.h}}</span></div></sc-for>
+      </div>
+      <span style="font-size: 13px; color: #555B66; line-height: 1.5">Verdicts reuse three areas: <b style="color: #14532D">Safe</b> = mint, <b style="color: #713F12">Careful</b> = butter, <b style="color: #881337">Scam</b> = rose. Nothing else is red.</span>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="d" style="margin: 0 0 6px; font-size: 26px; font-weight: 700">Type and shape</h2>
+      <sc-for list="{{type}}" as="t" hint-placeholder-count="8">
+        <div style="display: flex; align-items: baseline; gap: 16px; padding: 4px 0; border-top: 1px solid #EEF0F3"><span class="m" style="width: 150px; flex: none">{{t.spec}}</span><span style="{{t.style}}">{{t.s}}</span></div>
+      </sc-for>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; padding-top: 10px; border-top: 1px solid #EEF0F3">
+        <span><b style="font-weight: 600">Radius</b> pills 999 · tiles 24–28 · inner cards 16–20 · inputs 14</span>
+        <span><b style="font-weight: 600">Spacing</b> 4 · 8 · 12 · 16 · 24 · 32 · 56</span>
+        <span><b style="font-weight: 600">Page</b> max 1240 px, 24 px gutters</span>
+      </div>
+    </section>
+  </div>
+
+  <section style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+    <h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Components</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+      <nav aria-label="Dock example" style="display: flex; gap: 2px; padding: 5px; background: #14161A; border-radius: 999px">
+        <span style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; font-size: 14px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 999px; background: #2FA866"></span>Learn</span>
+        <span style="display: flex; align-items: center; height: 38px; padding: 0 16px; font-size: 14px; color: #C9CDD4">Check</span>
+        <span style="display: flex; align-items: center; height: 38px; padding: 0 16px; font-size: 14px; color: #C9CDD4">Report</span>
+      </nav>
+      <button style="height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600">Primary</button>
+      <button style="height: 48px; padding: 0 20px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">Secondary</button>
+      <button style="height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFDDE1; color: #881337; font: inherit; font-size: 15px; font-weight: 600">Destructive</button>
+      <span style="display: flex; gap: 6px"><span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D">Looks safe</span><span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #FFF0BF; color: #713F12">Be careful</span><span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #FFDDE1; color: #881337">Scam</span></span>
+      <span role="switch" aria-checked="true" aria-label="Example toggle" style="width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: #2FA866; display: flex; justify-content: flex-end"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span>
+    </div>
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; align-items: stretch">
+      <div style="display: flex; align-items: center; gap: 8px; background: #F1F3F6; border-radius: 999px; padding: 8px 8px 8px 22px; align-self: center"><span style="flex: 1; font-size: 15px; color: #555B66">Paste a message, link or number…</span><span style="height: 44px; padding: 0 20px; border-radius: 999px; background: #14161A; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center">Check it</span></div>
+      <div style="background: #FFDDE1; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600; color: #881337">VERDICT</span><span class="d" style="font-size: 40px; font-weight: 700; color: #881337; line-height: 1">Scam.</span></div>
+      <div style="background: #FFF0BF; border-radius: 20px; padding: 16px; display: flex; align-items: center; justify-content: center"><span class="d" style="width: 76px; height: 76px; border-radius: 999px; border: 3px solid #713F12; outline: 2px solid #713F12; outline-offset: -9px; background: #FFFFFF; color: #713F12; display: flex; align-items: center; justify-content: center; font-weight: 700; transform: rotate(-8deg)">7D</span></div>
+      <div style="background: #14161A; color: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600; color: #C9CDD4">POINTS</span><span class="d" style="font-size: 40px; font-weight: 700; line-height: 1">1,250</span></div>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+    <h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Every page, mapped to your code</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{map}}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="{{g.head}}">{{g.t}}</span>
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 1px; padding: 8px 0; border-top: 1px solid #EEF0F3"><b style="font-size: 14px; font-weight: 600">{{r.p}}</b><span class="m">{{r.f}}</span></div></sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 6px">
+      <h2 class="d" style="margin: 0 0 8px; font-size: 26px; font-weight: 700">Rollout, with your upgrade plan</h2>
+      <sc-for list="{{phases}}" as="p" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid #EEF0F3">
+          <span style="display: flex; flex-direction: column; gap: 2px"><b class="d" style="font-size: 18px; font-weight: 700">{{p.t}}</b><span style="font-size: 12px; color: #555B66">{{p.w}}</span></span>
+          <span style="font-size: 14px; line-height: 1.5">{{p.d}}</span>
+        </div>
+      </sc-for>
+    </section>
+    <section style="background: #14161A; color: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 6px">
+      <h2 class="d" style="margin: 0 0 8px; font-size: 26px; font-weight: 700">Remove</h2>
+      <sc-for list="{{remove}}" as="r" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid #2E3238"><span style="font-size: 14px">{{r.t}}</span><span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #C9CDD4">{{r.f}}</span></div></sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = (bg, fg) => 'display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 24px; background: ' + bg + '; color: ' + (fg || '#14161A');
+    const sig = [
+      { n: '01', t: 'A dock, not a sidebar', d: 'One dark pill of links floats at the top. The active page turns white with its area dot. On phones it becomes a bottom tab bar with a big Check button.', card: c('#14161A', '#FFFFFF') },
+      { n: '02', t: 'Check anything, anywhere', d: 'The paste bar sits on the home page, the landing page and mobile. Every page can reach the checker in one step.', card: c('#DCE6FF') },
+      { n: '03', t: 'Areas have colours', d: 'Learn mint · Check blue · Hygiene lilac · Community peach · Report rose · Rewards butter. Flat fills, no gradients or glows.', card: c('#FFFFFF') },
+      { n: '04', t: 'Verdicts are one word', d: '“Safe.” “Careful.” “Scam.” set huge in Bricolage. Readable at a glance in English, हिन्दी or ಕನ್ನಡ.', card: c('#FFDDE1') },
+      { n: '05', t: 'Metaphors, not widgets', d: 'Learning is a route with stops. Rewards are stamps in a book. Reports are tickets with a tracker. Time Machine is three huge years.', card: c('#FFF0BF') },
+      { n: '06', t: 'One dark tile per page', d: 'Each screen gets one black tile for its key number or message, so the eye has an anchor without loud colour.', card: c('#D9F2E3') }
+    ];
+    const sw = (h, b) => 'height: 56px; border-radius: 14px; background: ' + h + (b ? '; border: 1px solid #DADDE2' : '');
+    const base = [['Ground', '#F1F3F6', 1], ['Surface', '#FFFFFF', 1], ['Ink', '#14161A', 0], ['Secondary', '#555B66', 0], ['Accent', '#3451F0', 0]].map(([n, h, b]) => ({ n, h, sw: sw(h, b) }));
+    const A = [['Learn', '#D9F2E3', '#14532D'], ['Check', '#DCE6FF', '#1E3A8A'], ['Hygiene · Admin', '#E7E1FF', '#3B2A85'], ['Community', '#FFE3D1', '#7C2D12'], ['Report', '#FFDDE1', '#881337'], ['Rewards', '#FFF0BF', '#713F12']];
+    const areas = A.map(([n, bg, fg]) => ({ n, h: bg + ' / ' + fg, tile: 'display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: ' + bg + '; color: ' + fg }));
+    const ts = (f, s, w) => (f ? 'font-family: Bricolage Grotesque, Inter, sans-serif; letter-spacing: -0.03em; ' : '') + 'font-size: ' + s + 'px; font-weight: ' + w;
+    const type = [
+      { spec: 'Hero · Bricolage 96', s: 'Scam.', style: ts(1, 72, 700) + '; line-height: 1' },
+      { spec: 'Page title · 48', s: 'Your learning route', style: ts(1, 48, 700) },
+      { spec: 'Big number · 64', s: '1,250', style: ts(1, 40, 700) },
+      { spec: 'Section · 22–26', s: 'Recent checks', style: ts(1, 24, 700) },
+      { spec: 'Body · Inter 15–16', s: 'Check a message before you act on it.', style: ts(0, 16, 400) },
+      { spec: 'Label · Inter 14/600', s: 'Paste the link', style: ts(0, 14, 600) },
+      { spec: 'Kicker · 13/600 caps', s: 'LEARN · YOUR ROUTE', style: ts(0, 13, 600) + '; color: #14532D' },
+      { spec: 'Caption · 12', s: '6 min · +40 pts', style: ts(0, 12, 400) + '; color: #555B66' }
+    ];
+    const head = (bg, fg) => 'font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 999px; align-self: flex-start; margin-bottom: 6px; background: ' + bg + '; color: ' + fg;
+    const M = [
+      ['Public & sign-in', '#DCE6FF', '#1E3A8A', [['Landing + guest check', 'PublicLayout · GuestAnalyzerDemo'], ['Sign in / register', 'Auth.tsx'], ['Admin sign in', 'FirebaseAdminLogin.tsx'], ['Demo', 'DemoWorkspace → Landing']]],
+      ['App · core', '#D9F2E3', '#14532D', [['Home', 'Dashboard.tsx · AppLayout.tsx'], ['Check', 'ScamAnalyzer + scamAnalyzer/*'], ['Learn route + lesson', 'LearningModules.tsx'], ['Rewards', 'Achievements · Leaderboard'], ['Community', 'Community.tsx']]],
+      ['App · more', '#FFE3D1', '#7C2D12', [['Report a scam', 'ReportScam.tsx (+MapPicker)'], ['Hygiene score', 'new: HygieneScore.tsx'], ['AI sandbox', 'SecuritySandbox.tsx'], ['Time Machine', 'TimeMachine · TimeMachinePage'], ['Profile · Settings', 'UserProfile · Settings'], ['Extension', 'new: walrus-extension/']]],
+      ['Admin', '#E7E1FF', '#3B2A85', [['Overview + analytics', 'AdminDashboard · AnalyticsManager'], ['Reports queue', 'ReportsManager.tsx'], ['Users', 'UsersManager.tsx'], ['Content', 'Posts · Comments · TopicsManager'], ['Scam database', 'ScamsManager.tsx']]]
+    ];
+    const map = M.map(([t, bg, fg, rows]) => ({ t, head: head(bg, fg), rows: rows.map(([p, f]) => ({ p, f })) }));
+    const phases = [
+      { t: 'Phase 0 · Look', w: '~1 week, before Phase 1', d: 'Tokens in tailwind.config.js, fonts in index.html, TopNav + bottom tab bar replacing the sidebar, then Home, Check and Landing. Ship these three first; they are what most people see.' },
+      { t: 'Phase 1 · Hardening', w: '1 week', d: 'Rate-limit message on sign-in and admin sign-in. VirusTotal chip in “Checked against”. Plain, friendly error page in production.' },
+      { t: 'Phase 2 · Features', w: '3–4 weeks', d: 'Hygiene score page and its home tile. Extension popup + stop page. PWA install prompt (Learn sidebar, Landing, Settings). Rest of the app screens move to the new look.' },
+      { t: 'Phase 3 · Reach', w: '2 weeks', d: 'PhishTank chip, Phone tab with number risk, Telugu and Tamil switched on in Settings.' },
+      { t: 'Admin', w: 'Alongside Phase 2', d: 'AdminNav and lilac admin screens replace the Kali theme. Reports queue gains “Verify + add to scam DB”.' }
+    ];
+    const remove = [['Colour blobs behind every page', 'AppLayout.tsx'], ['Gradient nav pills and gradient logo', 'AppLayout.tsx'], ['Left sidebar', 'AppLayout.tsx'], ['Neon and glow shadows', 'tailwind.config.js'], ['Matrix rain', 'MatrixBackground.tsx'], ['Kali admin theme', 'admin/styles/kali-theme.css'], ['ALL-CAPS console labels', 'admin/components/*']].map(([t, f]) => ({ t, f }));
+    return { sig, base, areas, type, map, phases, remove };
+  }
+}
+</script>
+</body>
+</html>

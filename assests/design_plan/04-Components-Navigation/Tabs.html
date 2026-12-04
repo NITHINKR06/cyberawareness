@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabs & segmented control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 920px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · NAVIGATION</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Tabs & segmented control</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Three ways to switch views. All are pills; the selected item is always ink with white text.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Tabs.tsx  variants: pills | segmented | counted</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Pill tabs · filters above a list</span><div style="background: #F1F3F6; padding: 12px; border-radius: 14px"><div role="tablist" aria-label="Pill tabs example" style="display: inline-flex; gap: 6px"><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #14161A; color: #FFFFFF; white-space: nowrap">Recent</span><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: #14161A; white-space: nowrap">Popular</span><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: #14161A; white-space: nowrap">Most viewed</span></div></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Segmented · switch one view</span><div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><div style="display: inline-flex; background: #F1F3F6; border-radius: 999px; padding: 4px"><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; background: #14161A; color: #FFFFFF; font-weight: 600">Sign in</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; ">Create account</span></div><div style="display: inline-flex; background: #F1F3F6; border-radius: 999px; padding: 4px"><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; background: #14161A; color: #FFFFFF; font-weight: 600">Week</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; ">All time</span></div><div style="display: inline-flex; background: #F1F3F6; border-radius: 999px; padding: 4px"><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; background: #14161A; color: #FFFFFF; font-weight: 600">Light</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; ">Dark</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; ">System</span></div></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Tabs with counts · admin</span><div style="display: inline-flex; gap: 6px"><span style="height: 38px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 13px; background: #14161A; color: #FFFFFF">Pending <b>18</b></span><span style="height: 38px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 13px; background: #F1F3F6">Investigating <b>6</b></span><span style="height: 38px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 13px; background: #F1F3F6">Verified <b>142</b></span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Pill tabs", "v": "gap 6 · h 36 · px 14 · unselected white on ground / ground on white"}, {"k": "Segmented", "v": "track ground · p 4 · item h 36 px 16"}, {"k": "Selected", "v": "bg ink · text white · 600"}, {"k": "A11y", "v": "role=tablist / tab · aria-selected · arrow keys move"}, {"k": "Phone", "v": "pill tabs scroll horizontally, no wrap"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

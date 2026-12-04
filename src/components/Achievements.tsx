@@ -1,226 +1,268 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/FirebaseAuthContext';
-import { useTranslation } from 'react-i18next';
-import { achievements } from '../data/mockData';
-import { Award, Lock, CheckCircle, Star } from 'lucide-react';
-import * as Icons from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { badges, achievements } from '../data/mockData';
 import { userService } from '../services/backendApi';
+import Stamp from './rewards/Stamp';
+import BadgeCard, { BadgeTier } from './rewards/BadgeCard';
+import { Card, ListRow, PageHeader, Tabs } from './ui';
+
+interface LeaderboardUser {
+  id?: string;
+  _id?: string;
+  username: string;
+  totalPoints: number;
+}
 
 export default function Achievements() {
   const { user } = useAuth();
-  const { t } = useTranslation();
-  const completedModules = user ? Math.floor((user.totalPoints / 150) * 0.6) : 0;
-  const [totalReports, setTotalReports] = useState(0);
+  const [period, setPeriod] = useState<'week' | 'all'>('week');
+  const [leaders, setLeaders] = useState<LeaderboardUser[]>([]);
+  const [loadingLeaders, setLoadingLeaders] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
-    userService.getStats()
-      .then((stats: any) => {
-        if (!mounted) return;
-        const reports = stats?.activity?.totalReports ?? 0;
-        setTotalReports(reports);
+    setLoadingLeaders(true);
+    userService
+      .getLeaderboard?.()
+      ?.then((res: { leaderboard?: LeaderboardUser[] }) => {
+        if (Array.isArray(res?.leaderboard)) {
+          setLeaders(res.leaderboard);
+        }
       })
-      .catch(() => setTotalReports(0));
-    return () => { mounted = false; };
+      .catch(() => setLeaders([]))
+      .finally(() => setLoadingLeaders(false));
   }, []);
 
-  const getAchievementStatus = (achievement: typeof achievements[0]) => {
-    if (!user) return { unlocked: false, progress: 0 };
+  if (!user) return null;
 
-    let currentValue = 0;
-    let unlocked = false;
+  const userPoints = user.totalPoints || 0;
+  const userLevel = Math.floor(userPoints / 250) + 1;
+  const completedModules = Math.floor(userPoints / 150);
 
-    switch (achievement.requirementType) {
-      case 'points':
-        currentValue = user.totalPoints;
-        unlocked = user.totalPoints >= achievement.requirementValue;
-        break;
-      case 'modules':
-        currentValue = completedModules;
-        unlocked = completedModules >= achievement.requirementValue;
-        break;
-      case 'streak':
-        currentValue = user.currentStreak;
-        unlocked = user.currentStreak >= achievement.requirementValue;
-        break;
-      case 'reports':
-        currentValue = totalReports;
-        unlocked = totalReports >= achievement.requirementValue;
-        break;
-    }
+  const stampItems = achievements.map((a, idx) => {
+    const currentVal =
+      a.requirementType === 'points'
+        ? userPoints
+        : a.requirementType === 'modules'
+          ? completedModules
+          : user.currentStreak || 0;
+    const unlocked = currentVal >= a.requirementValue;
+    const tilts = [-8, 5, -3, 7, -6, 4];
+    return {
+      id: a.id,
+      name: a.name,
+      desc: a.description,
+      code: a.requirementType === 'streak' ? `${a.requirementValue}D` : String(a.requirementValue),
+      dateOrProgress: unlocked
+        ? 'EARNED'
+        : `${Math.min(currentVal, a.requirementValue)} / ${a.requirementValue}`,
+      unlocked,
+      tilt: tilts[idx % tilts.length],
+    };
+  });
 
-    const progress = Math.min((currentValue / achievement.requirementValue) * 100, 100);
+  const collectedCount = stampItems.filter((s) => s.unlocked).length;
 
-    return { unlocked, progress, currentValue };
-  };
+  const mergedLeaders = [...leaders];
+  if (!mergedLeaders.some((l) => l.username === user.username)) {
+    mergedLeaders.push({
+      id: user.id,
+      username: `You (${user.username})`,
+      totalPoints: userPoints,
+    });
+  }
+  mergedLeaders.sort((a, b) => b.totalPoints - a.totalPoints);
 
-  const unlockedCount = achievements.filter(a => getAchievementStatus(a).unlocked).length;
-
-  const getIconComponent = (iconName: string) => {
-    const IconComponent = (Icons as any)[iconName];
-    return IconComponent || Award;
-  };
+  const top3 = mergedLeaders.slice(0, 3);
+  const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
+  const restRows = mergedLeaders.slice(3, 9);
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-100 mb-2">{t('achievements.title')}</h1>
-        <p className="text-gray-400">
-          {t('achievements.subtitle')}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Your stamp book"
+        subline={`${collectedCount} of ${stampItems.length} stamps collected. Every stamp is something you actually did.`}
+        actions={
+          <span className="font-display text-[20px] font-bold text-ink dark:text-ground tabular-nums">
+            {userPoints.toLocaleString()} pts · Level {userLevel}
+          </span>
+        }
+      />
 
-      <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl shadow-lg p-8 mb-8 text-white">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h2 className="text-2xl font-bold mb-2">{t('achievements.progressTitle')}</h2>
-            <p className="text-blue-100">
-              {t('achievements.progressSubtitle', { unlocked: unlockedCount, total: achievements.length })}
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="text-5xl font-bold mb-2">{unlockedCount}/{achievements.length}</div>
-            <div className="flex items-center gap-1 justify-center">
-              {[...Array(achievements.length)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-4 h-4 ${
-                    i < unlockedCount
-                      ? 'text-yellow-300 fill-yellow-300'
-                      : 'text-white/30'
-                  }`}
-                />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section
+          aria-label="Stamps"
+          className="lg:col-span-8 bg-butter rounded-4xl p-6 md:p-8 flex flex-col gap-7 dark:bg-butter-dark"
+        >
+          <div className="flex flex-col gap-4">
+            <h2 className="font-display text-[22px] font-bold text-ink dark:text-ground m-0">
+              Achievements
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-5">
+              {stampItems.map((item) => (
+                <div key={item.id} className="flex flex-col items-center gap-1.5 text-center">
+                  <Stamp
+                    code={item.code}
+                    label={item.name}
+                    dateOrProgress={item.dateOrProgress}
+                    collected={item.unlocked}
+                    tiltDeg={item.tilt}
+                  />
+                  <span className="text-[12px] text-[#6B4E12] dark:text-butter-ink-dark max-w-[150px] leading-[1.4]">
+                    {item.desc}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {achievements.map((achievement) => {
-          const { unlocked, progress, currentValue } = getAchievementStatus(achievement);
-          const IconComponent = getIconComponent(achievement.icon);
-
-          return (
-            <div
-              key={achievement.id}
-              className={`rounded-xl shadow-sm p-6 border-2 transition-all ${
-                unlocked
-                  ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-300'
-                  : 'bg-white border-gray-200'
-              }`}
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div
-                  className={`p-3 rounded-lg ${
-                    unlocked ? 'bg-green-500' : 'bg-gray-200'
-                  }`}
-                >
-                  <IconComponent
-                    className={`w-8 h-8 ${
-                      unlocked ? 'text-white' : 'text-gray-400'
-                    }`}
+          <div className="border-t-2 border-dashed border-[#E6C766] pt-6 flex flex-col gap-4">
+            <h2 className="font-display text-[22px] font-bold text-ink dark:text-ground m-0">
+              Point badges
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              {badges.map((badge) => {
+                const unlocked = userPoints >= badge.requirementPoints;
+                const tier = (badge.tier || 'BRONZE').toUpperCase() as BadgeTier;
+                return (
+                  <BadgeCard
+                    key={badge.id}
+                    tier={tier}
+                    title={badge.name}
+                    subtitle={
+                      unlocked
+                        ? `${badge.requirementPoints.toLocaleString()} points`
+                        : `${(badge.requirementPoints - userPoints).toLocaleString()} to go`
+                    }
+                    unlocked={unlocked}
                   />
-                </div>
-                {unlocked ? (
-                  <CheckCircle className="w-6 h-6 text-green-600" />
-                ) : (
-                  <Lock className="w-6 h-6 text-gray-400" />
-                )}
-              </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
-              <h3
-                className={`text-xl font-bold mb-2 ${
-                  unlocked ? 'text-gray-800' : 'text-gray-400'
-                }`}
-              >
-                {achievement.name}
-              </h3>
-              <p
-                className={`text-sm mb-4 ${
-                  unlocked ? 'text-gray-700' : 'text-gray-500'
-                }`}
-              >
-                {achievement.description}
-              </p>
-
-              {!unlocked && (
-                <div className="mb-4">
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-gray-400">{t('achievements.progress')}</span>
-                    <span className="font-semibold text-gray-800">
-                      {currentValue} / {achievement.requirementValue}
+        <Card
+          title="Leaderboard"
+          className="lg:col-span-4 rounded-4xl"
+          action={
+            <Tabs
+              variant="segmented"
+              ariaLabel="Leaderboard period"
+              value={period}
+              onChange={(val) => setPeriod(val as 'week' | 'all')}
+              items={[
+                { id: 'week', label: 'Week' },
+                { id: 'all', label: 'All time' },
+              ]}
+            />
+          }
+        >
+          {loadingLeaders ? (
+            <div className="py-6 text-[14px] text-secondary dark:text-secondary-dark">
+              Loading leaderboard…
+            </div>
+          ) : (
+            <>
+              <div className="flex items-end gap-2 h-[190px] pt-4 pb-2">
+            {podiumOrder.map((entry) => {
+              const rank = mergedLeaders.indexOf(entry) + 1;
+              const height = rank === 1 ? 'h-[140px]' : rank === 2 ? 'h-[110px]' : 'h-[84px]';
+              const bg =
+                rank === 1
+                  ? 'bg-butter dark:bg-butter-dark'
+                  : rank === 2
+                    ? 'bg-sky dark:bg-sky-dark'
+                    : 'bg-peach dark:bg-peach-dark';
+              return (
+                <div key={entry.username} className="flex-1 flex flex-col items-center gap-1.5">
+                  <span
+                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-[14px] ${bg}`}
+                  >
+                    {entry.username[0]?.toUpperCase()}
+                  </span>
+                  <span className="text-[12px] font-semibold text-ink dark:text-ground truncate max-w-full">
+                    {entry.username}
+                  </span>
+                  <div
+                    className={`w-full ${height} rounded-t-[14px] rounded-b-[4px] flex flex-col items-center justify-center gap-0.5 ${bg}`}
+                  >
+                    <span className="font-display text-[24px] font-bold">{rank}</span>
+                    <span className="text-[12px] tabular-nums">
+                      {entry.totalPoints.toLocaleString()}
                     </span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-blue-600 h-full rounded-full transition-all duration-500"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
                 </div>
-              )}
-
-              <div
-                className={`flex items-center gap-2 pt-4 border-t ${
-                  unlocked ? 'border-green-200' : 'border-gray-200'
-                }`}
-              >
-                <Award
-                  className={`w-5 h-5 ${
-                    unlocked ? 'text-yellow-500' : 'text-gray-400'
-                  }`}
-                />
-                <span
-                  className={`font-semibold ${
-                    unlocked ? 'text-gray-800' : 'text-gray-500'
-                  }`}
-                >
-                  {t('achievements.points', { points: achievement.pointsReward })}
-                </span>
-              </div>
-
-              {unlocked && (
-                <div className="mt-3 bg-green-100 rounded-lg p-2 text-center">
-                  <span className="text-sm font-semibold text-green-700">
-                    {t('achievements.unlocked')}
-                  </span>
-                </div>
-              )}
+              );
+            })}
             </div>
-          );
-        })}
+
+          <div className="flex flex-col">
+            {restRows.map((entry, idx) => {
+              const rank = idx + 4;
+              const isYou = entry.username.startsWith('You (') || entry.username === user.username;
+              return (
+                <ListRow
+                  key={`${entry.username}-${rank}`}
+                  highlight={isYou}
+                  leading={
+                    <span className="w-6 text-[13px] text-secondary dark:text-secondary-dark tabular-nums">
+                      {rank}
+                    </span>
+                  }
+                  title={entry.username}
+                  trailing={entry.totalPoints.toLocaleString()}
+                />
+              );
+            })}
+            </div>
+            </>
+          )}
+        </Card>
       </div>
 
-      <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
-        <h3 className="font-bold text-gray-800 mb-3">{t('achievements.howToUnlock')}</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="font-semibold text-gray-700 mb-2">{t('achievements.completeModules')}</p>
-            <p className="text-gray-400">
-              {t('achievements.completeModulesDesc')}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-gray-700 mb-2">{t('achievements.earnPoints')}</p>
-            <p className="text-gray-400">
-              {t('achievements.earnPointsDesc')}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-gray-700 mb-2">{t('achievements.buildStreaks')}</p>
-            <p className="text-gray-400">
-              {t('achievements.buildStreaksDesc')}
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold text-gray-700 mb-2">{t('achievements.reportScams')}</p>
-            <p className="text-gray-400">
-              {t('achievements.reportScamsDesc')}
-            </p>
-          </div>
-        </div>
-      </div>
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          {
+            t: 'Finish modules',
+            d: 'Pass a module quiz to unlock module stamps.',
+            pts: '+40 per lesson',
+            to: '/app/modules',
+            bg: 'bg-mint dark:bg-mint-dark',
+          },
+          {
+            t: 'Check messages',
+            d: 'Every check you run adds to your points.',
+            pts: '+5 per check',
+            to: '/app/analyzer',
+            bg: 'bg-sky dark:bg-sky-dark',
+          },
+          {
+            t: 'Keep a streak',
+            d: 'Learn something on 7 days in a row.',
+            pts: '+50 at 7 days',
+            to: '/app/dashboard',
+            bg: 'bg-surface dark:bg-surface-dark',
+          },
+          {
+            t: 'Report scams',
+            d: 'Verified reports protect others and count double.',
+            pts: '+30 per report',
+            to: '/app/report',
+            bg: 'bg-rose dark:bg-rose-dark',
+          },
+        ].map((way) => (
+          <Link
+            key={way.t}
+            to={way.to}
+            className={`${way.bg} rounded-[22px] p-5 min-h-[150px] flex flex-col gap-2 text-ink dark:text-ground no-underline walrus-focus`}
+          >
+            <span className="font-display text-[18px] font-bold">{way.t}</span>
+            <span className="text-[13px] leading-[1.5]">{way.d}</span>
+            <span className="mt-auto text-[13px] font-semibold">{way.pts} →</span>
+          </Link>
+        ))}
+      </section>
     </div>
   );
 }

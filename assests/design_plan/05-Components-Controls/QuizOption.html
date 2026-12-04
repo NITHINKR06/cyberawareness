@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuizOption</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 880px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CONTROLS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">QuizOption</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Big tappable answer for quizzes (lesson quiz, hygiene quiz). Shows right/wrong colour after answering, followed by a feedback banner.</p>
+    <span class="m" style="color: #3451F0">src/components/learn/QuizOption.tsx  props: letter, text, state</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 16px; font-size: 15px; background: #F1F3F6; border: 2px solid transparent"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">A</span>Default</span><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 16px; font-size: 15px; background: #FFFFFF; border: 2px solid #14161A"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">B</span>Hover / selected before submit</span><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 16px; font-size: 15px; background: #D9F2E3; border: 2px solid #14532D"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">C</span>Correct answer picked</span><span style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 16px; font-size: 15px; background: #FFDDE1; border: 2px solid #881337"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">D</span>Wrong answer picked</span></div><div style="padding: 16px; border-radius: 16px; font-size: 15px; background: #D9F2E3; color: #14532D"><b>Correct.</b> A real refund never needs your PIN.</div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Size", "v": "min-h 56 · px 16 · radius 16 · text 15"}, {"k": "Letter", "v": "28 white circle 13/600"}, {"k": "Grid", "v": "2 columns gap 10 (1 column on phone)"}, {"k": "Feedback", "v": "banner under the options · mint or rose · bold first word"}, {"k": "A11y", "v": "role=radio inside role=radiogroup"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

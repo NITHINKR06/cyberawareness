@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alignment rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1080px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Alignment rules</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Rules to check every page against before it ships.</p>
+    <span class="m" style="color: #3451F0">applies to every screen</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="9">
+      <div style="display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px; line-height: 1.5"><span class="d" style="font-weight: 700; color: #3451F0; width: 24px; flex: none">{{r.n}}</span><span>{{r.t}}</span></div>
+    </sc-for>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Checklist", "v": "run through these 9 on every new page"}];
+    const rules = [
+      'Every left edge on a page lines up with the container content edge (24 in). Nothing hangs outside it.',
+      'Tile content aligns to the tile padding: 24 normal, 28–32 hero tiles and forms.',
+      'Page header: title bottom-left, actions bottom-right, same baseline (items-end).',
+      'Card header: title left, a 13/600 link (All, History) right, centred vertically.',
+      'Tiles in a row are equal height; push the CTA to the bottom with mt-auto so CTAs line up.',
+      'Big numbers sit on the same baseline as their unit (72 / 100): items-baseline.',
+      'Lists in cards: 1px line dividers, 12–14 vertical padding, no outer border on rows.',
+      'Body text max 680 px wide.',
+      'Tap targets at least 44 × 44 (icon buttons in the top bar 40).'
+    ].map((t, i) => ({ t, n: String(i + 1).padStart(2, '0') }));
+    return { specs, rules };
+  }
+}
+</script>
+</body>
+</html>

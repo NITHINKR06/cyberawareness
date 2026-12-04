@@ -1,260 +1,245 @@
 import React, { useState, useEffect } from 'react';
-import { getApiBaseUrl } from '../../services/backendApi';
-import DataTable from './shared/DataTable';
-import '../styles/kali-theme.css';
+import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
+import { toastService } from '../../utils/toast';
+import { Button, Chip, EmptyState, PageHeader, Skeleton, Tabs } from '../../components/ui';
 
 interface Report {
   _id: string;
-  userId?: {
-    _id: string;
-    username: string;
-    email: string;
-  };
-  sessionId: string;
+  userId?: { username?: string; email?: string };
   scamType: string;
   description: string;
   websiteUrl?: string;
   phoneNumber?: string;
-  emailAddress?: string;
   severity: string;
   status: string;
   complaintNumber?: string;
   createdAt: string;
-  updatedAt: string;
 }
 
 const ReportsManager: React.FC = () => {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-
-  useEffect(() => {
-    fetchReports();
-  }, [currentPage, searchQuery, statusFilter]);
+  const [statusFilter, setStatusFilter] = useState('pending');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [teamNote, setTeamNote] = useState('');
 
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = await getFirebaseIdToken();
       const params = new URLSearchParams({
-        page: currentPage.toString(),
-        limit: '10',
+        page: '1',
+        limit: '25',
         search: searchQuery,
-        ...(statusFilter && { status: statusFilter })
+        status: statusFilter === 'all' ? '' : statusFilter,
       });
-
-      const response = await fetch(`${getApiBaseUrl()}/admin/reports?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const res = await fetch(`${getApiBaseUrl()}/admin/reports?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch reports');
+      if (res.ok) {
+        const data = await res.json();
+        setReports(Array.isArray(data.reports) ? data.reports : []);
+        setSelectedIdx(0);
       }
-
-      const data = await response.json();
-      setReports(data.reports);
-      setTotalPages(data.totalPages);
-    } catch (error) {
-      console.error('Error fetching reports:', error);
+    } catch {
+      setReports([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleStatusUpdate = async (report: Report, newStatus: string) => {
+  useEffect(() => {
+    fetchReports();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, searchQuery]);
+
+  const current = reports[selectedIdx];
+
+  const updateStatus = async (status: string) => {
+    if (!current) return;
     try {
-      const token = localStorage.getItem('adminToken');
-      const response = await fetch(`${getApiBaseUrl()}/admin/reports/${report._id}`, {
+      const token = await getFirebaseIdToken();
+      const res = await fetch(`${getApiBaseUrl()}/admin/reports/${current._id}`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ status, notes: teamNote }),
       });
-
-      if (response.ok) {
+      if (res.ok) {
+        toastService.success(`Report marked as ${status}.`);
         fetchReports();
+      } else {
+        toastService.error('Could not update report.');
       }
-    } catch (error) {
-      console.error('Error updating report:', error);
+    } catch {
+      toastService.error('Could not update report.');
     }
   };
-
-  const handleBulkStatusUpdate = async (reportIds: string[], status: string) => {
-    try {
-      const token = localStorage.getItem('adminToken');
-      const response = await fetch(`${getApiBaseUrl()}/admin/bulk/reports/update-status`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ reportIds, status })
-      });
-
-      if (response.ok) {
-        fetchReports();
-      }
-    } catch (error) {
-      console.error('Error bulk updating reports:', error);
-    }
-  };
-
-  const handleDelete = async (report: Report) => {
-    try {
-      const token = localStorage.getItem('adminToken');
-      const response = await fetch(`${getApiBaseUrl()}/admin/reports/${report._id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        fetchReports();
-      }
-    } catch (error) {
-      console.error('Error deleting report:', error);
-    }
-  };
-
-  const columns = [
-    {
-      key: 'complaintNumber',
-      label: 'Complaint #',
-      render: (value: string) => value || 'N/A'
-    },
-    {
-      key: 'scamType',
-      label: 'Type',
-      render: (value: string) => (
-        <span className="badge badge-info">{value}</span>
-      )
-    },
-    {
-      key: 'userId',
-      label: 'Reporter',
-      render: (value: any) => value?.username || 'Anonymous'
-    },
-    {
-      key: 'severity',
-      label: 'Severity',
-      render: (value: string) => (
-        <span className={`badge badge-${value === 'high' ? 'danger' : value === 'medium' ? 'warning' : 'success'}`}>
-          {value.toUpperCase()}
-        </span>
-      )
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (value: string, row: Report) => (
-        <select
-          className="terminal-select"
-          value={value}
-          onChange={(e) => handleStatusUpdate(row, e.target.value)}
-          style={{ padding: '0.25rem', fontSize: '0.85rem' }}
-        >
-          <option value="pending">Pending</option>
-          <option value="verified">Verified</option>
-          <option value="investigating">Investigating</option>
-          <option value="resolved">Resolved</option>
-          <option value="dismissed">Dismissed</option>
-        </select>
-      )
-    },
-    {
-      key: 'description',
-      label: 'Description',
-      render: (value: string) => (
-        <span style={{ maxWidth: '200px', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {value}
-        </span>
-      )
-    },
-    {
-      key: 'createdAt',
-      label: 'Reported',
-      render: (value: string) => new Date(value).toLocaleDateString()
-    }
-  ];
 
   return (
-    <div>
-      <div className="terminal-card">
-        <div className="terminal-card-header">
-          <h2 className="terminal-card-title">🚩 SCAM REPORTS MANAGEMENT</h2>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <select
-              className="terminal-select"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: '0.5rem' }}
-            >
-              <option value="">All Status</option>
-              <option value="pending">Pending</option>
-              <option value="verified">Verified</option>
-              <option value="investigating">Investigating</option>
-              <option value="resolved">Resolved</option>
-              <option value="dismissed">Dismissed</option>
-            </select>
-            <span className="badge badge-info">Total: {reports.length}</span>
-          </div>
-        </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        isAdmin
+        title="Reports"
+        actions={
+          <Tabs
+            variant="counted"
+            ariaLabel="Status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            items={[
+              { id: 'pending', label: 'Pending' },
+              { id: 'investigating', label: 'Investigating' },
+              { id: 'verified', label: 'Verified' },
+              { id: 'resolved', label: 'Resolved' },
+              { id: 'dismissed', label: 'Dismissed' },
+            ]}
+          />
+        }
+      />
 
-        <DataTable
-          columns={columns}
-          data={reports}
-          loading={loading}
-          onDelete={handleDelete}
-          searchable={true}
-          onSearch={setSearchQuery}
-          selectable={true}
-          pagination={{
-            currentPage,
-            totalPages,
-            onPageChange: setCurrentPage
-          }}
+      {loading ? (
+        <Skeleton rows={5} />
+      ) : reports.length === 0 ? (
+        <EmptyState
+          icon="✓"
+          tone="mint"
+          title="Queue is clear"
+          text="No reports in this status. New ones will appear here."
         />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <section aria-label="Queue" className="lg:col-span-5 flex flex-col gap-2">
+            <input
+              type="search"
+              aria-label="Search reports"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by complaint #, name or link…"
+              className="h-11 px-4 rounded-full bg-surface text-[14px] text-ink border-0 focus:outline-none dark:bg-surface-dark dark:text-ground"
+            />
 
-        {/* Quick Actions */}
-        <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => {
-              const selected = document.querySelectorAll('input[type="checkbox"]:checked');
-              if (selected.length > 0) {
-                handleBulkStatusUpdate(
-                  Array.from(selected).map((el: any) => el.value),
-                  'verified'
-                );
-              }
-            }}
-            className="terminal-btn terminal-btn-primary"
-          >
-            ✓ Mark Selected as Verified
-          </button>
-          <button
-            onClick={() => {
-              const selected = document.querySelectorAll('input[type="checkbox"]:checked');
-              if (selected.length > 0) {
-                handleBulkStatusUpdate(
-                  Array.from(selected).map((el: any) => el.value),
-                  'resolved'
-                );
-              }
-            }}
-            className="terminal-btn"
-          >
-            ✓ Mark Selected as Resolved
-          </button>
+            {reports.map((r, idx) => {
+              const sev = (r.severity || 'medium').toLowerCase();
+              const tone = sev === 'high' ? 'scam' : sev === 'medium' ? 'careful' : 'neutral';
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={r._id}
+                  type="button"
+                  onClick={() => setSelectedIdx(idx)}
+                  className={`flex flex-col items-start gap-1.5 px-[18px] py-4 rounded-card-sm bg-surface text-left border-2 transition-colors dark:bg-surface-dark walrus-focus ${
+                    active ? 'border-ink dark:border-ground' : 'border-transparent'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                      {r.complaintNumber || `#${r._id.slice(-5).toUpperCase()}`} ·{' '}
+                      {new Date(r.createdAt).toLocaleDateString('en-IN')}
+                    </span>
+                    <Chip tone={tone}>{r.severity || 'Medium'}</Chip>
+                  </div>
+                  <span className="text-[15px] font-semibold text-ink dark:text-ground line-clamp-1">
+                    {r.scamType}
+                  </span>
+                  <span className="text-[13px] text-secondary dark:text-secondary-dark line-clamp-1">
+                    {r.description}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+
+          {current && (
+            <article className="lg:col-span-7 bg-surface rounded-4xl overflow-hidden dark:bg-surface-dark">
+              <div className="bg-rose p-7 flex flex-col gap-2 dark:bg-rose-dark">
+                <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-rose-ink dark:text-rose-ink-dark">
+                  {current.complaintNumber || `#${current._id.slice(-5).toUpperCase()}`} ·{' '}
+                  {current.scamType} · {current.severity} severity
+                </span>
+                <h2 className="font-display text-[28px] md:text-[32px] font-bold leading-[1.1] text-ink dark:text-ground m-0">
+                  {current.scamType}
+                </h2>
+                <span className="text-[14px] text-ink dark:text-ground">
+                  Reported by {current.userId?.username || 'Anonymous'} ·{' '}
+                  {new Date(current.createdAt).toLocaleDateString('en-IN')}
+                </span>
+              </div>
+
+              <div className="p-7 flex flex-col gap-5">
+                <p className="text-[15px] leading-[1.6] text-ink dark:text-ground m-0">
+                  {current.description}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="bg-ground rounded-2xl p-3.5 dark:bg-ground-dark">
+                    <span className="text-[12px] text-secondary dark:text-secondary-dark block">
+                      Link / UPI
+                    </span>
+                    <span className="text-[14px] font-semibold break-all">
+                      {current.websiteUrl || '—'}
+                    </span>
+                  </div>
+                  <div className="bg-ground rounded-2xl p-3.5 dark:bg-ground-dark">
+                    <span className="text-[12px] text-secondary dark:text-secondary-dark block">
+                      Phone
+                    </span>
+                    <span className="text-[14px] font-semibold">
+                      {current.phoneNumber || '—'}
+                    </span>
+                  </div>
+                  <div className="bg-ground rounded-2xl p-3.5 dark:bg-ground-dark">
+                    <span className="text-[12px] text-secondary dark:text-secondary-dark block">
+                      Status
+                    </span>
+                    <span className="text-[14px] font-semibold capitalize">{current.status}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="admin-note"
+                    className="text-[14px] font-semibold text-ink dark:text-ground"
+                  >
+                    Note for the team
+                  </label>
+                  <textarea
+                    id="admin-note"
+                    rows={2}
+                    value={teamNote}
+                    onChange={(e) => setTeamNote(e.target.value)}
+                    placeholder="Visible to moderators only"
+                    className="w-full px-4 py-3 border border-border rounded-input text-[14px] resize-none bg-surface text-ink dark:bg-surface-dark dark:border-line-dark dark:text-ground"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 dark:border-line-dark">
+                  <Button onClick={() => updateStatus('verified')}>
+                    Verify + add to scam DB
+                  </Button>
+                  <Button
+                    variant="tint"
+                    tint="butter"
+                    onClick={() => updateStatus('investigating')}
+                  >
+                    Mark investigating
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => updateStatus('dismissed')}
+                    className="ml-auto h-12 px-4 rounded-full text-[14px] text-secondary hover:text-ink dark:text-secondary-dark"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 };

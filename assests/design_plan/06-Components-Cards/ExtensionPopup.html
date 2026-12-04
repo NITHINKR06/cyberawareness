@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ExtensionPopup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 960px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">ExtensionPopup</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The browser-extension popup. Same verdict colours and words as the app so people recognise it instantly.</p>
+    <span class="m" style="color: #3451F0">walrus-extension/popup.html</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"><div style="width: 360px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 12px 32px rgba(20,22,26,0.10); overflow: hidden"><div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 18px"><span class="d" style="font-size: 20px; font-weight: 700">walrus.</span><span style="font-size: 12px; color: #555B66">sbi-kyc-update.in</span></div><div style="margin: 0 10px; padding: 22px; border-radius: 18px; background: #FFDDE1; color: #881337; display: flex; flex-direction: column; gap: 10px"><span class="d" style="font-size: 52px; font-weight: 700; line-height: 0.95">Scam.</span><span style="font-size: 14px">Reported for stealing card numbers and OTPs.</span></div><div style="padding: 14px 18px; display: flex; gap: 6px"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #14161A; white-space: nowrap">VirusTotal 7/90</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #14161A; white-space: nowrap">12 reports</span></div><div style="padding: 0 18px 18px; display: flex; gap: 8px"><button style="height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Report site</button><button style="height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Full check</button></div></div><div style="display: flex; flex-direction: column; gap: 6px"><span class="r">width 360 · radius 24 · shadow float</span><span class="r">header 56 · wordmark 20</span><span class="r">verdict band inset 10 · radius 18 · p 22</span><span class="r">chips gap 6</span><span class="r">buttons 40/44 · footer toggle</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "States", "v": "Safe (mint) · Careful (butter) · Scam (rose)"}, {"k": "Stop page", "v": "full-viewport rose, “Stop. This isn’t SBI.” Bricolage 72, ink primary “Take me back”"}, {"k": "Footer", "v": "“Watching · N sites today” + Toggle"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

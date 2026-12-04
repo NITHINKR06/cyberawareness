@@ -19,6 +19,7 @@ export interface LearningModule {
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   pointsReward: number;
   orderIndex: number;
+  duration?: string;
 }
 
 export interface Quiz {

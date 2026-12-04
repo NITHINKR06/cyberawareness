@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AreaTile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1100px; height: 1080px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">AreaTile</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The main building block. A flat tinted tile that belongs to one area of the app (Learn, Check, Hygiene, Community, Report, Rewards). Use it for the most important thing on a page.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/AreaTile.tsx  props: area, kicker, title, children, cta?, as="a"</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px">
+  <div style="background: #D9F2E3; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px; min-height: 240px; box-sizing: border-box">
+    <span style="font-size: 13px; font-weight: 600; color: #14532D">LEARN · YOUR ROUTE</span>
+    <span class="d" style="font-size: 30px; font-weight: 700">Financial scams & identity</span>
+    <span style="font-size: 14px">Fake KYC, UPI collect requests, loan apps.</span>
+    <span style="margin-top: auto"><span style="height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Continue lesson →</span></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px"><span class="r" style="align-self: flex-start">radius 24 (hero 28)</span><span class="r" style="align-self: flex-start">padding 24–28</span><span class="r" style="align-self: flex-start">kicker 13/600 caps · tint text</span><span class="r" style="align-self: flex-start">gap kicker→title 6</span><span class="r" style="align-self: flex-start">title Bricolage 30/700</span><span class="r" style="align-self: flex-start">body Inter 14–15</span><span class="r" style="align-self: flex-start">CTA mt-auto (bottom)</span><span class="r" style="align-self: flex-start">no border · no shadow</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px"><div style="background: #D9F2E3; color: #14532D; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">LEARN</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">60%</span></div><div style="background: #DCE6FF; color: #1E3A8A; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">CHECK</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">Paste</span></div><div style="background: #E7E1FF; color: #3B2A85; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">HYGIENE</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">72</span></div><div style="background: #FFE3D1; color: #7C2D12; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">COMMUNITY</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">128</span></div><div style="background: #FFDDE1; color: #881337; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">REPORT</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">1930</span></div><div style="background: #FFF0BF; color: #713F12; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600">REWARDS</span><span class="d" style="font-size: 22px; font-weight: 700; color: #14161A">6/10</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1100, "height": 1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Areas", "v": "mint learn · sky check · lilac hygiene/admin · peach community · rose report · butter rewards"}, {"k": "Text colour", "v": "kicker uses the tint’s text shade; titles and body stay ink"}, {"k": "Clickable", "v": "whole tile can be an <a>; no hover lift, just cursor + underline on CTA"}, {"k": "Height", "v": "equal within a row (stretch); min 200 on home"}, {"k": "Phone", "v": "radius 22 · padding 16–18 · title 22"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

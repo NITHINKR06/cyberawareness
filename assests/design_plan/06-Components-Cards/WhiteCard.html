@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhiteCard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 960px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">WhiteCard</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The neutral container for lists, forms and tables. White on the grey ground, never a border or shadow.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Card.tsx  props: title?, action?, children</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #F1F3F6; border-radius: 20px; padding: 20px"><div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span class="d" style="font-size: 22px; font-weight: 700">Your recent checks</span><a href="#" style="font-size: 13px; font-weight: 600">History</a></div><div style="display: flex; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #EEF0F3"><span style="min-width: 96px; text-align: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFDDE1; color: #881337; white-space: nowrap">Scam</span></span><span style="flex: 1; font-size: 14px">sbi-kyc-update.in/verify</span><span style="font-size: 13px; color: #555B66">Today</span></div><div style="display: flex; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #EEF0F3"><span style="min-width: 96px; text-align: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFF0BF; color: #713F12; white-space: nowrap">Be careful</span></span><span style="flex: 1; font-size: 14px">+91 98xxx xx210</span><span style="font-size: 13px; color: #555B66">Yesterday</span></div><div style="display: flex; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #EEF0F3"><span style="min-width: 96px; text-align: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">Looks safe</span></span><span style="flex: 1; font-size: 14px">irctc.co.in</span><span style="font-size: 13px; color: #555B66">2 Dec</span></div></div></div><div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span class="r">radius 24</span><span class="r">padding 24</span><span class="r">header: title 22 + link 13/600</span><span class="r">rows py 14, 1px line</span><span class="r">on ground #F1F3F6</span></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Surface", "v": "bg white · radius 24 · padding 24 (forms 28–32)"}, {"k": "Header", "v": "flex justify-between items-center · mb 8"}, {"k": "Rows", "v": "border-top 1px #EEF0F3 · py 12–14 · first row has a divider too"}, {"k": "Empty", "v": "use EmptyState inside, never an empty card"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>
