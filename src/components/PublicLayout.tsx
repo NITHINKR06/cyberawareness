@@ -1,70 +1,119 @@
-import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { BookOpen, Clock, LogIn, MessageSquare, Search } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useAuth } from '../contexts/FirebaseAuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
+const PUBLIC_LINKS = [
+  { label: 'Check', to: '/analyzer' },
+  { label: 'Learn', to: '/modules' },
+  { label: 'Community', to: '/community' },
+  { label: 'Time Machine', to: '/timemachine' },
+];
+
 export default function PublicLayout() {
   const { user } = useAuth();
-  const { t } = useTranslation();
   const { isDark } = useTheme();
-
-  const navigation = [
-    { label: t('guestDemo.analyze'), icon: Search, path: '/analyzer' },
-    { label: t('nav.learn'), icon: BookOpen, path: '/modules' },
-    { label: t('nav.timeMachine'), icon: Clock, path: '/timemachine' },
-    { label: t('nav.community'), icon: MessageSquare, path: '/community' },
-  ];
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 px-3 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
-          <Link to="/analyzer" className="col-start-1 row-start-1 flex h-14 w-fit items-center gap-2 rounded-md font-black tracking-wide">
-            <img src="/WalrusLogo.png" alt="" width="32" height="32" className="size-8 object-contain" />
-            WALRUS
+    <div className="min-h-screen bg-ground font-sans text-ink dark:bg-ground-dark dark:text-ground">
+      <header className="max-w-[1240px] mx-auto px-4 md:px-6 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/analyzer"
+            aria-label="WALRUS home"
+            className="flex items-baseline gap-0.5 text-ink dark:text-ground no-underline walrus-focus rounded-md"
+          >
+            <span className="font-display text-[26px] font-bold tracking-[-0.03em]">
+              walrus
+            </span>
+            <span className="w-[9px] h-[9px] rounded-full bg-accent dark:bg-accent-dark" />
           </Link>
 
-          <nav aria-label={t('guestDemo.navigation')} className="col-span-2 col-start-1 row-start-2 grid grid-cols-4 border-t border-slate-100 dark:border-slate-800 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:gap-2 lg:border-0">
-            {navigation.map(({ label, icon: Icon, path }) => (
+          <nav aria-label="Public" className="hidden md:flex items-center gap-1">
+            {PUBLIC_LINKS.map((item) => (
               <NavLink
-                key={path}
-                to={path}
-                className={({ isActive }) => `flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-xs font-semibold leading-tight sm:px-3 sm:text-sm lg:flex-row lg:gap-2 lg:whitespace-nowrap ${
-                  isActive
-                    ? 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `h-10 px-3.5 flex items-center text-[15px] no-underline rounded-full transition-colors walrus-focus ${
+                    isActive
+                      ? 'font-semibold text-accent dark:text-accent-dark'
+                      : 'text-ink hover:text-accent dark:text-ground dark:hover:text-accent-dark'
+                  }`
+                }
               >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                {label}
+                {item.label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 lg:col-start-3">
+          <div className="flex items-center gap-2">
             {user ? (
-              <Link to="/app/dashboard" className="rounded-md px-2 py-2 text-sm font-semibold hover:underline">
-                {t('nav.dashboard')}
+              <Link
+                to="/app/dashboard"
+                className="h-12 px-6 rounded-full bg-ink text-surface font-semibold text-[15px] inline-flex items-center justify-center no-underline hover:opacity-90 transition-opacity dark:bg-ground dark:text-ink walrus-focus"
+              >
+                Open app
               </Link>
             ) : (
               <>
-                <Link to="/auth?mode=register" className="hidden rounded-md px-2 py-2 text-sm font-semibold text-slate-600 hover:underline sm:inline dark:text-slate-300">
-                  {t('auth.signUp')}
+                <Link
+                  to="/auth"
+                  className="h-11 px-[18px] rounded-full inline-flex items-center text-[15px] font-semibold text-ink hover:text-accent no-underline dark:text-ground dark:hover:text-accent-dark walrus-focus"
+                >
+                  Sign in
                 </Link>
-                <Link to="/auth" className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
-                  <LogIn className="size-4" aria-hidden="true" />
-                  {t('auth.signIn')}
+                <Link
+                  to="/auth?mode=register"
+                  className="h-12 px-6 rounded-full bg-ink text-surface font-semibold text-[15px] inline-flex items-center justify-center whitespace-nowrap no-underline hover:opacity-90 transition-opacity dark:bg-ground dark:text-ink walrus-focus"
+                >
+                  Join free
                 </Link>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              className="md:hidden w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center text-ink dark:bg-surface-dark dark:border-line-dark dark:text-ground walrus-focus"
+            >
+              {menuOpen ? <X className="w-[18px] h-[18px]" strokeWidth={1.8} /> : <Menu className="w-[18px] h-[18px]" strokeWidth={1.8} />}
+            </button>
           </div>
         </div>
+
+        {menuOpen && (
+          <nav
+            aria-label="Mobile public"
+            className="md:hidden mt-3 p-3 rounded-2xl bg-surface border border-line flex flex-col gap-1 dark:bg-surface-dark dark:border-line-dark"
+          >
+            {PUBLIC_LINKS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `h-11 px-4 rounded-row flex items-center text-[15px] no-underline ${
+                    isActive
+                      ? 'bg-sky text-sky-ink font-semibold dark:bg-sky-dark dark:text-sky-ink-dark'
+                      : 'text-ink dark:text-ground'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-9">
+      <main className="max-w-[1240px] mx-auto px-4 md:px-6 pt-4 pb-16">
         <Outlet />
       </main>
 
