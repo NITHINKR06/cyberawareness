@@ -7,10 +7,10 @@ services:
     plan: free
     
     # Build configuration
-    buildCommand: npm install
+    buildCommand: pnpm install --frozen-lockfile
     
     # Start command
-    startCommand: npm run server
+    startCommand: pnpm run server
     
     # Health check
     healthCheckPath: /api/health
@@ -65,7 +65,7 @@ services:
   - type: web
     name: cyberawareness-frontend
     env: static
-    buildCommand: npm install && npm run build
+    buildCommand: pnpm install --frozen-lockfile && pnpm run build
     staticPublishPath: ./dist
     routes:
       - type: rewrite
