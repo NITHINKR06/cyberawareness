@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase-admin/app';
+import { cert, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import jwt from 'jsonwebtoken';
 
@@ -74,7 +74,13 @@ async function verifyIdentity(req, res, next) {
   }
 
   try {
-    firebaseAuth ??= getAuth(initializeApp({ projectId }, 'walrus-api'));
+    if (!firebaseAuth) {
+      const saJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+      const appOptions = saJson
+        ? { projectId, credential: cert(JSON.parse(saJson)) }
+        : { projectId };
+      firebaseAuth = getAuth(initializeApp(appOptions, 'walrus-api'));
+    }
     const identity = await firebaseAuth.verifyIdToken(token);
     req.firebaseUserId = identity.uid;
     req.firebaseIdentity = identity;

@@ -64,7 +64,6 @@ export default function Community() {
   const [newComment, setNewComment] = useState('');
 
   useEffect(() => {
-    communityService.initializeTopics().catch(() => {});
     communityService
       .getTopics()
       .then((data) => setTopics(Array.isArray(data) ? data : []))

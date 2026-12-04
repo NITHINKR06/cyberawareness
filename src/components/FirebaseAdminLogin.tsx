@@ -4,14 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth, hasAdminAccess } from '../config/firebase';
 import { useAuth } from '../contexts/FirebaseAuthContext';
-import { Alert, Button, CodeInput, TextField } from './ui';
+import { Alert, Button, TextField } from './ui';
 
 const FirebaseAdminLogin: React.FC = () => {
   const { t } = useTranslation();
   const { user: contextUser } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [totpCode, setTotpCode] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -130,12 +129,6 @@ const FirebaseAdminLogin: React.FC = () => {
           placeholder="••••••••••••"
           autoComplete="current-password"
           required
-        />
-
-        <CodeInput
-          label="6-digit code from your authenticator"
-          value={totpCode}
-          onChange={setTotpCode}
         />
 
         <Button type="submit" size="lg" disabled={isLoading}>

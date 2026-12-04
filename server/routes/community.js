@@ -34,9 +34,58 @@ const getOrCreateUserFromFirebase = async (firebaseUid) => {
   }
 };
 
-// Get all topics
+const DEFAULT_TOPICS = [
+  {
+    name: 'General Discussion',
+    description: 'General conversations about online safety and scam prevention',
+    icon: '💬',
+    color: '#3B82F6',
+  },
+  {
+    name: 'Scam Alerts',
+    description: 'Share and discuss latest scam alerts and warnings',
+    icon: 'alert',
+    color: '#EF4444',
+  },
+  {
+    name: 'Success Stories',
+    description: 'Share your success stories in avoiding or reporting scams',
+    icon: 'celebration',
+    color: '#10B981',
+  },
+  {
+    name: 'Help & Support',
+    description: 'Get help and support from the community',
+    icon: '🤝',
+    color: '#8B5CF6',
+  },
+  {
+    name: 'Educational Resources',
+    description: 'Share and discuss educational content about online safety',
+    icon: '📚',
+    color: '#F59E0B',
+  },
+  {
+    name: 'Tech Tips',
+    description: 'Technical tips and tricks for staying safe online',
+    icon: '💻',
+    color: '#06B6D4',
+  },
+];
+
+async function ensureDefaultTopics() {
+  const existingTopics = await Topic.countDocuments();
+  if (existingTopics === 0) {
+    await Topic.insertMany(DEFAULT_TOPICS);
+    return true;
+  }
+  return false;
+}
+
+// Get all topics (auto-seeds default topics on a fresh database)
 router.get('/topics', async (req, res) => {
   try {
+    await ensureDefaultTopics();
     const topics = await Topic.find({ isActive: true }).sort('name');
     res.json(topics);
   } catch (error) {
@@ -364,51 +413,10 @@ router.get('/search', async (req, res) => {
 // Initialize default topics (run once)
 router.post('/topics/init', verifyFirebaseAdmin, async (req, res) => {
   try {
-    const existingTopics = await Topic.countDocuments();
-    if (existingTopics > 0) {
+    const seeded = await ensureDefaultTopics();
+    if (!seeded) {
       return res.json({ message: 'Topics already initialized' });
     }
-    
-    const defaultTopics = [
-      {
-        name: 'General Discussion',
-        description: 'General conversations about online safety and scam prevention',
-        icon: '💬',
-        color: '#3B82F6'
-      },
-      {
-        name: 'Scam Alerts',
-        description: 'Share and discuss latest scam alerts and warnings',
-        icon: 'alert',
-        color: '#EF4444'
-      },
-      {
-        name: 'Success Stories',
-        description: 'Share your success stories in avoiding or reporting scams',
-        icon: 'celebration',
-        color: '#10B981'
-      },
-      {
-        name: 'Help & Support',
-        description: 'Get help and support from the community',
-        icon: '🤝',
-        color: '#8B5CF6'
-      },
-      {
-        name: 'Educational Resources',
-        description: 'Share and discuss educational content about online safety',
-        icon: '📚',
-        color: '#F59E0B'
-      },
-      {
-        name: 'Tech Tips',
-        description: 'Technical tips and tricks for staying safe online',
-        icon: '💻',
-        color: '#06B6D4'
-      }
-    ];
-    
-    await Topic.insertMany(defaultTopics);
     res.json({ message: 'Topics initialized successfully' });
   } catch (error) {
     console.error('Error initializing topics:', error);
