@@ -1,295 +1,259 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import TimeMachineInterface from './timeMachine/TimeMachineInterface';
-import ScenarioDetail from './timeMachine/ScenarioDetail';
+import EraCard from './timeMachine/EraCard';
 import InteractiveStoryline from './timeMachine/InteractiveStoryline';
-import StorylineResults from './timeMachine/StorylineResults';
+import { Button, Chip, PageHeader, StepTracker } from './ui';
 
-interface Scenario {
-  id: number;
-  name: string;
-  year: number;
-  description: string;
-  red_flags: string[];
-  impact: { summary: string };
-  timeline?: {
-    date: string;
-    event: string;
-    description: string;
-  }[];
-  prevention?: {
-    technical: string[];
-    awareness: string[];
-    policy: string[];
-  };
-  case_study?: {
-    victim: string;
-    loss: string;
-    method: string;
-  };
+interface EraScenario {
+  title: string;
+  meta: string;
+  method: string;
+  headline: string;
+  steps: Array<{ caption: string; label: string }>;
+  flags: string[];
+  prevent: string[];
 }
 
-type ViewState = 'interface' | 'scenarios' | 'scenario-detail' | 'storyline' | 'results';
+interface EraData {
+  year: '2015' | '2025' | '2035';
+  name: string;
+  description: string;
+  tintBg: string;
+  scenarios: EraScenario[];
+}
+
+const ERAS: EraData[] = [
+  {
+    year: '2015',
+    name: 'Classic scams',
+    description: 'Email lotteries, fake bank notices and simple social engineering.',
+    tintBg: 'bg-butter dark:bg-butter-dark',
+    scenarios: [
+      {
+        title: 'Fake bank notification',
+        meta: 'Email · password theft',
+        method: 'Fake bank notification email',
+        headline: 'An email that looked like your bank asked you to “verify” your account',
+        steps: [
+          { caption: 'Day 1', label: 'Mass email sent' },
+          { caption: 'Day 1', label: 'Link to look-alike site' },
+          { caption: 'Day 2', label: 'Password entered' },
+          { caption: 'Day 3', label: 'Account emptied' },
+        ],
+        flags: ['Generic greeting', 'Spelling mistakes', 'Urgent deadline', 'Odd sender address'],
+        prevent: ['Type the bank URL yourself', 'Never click email links', 'Turn on SMS alerts'],
+      },
+      {
+        title: 'Lottery winner call',
+        meta: 'Phone · processing fee',
+        method: 'Advance fee fraud',
+        headline: 'A caller promised a cash prize if you paid a small “tax” first',
+        steps: [
+          { caption: 'Day 1', label: 'Congratulations call' },
+          { caption: 'Day 1', label: 'Fee requested' },
+          { caption: 'Day 2', label: 'More charges added' },
+          { caption: 'Day 3', label: 'Number disconnected' },
+        ],
+        flags: ['You never entered', 'Upfront fee required', 'Secrecy requested'],
+        prevent: ['Real prizes never charge fees', 'Hang up and block'],
+      },
+    ],
+  },
+  {
+    year: '2025',
+    name: 'Modern threats',
+    description: 'AI-written messages, deepfake calls and very personal attacks.',
+    tintBg: 'bg-peach dark:bg-peach-dark',
+    scenarios: [
+      {
+        title: 'AI video call from “your boss”',
+        meta: 'Deepfake · urgent transfer',
+        method: 'AI-generated video call impersonation',
+        headline: 'A video call from someone who looked and sounded exactly like your manager',
+        steps: [
+          { caption: 'Week 1', label: 'Social media studied' },
+          { caption: 'Week 2', label: 'Persona created' },
+          { caption: 'Week 3', label: 'Voice and face cloned' },
+          { caption: 'Day 0', label: 'Urgent call made' },
+        ],
+        flags: [
+          'Perfect grammar and personal details',
+          'Realistic cloned voice',
+          'Pressure to act alone',
+          'Payment to a new account',
+        ],
+        prevent: [
+          'Call back on a known number',
+          'Agree a family code word',
+          'Slow down any urgent payment',
+        ],
+      },
+      {
+        title: 'Digital arrest call',
+        meta: 'Video · fake police',
+        method: 'Fake authority intimidation',
+        headline: 'Scammers in fake uniforms kept victims on video claiming a parcel had drugs',
+        steps: [
+          { caption: 'Hour 1', label: 'Courier claim call' },
+          { caption: 'Hour 2', label: 'Video “interrogation”' },
+          { caption: 'Hour 3', label: 'Bail transfer demanded' },
+          { caption: 'Day 1', label: 'Funds laundered' },
+        ],
+        flags: ['Police never investigate on WhatsApp', 'Demand to stay on video', 'Urgent transfer'],
+        prevent: ['Disconnect immediately', 'Call 1930 to verify'],
+      },
+    ],
+  },
+  {
+    year: '2035',
+    name: 'Future frauds',
+    description: 'Quantum-cracked encryption and AI agents talking to AI agents.',
+    tintBg: 'bg-lilac dark:bg-lilac-dark',
+    scenarios: [
+      {
+        title: 'Harvest now, decrypt later',
+        meta: 'Old data unlocked',
+        method: 'Quantum algorithm exploitation',
+        headline: 'Messages you encrypted years ago are opened and used to impersonate you',
+        steps: [
+          { caption: '2026', label: 'Encrypted data stolen' },
+          { caption: '2033', label: 'Quantum key break' },
+          { caption: '2035', label: 'Private chats read' },
+          { caption: '2035', label: 'Tailored scam sent' },
+        ],
+        flags: ['Scammer knows old private details', 'Your AI agent acting oddly', 'Synthetic identity'],
+        prevent: ['Post-quantum encryption', 'Limits on what AI agents may pay', 'Digital identity protection'],
+      },
+    ],
+  },
+];
 
 export default function TimeMachine() {
-  const { t } = useTranslation();
-  const [currentView, setCurrentView] = useState<ViewState>('interface');
-  const [selectedEra, setSelectedEra] = useState<number | null>(null);
-  const [scenarios, setScenarios] = useState<Scenario[]>([]);
-  const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [storylineScore, setStorylineScore] = useState({ score: 0, total: 0 });
+  const [eraIdx, setEraIdx] = useState(1);
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [playingStory, setPlayingStory] = useState(false);
 
-  const fetchScenarios = async (year: number) => {
-    setIsLoading(true);
-    setError(null);
-    setSelectedEra(year);
-    
-    try {
-      // Mock data for demonstration - replace with actual API call
-      const mockScenarios: Scenario[] = [
-        {
-          id: 1,
-          name: year === 2015 ? 'Classic Phishing Emails' : year === 2025 ? 'AI-Powered Social Engineering' : 'Quantum Cryptography Attacks',
-          year,
-          description: year === 2015 
-            ? 'Traditional email-based phishing attacks targeting unsuspecting users with fake bank notifications and lottery scams.'
-            : year === 2025 
-            ? 'Advanced AI-generated personalized attacks using deep learning to create convincing fake personas and messages.'
-            : 'Future threats leveraging quantum computing to break traditional encryption and create new attack vectors.',
-          red_flags: year === 2015 
-            ? ['Poor grammar and spelling', 'Generic greetings', 'Urgent action required', 'Suspicious sender addresses']
-            : year === 2025 
-            ? ['Perfect grammar and personalization', 'AI-generated images', 'Realistic voice cloning', 'Behavioral pattern analysis']
-            : ['Quantum signature verification failures', 'Unusual encryption patterns', 'Temporal attack signatures', 'Quantum entanglement anomalies'],
-          impact: {
-            summary: year === 2015 
-              ? 'Financial losses, identity theft, and compromised personal information through traditional social engineering.'
-              : year === 2025 
-              ? 'Massive data breaches, advanced persistent threats, and AI-assisted identity theft.'
-              : 'Complete cryptographic system compromise, quantum-level data breaches, and fundamental security paradigm shifts.'
-          },
-          timeline: year === 2015 ? [
-            { date: 'Day 1', event: 'Phishing email sent', description: 'Scammer sends fake bank notification to thousands of users' },
-            { date: 'Day 2', event: 'Users click links', description: 'Victims click malicious links in the phishing emails' },
-            { date: 'Day 3', event: 'Credentials stolen', description: 'Fake login pages capture user credentials' },
-            { date: 'Day 4', event: 'Account compromise', description: 'Scammers access victim accounts and steal funds' }
-          ] : year === 2025 ? [
-            { date: 'Week 1', event: 'AI reconnaissance', description: 'AI analyzes target social media and public information' },
-            { date: 'Week 2', event: 'Persona creation', description: 'AI generates realistic fake personas and backstories' },
-            { date: 'Week 3', event: 'Relationship building', description: 'AI establishes trust with targets through social engineering' },
-            { date: 'Week 4', event: 'Advanced attack', description: 'AI executes sophisticated multi-vector attack campaign' }
-          ] : [
-            { date: 'Month 1', event: 'Quantum surveillance', description: 'Quantum computers monitor encrypted communications' },
-            { date: 'Month 2', event: 'Pattern analysis', description: 'Quantum algorithms identify encryption weaknesses' },
-            { date: 'Month 3', event: 'Key extraction', description: 'Quantum attacks extract private keys from quantum systems' },
-            { date: 'Month 4', event: 'System compromise', description: 'Complete cryptographic infrastructure compromised' }
-          ],
-          prevention: {
-            technical: year === 2015 
-              ? ['Email filtering systems', 'Two-factor authentication', 'SSL certificates', 'Anti-virus software']
-              : year === 2025 
-              ? ['AI detection systems', 'Behavioral analytics', 'Quantum-resistant encryption', 'Deepfake detection']
-              : ['Post-quantum cryptography', 'Quantum key distribution', 'Quantum authentication', 'Quantum intrusion detection'],
-            awareness: year === 2015 
-              ? ['Email security training', 'Phishing awareness programs', 'Suspicious link education', 'Password security']
-              : year === 2025 
-              ? ['AI literacy training', 'Deepfake recognition', 'Advanced social engineering awareness', 'Digital identity protection']
-              : ['Quantum security education', 'Post-quantum awareness', 'Quantum threat modeling', 'Future security paradigms'],
-            policy: year === 2015 
-              ? ['Email security policies', 'Incident response procedures', 'User training requirements', 'Security audits']
-              : year === 2025 
-              ? ['AI governance frameworks', 'Deepfake regulations', 'Advanced threat response', 'Quantum security standards']
-              : ['Quantum security frameworks', 'Post-quantum migration plans', 'Quantum threat intelligence', 'Future security regulations']
-          },
-          case_study: {
-            victim: year === 2015 ? 'Small business owner' : year === 2025 ? 'Tech executive' : 'Government agency',
-            loss: year === 2015 ? '$50,000 in fraudulent transactions' : year === 2025 ? '$2M in intellectual property theft' : 'Complete system compromise',
-            method: year === 2015 ? 'Fake bank notification email' : year === 2025 ? 'AI-generated video call impersonation' : 'Quantum algorithm exploitation'
-          }
-        },
-        {
-          id: 2,
-          name: year === 2015 ? 'Nigerian Prince Scams' : year === 2025 ? 'Deepfake Video Calls' : 'Quantum Entanglement Hacking',
-          year,
-          description: year === 2015 
-            ? 'Classic advance fee fraud promising large sums of money in exchange for small upfront payments.'
-            : year === 2025 
-            ? 'Realistic video calls using deepfake technology to impersonate trusted contacts and request money transfers.'
-            : 'Quantum entanglement manipulation to create undetectable communication channels for espionage.',
-          red_flags: year === 2015 
-            ? ['Promises of large money', 'Requests for upfront fees', 'Urgent secrecy', 'Poor English']
-            : year === 2025 
-            ? ['Slightly delayed responses', 'Unusual background details', 'Perfect video quality', 'Behavioral inconsistencies']
-            : ['Quantum signature mismatches', 'Entanglement pattern anomalies', 'Temporal inconsistencies', 'Quantum decoherence'],
-          impact: {
-            summary: year === 2015 
-              ? 'Financial losses from advance fee payments and compromised bank accounts.'
-              : year === 2025 
-              ? 'Massive financial fraud, corporate espionage, and trust erosion in digital communications.'
-              : 'Undetectable data exfiltration, quantum-level surveillance, and fundamental communication security breakdown.'
-          }
-        }
-      ];
-      
-      setScenarios(mockScenarios);
-      setCurrentView('scenarios');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch scenarios.');
-      setScenarios([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const era = ERAS[eraIdx];
+  const scenario = era.scenarios[scenarioIdx] || era.scenarios[0];
 
-  const handleScenarioSelect = (scenario: Scenario) => {
-    setSelectedScenario(scenario);
-    setCurrentView('scenario-detail');
-  };
-
-  const handleStartStoryline = () => {
-    setCurrentView('storyline');
-  };
-
-  const handleStorylineComplete = (score: number, total: number) => {
-    setStorylineScore({ score, total });
-    setCurrentView('results');
-  };
-
-  const handleRestart = () => {
-    setCurrentView('storyline');
-  };
-
-  const handleBackToInterface = () => {
-    setCurrentView('interface');
-    setSelectedEra(null);
-    setSelectedScenario(null);
-    setScenarios([]);
-  };
-
-  const handleBackToScenarios = () => {
-    setCurrentView('scenarios');
-    setSelectedScenario(null);
-  };
-
-  const handleBackToScenarioDetail = () => {
-    setCurrentView('scenario-detail');
-  };
-
-  // Render different views based on current state
-  switch (currentView) {
-    case 'interface':
-      return <TimeMachineInterface onEraSelect={fetchScenarios} selectedEra={selectedEra} />;
-    
-    case 'scenarios':
-  return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-blue-900">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-200 mb-2">
-                {selectedEra === 2015 ? t('timeMachine.classicScams') : 
-                 selectedEra === 2025 ? t('timeMachine.modernThreats') : 
-                 t('timeMachine.futureFrauds')}
-              </h1>
-        <p className="text-lg text-gray-600 dark:text-gray-400">
-                {t('timeMachine.selectScenario')}
-        </p>
-      </div>
-
-            {isLoading && (
-              <div className="text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                <p className="mt-4 text-gray-600 dark:text-gray-400">{t('timeMachine.loadingScenarios')}</p>
-      </div>
-            )}
-
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-center">
-                <p className="text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {scenarios.map((scenario) => (
-                <div
-                  key={scenario.id}
-                  onClick={() => handleScenarioSelect(scenario)}
-                  className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group hover:scale-105"
-                >
-              <div className="p-6">
-                    <div className="flex justify-between items-start mb-4">
-                  <div>
-                        <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">{scenario.year}</p>
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                          {scenario.name}
-                        </h3>
-                  </div>
-                      <div className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400 text-xs font-semibold px-3 py-1 rounded-full">
-                        {selectedEra === 2015 ? t('timeMachine.classic') : 
-                         selectedEra === 2025 ? t('timeMachine.modern') : 
-                         t('timeMachine.future')}
-                  </div>
-                </div>
-                    <p className="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
-                      {scenario.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                        <span>{scenario.red_flags.length} {t('timeMachine.redFlags')}</span>
-                        <span>{t('timeMachine.interactive')}</span>
-                      </div>
-                      <button className="text-blue-600 dark:text-blue-400 font-semibold group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
-                        {t('timeMachine.explore')} →
-                      </button>
-                  </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-center mt-8">
-              <button
-                onClick={handleBackToInterface}
-                className="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-              >
-                {t('timeMachine.backToEras')}
-              </button>
+  if (playingStory) {
+    return (
+      <div className="flex flex-col gap-5">
+        <div>
+          <Button variant="secondary" size="sm" onClick={() => setPlayingStory(false)}>
+            ← Back to {era.year}
+          </Button>
         </div>
+        <InteractiveStoryline
+          scenario={{
+            id: scenarioIdx + 1,
+            name: scenario.title,
+            year: Number(era.year),
+            description: scenario.headline,
+          }}
+          onComplete={() => setPlayingStory(false)}
+          onBack={() => setPlayingStory(false)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Time Machine"
+        subline="See how the same tricks changed shape over twenty years — and where they’re heading."
+      />
+
+      <div role="tablist" aria-label="Era" className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {ERAS.map((item, idx) => (
+          <EraCard
+            key={item.year}
+            year={item.year}
+            title={item.name}
+            description={item.description}
+            selected={idx === eraIdx}
+            onSelect={() => {
+              setEraIdx(idx);
+              setScenarioIdx(0);
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <section className="lg:col-span-4 flex flex-col gap-2.5">
+          <h2 className="font-display text-[22px] font-bold text-ink dark:text-ground m-0 mb-1">
+            Scenarios from {era.year}
+          </h2>
+          {era.scenarios.map((item, idx) => {
+            const active = idx === scenarioIdx;
+            return (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => setScenarioIdx(idx)}
+                className={`text-left flex flex-col gap-1 px-5 py-[18px] rounded-card-sm border-2 transition-colors walrus-focus ${
+                  active
+                    ? `${era.tintBg} border-ink dark:border-ground`
+                    : 'bg-surface border-transparent hover:bg-surface/80 dark:bg-surface-dark'
+                }`}
+              >
+                <span className="text-[15px] font-semibold text-ink dark:text-ground">
+                  {item.title}
+                </span>
+                <span className="text-[13px] text-secondary dark:text-secondary-dark">
+                  {item.meta}
+                </span>
+              </button>
+            );
+          })}
+        </section>
+
+        <section className="lg:col-span-8 bg-surface rounded-4xl p-6 md:p-8 flex flex-col gap-6 dark:bg-surface-dark">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1.5 max-w-[560px]">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-secondary dark:text-secondary-dark">
+                HOW IT WORKED · {scenario.method}
+              </span>
+              <h3 className="font-display text-[26px] md:text-[30px] font-bold leading-[1.1] text-ink dark:text-ground m-0">
+                {scenario.headline}
+              </h3>
+            </div>
+            <Button size="sm" onClick={() => setPlayingStory(true)}>
+              Play the story
+            </Button>
+          </div>
+
+          <StepTracker variant="bars" steps={scenario.steps} currentStep={4} />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-2.5">
+              <h4 className="font-display text-[18px] font-bold text-ink dark:text-ground m-0">
+                Red flags
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {scenario.flags.map((flag) => (
+                  <Chip key={flag} tone="scam">
+                    {flag}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <h4 className="font-display text-[18px] font-bold text-ink dark:text-ground m-0">
+                What protects you
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {scenario.prevent.map((item) => (
+                  <Chip key={item} tone="safe">
+                    {item}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
-
-    case 'scenario-detail':
-      return selectedScenario ? (
-        <ScenarioDetail
-          scenario={selectedScenario}
-          onBack={handleBackToScenarios}
-          onStartStoryline={handleStartStoryline}
-        />
-      ) : null;
-
-    case 'storyline':
-      return selectedScenario ? (
-        <InteractiveStoryline
-          scenario={selectedScenario}
-          onBack={handleBackToScenarioDetail}
-          onComplete={handleStorylineComplete}
-        />
-      ) : null;
-
-    case 'results':
-      return selectedScenario ? (
-        <StorylineResults
-          score={storylineScore.score}
-          total={storylineScore.total}
-          onRestart={handleRestart}
-          onBack={handleBackToScenarioDetail}
-          scenario={selectedScenario}
-        />
-      ) : null;
-
-    default:
-      return <TimeMachineInterface onEraSelect={fetchScenarios} selectedEra={selectedEra} />;
-  }
 }

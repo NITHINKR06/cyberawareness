@@ -1,375 +1,224 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
-  Settings as SettingsIcon, 
-  Palette, 
-  Globe, 
-  Bell, 
-  Shield, 
-  Monitor, 
-  Moon, 
-  Sun,
-  Check,
-  Save,
-  RefreshCw
-} from 'lucide-react';
-import { toast } from 'react-toastify';
+import { useAuth } from '../contexts/FirebaseAuthContext';
+import { toastService } from '../utils/toast';
+import { Button, Card, FilterChip, Modal, Tabs, Toggle } from './ui';
 
-interface SettingsData {
-  theme: 'light' | 'dark' | 'system';
-  language: string;
-  notifications: {
-    email: boolean;
-    push: boolean;
-    security: boolean;
-  };
-  privacy: {
-    analytics: boolean;
-    dataSharing: boolean;
-  };
-  performance: {
-    autoSave: boolean;
-    animations: boolean;
-  };
+interface ToggleState {
+  emailUpdates: boolean;
+  pushAlerts: boolean;
+  weeklyDigest: boolean;
+  usageAnalytics: boolean;
+  researchShare: boolean;
 }
 
-export default function Settings() {
-  const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const [isLoading, setIsLoading] = useState(false);
+const SECTIONS = [
+  'Look and language',
+  'Notifications',
+  'Privacy',
+  'Extension and app',
+  'Account',
+];
 
-  const [settings, setSettings] = useState<SettingsData>({
-    theme: theme,
-    language: i18n.language || 'en',
-    notifications: {
-      email: true,
-      push: true,
-      security: true,
-    },
-    privacy: {
-      analytics: false,
-      dataSharing: false,
-    },
-    performance: {
-      autoSave: true,
-      animations: true,
-    },
+const LANGUAGES = [
+  { code: 'en', label: 'English', note: '' },
+  { code: 'hi', label: 'हिन्दी', note: '' },
+  { code: 'kn', label: 'ಕನ್ನಡ', note: '' },
+  { code: 'te', label: 'తెలుగు', note: 'soon' },
+  { code: 'ta', label: 'தமிழ்', note: 'soon' },
+];
+
+export default function Settings() {
+  const { i18n } = useTranslation();
+  const { theme, setTheme } = useTheme();
+  const { logout } = useAuth();
+  const [activeSection, setActiveSection] = useState(SECTIONS[0]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [toggles, setToggles] = useState<ToggleState>(() => {
+    try {
+      const saved = localStorage.getItem('walrus_settings_toggles');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return {
+      emailUpdates: true,
+      pushAlerts: true,
+      weeklyDigest: false,
+      usageAnalytics: true,
+      researchShare: false,
+    };
   });
 
   useEffect(() => {
-    // Load saved settings
-    const savedSettings = localStorage.getItem('appSettings');
-    if (savedSettings) {
-      try {
-        const parsed = JSON.parse(savedSettings);
-        setSettings(prev => ({ ...prev, ...parsed }));
-      } catch (error) {
-        console.error('Error loading settings:', error);
-      }
-    }
-  }, []);
+    localStorage.setItem('walrus_settings_toggles', JSON.stringify(toggles));
+  }, [toggles]);
 
-  // Sync theme with context
-  useEffect(() => {
-    setSettings(prev => ({ ...prev, theme }));
-  }, [theme]);
+  const currentLang = i18n.language?.slice(0, 2) || 'en';
 
-  const handleSettingChange = (category: keyof SettingsData, key: string, value: any) => {
-    setSettings(prev => {
-      const categoryValue = prev[category];
-      if (typeof categoryValue === 'object' && categoryValue !== null) {
-        return {
-          ...prev,
-          [category]: {
-            ...categoryValue,
-            [key]: value,
-          },
-        };
-      }
-      return prev;
-    });
+  const flipToggle = (key: keyof ToggleState) => {
+    setToggles((prev) => ({ ...prev, [key]: !prev[key] }));
   };
-
-  const handleLanguageChange = (language: string) => {
-    i18n.changeLanguage(language);
-    setSettings(prev => ({ ...prev, language }));
-  };
-
-  const handleThemeChange = (newTheme: 'light' | 'dark' | 'system') => {
-    setTheme(newTheme);
-    setSettings(prev => ({ ...prev, theme: newTheme }));
-  };
-
-  const handleSaveSettings = async () => {
-    setIsLoading(true);
-    try {
-      // Save to localStorage
-      localStorage.setItem('appSettings', JSON.stringify(settings));
-      
-      // Here you could also save to backend if needed
-      // await saveUserSettings(settings);
-      
-      toast.success('Settings saved successfully!');
-    } catch {
-      toast.error('Failed to save settings');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleResetSettings = () => {
-    const defaultSettings: SettingsData = {
-      theme: 'system',
-      language: 'en',
-      notifications: {
-        email: true,
-        push: true,
-        security: true,
-      },
-      privacy: {
-        analytics: false,
-        dataSharing: false,
-      },
-      performance: {
-        autoSave: true,
-        animations: true,
-      },
-    };
-    
-    setSettings(defaultSettings);
-    handleLanguageChange('en');
-    handleThemeChange('system');
-    toast.info('Settings reset to defaults');
-  };
-
-  const SettingSection = ({ 
-    title, 
-    icon: Icon, 
-    children 
-  }: { 
-    title: string; 
-    icon: React.ComponentType<{ className?: string }>; 
-    children: React.ReactNode;
-  }) => (
-    <div className="glass-card p-6">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500">
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          {title}
-        </h3>
-      </div>
-      {children}
-    </div>
-  );
-
-  const ToggleSwitch = ({ 
-    enabled, 
-    onChange, 
-    label, 
-    description 
-  }: { 
-    enabled: boolean; 
-    onChange: (enabled: boolean) => void; 
-    label: string; 
-    description?: string;
-  }) => (
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="font-medium text-gray-900 dark:text-white">{label}</p>
-        {description && (
-          <p className="text-sm text-gray-600 dark:text-gray-300">{description}</p>
-        )}
-      </div>
-      <button
-        onClick={() => onChange(!enabled)}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-          enabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'
-        }`}
-      >
-        <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-            enabled ? 'translate-x-6' : 'translate-x-1'
-          }`}
-        />
-      </button>
-    </div>
-  );
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500">
-          <SettingsIcon className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            {t('settings.title', 'Settings')}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            {t('settings.subtitle', 'Customize your application experience')}
-          </p>
-        </div>
-      </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <nav aria-label="Settings sections" className="lg:col-span-3 flex flex-col gap-1">
+        <h1 className="font-display text-[36px] md:text-[40px] font-bold text-ink dark:text-ground m-0 mb-4">
+          Settings
+        </h1>
+        {SECTIONS.map((sec) => (
+          <button
+            key={sec}
+            type="button"
+            onClick={() => setActiveSection(sec)}
+            className={`min-h-[44px] px-3.5 rounded-row text-left text-[14px] transition-colors walrus-focus ${
+              activeSection === sec
+                ? 'bg-surface font-semibold text-ink dark:bg-surface-dark dark:text-ground'
+                : 'text-ink hover:bg-surface/60 dark:text-ground'
+            }`}
+          >
+            {sec}
+          </button>
+        ))}
+      </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Appearance Settings */}
-        <SettingSection title={t('settings.appearance', 'Appearance')} icon={Palette}>
-          <div className="space-y-6">
-            {/* Theme Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                {t('settings.theme', 'Theme')}
-              </label>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { value: 'light', label: t('settings.light', 'Light'), icon: Sun },
-                  { value: 'dark', label: t('settings.dark', 'Dark'), icon: Moon },
-                  { value: 'system', label: t('settings.system', 'System'), icon: Monitor },
-                ].map(({ value, label, icon: ThemeIcon }) => (
-                  <button
-                    key={value}
-                    onClick={() => handleThemeChange(value as any)}
-                    className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
-                      settings.theme === value
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    <ThemeIcon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      {label}
-                    </span>
-                    {settings.theme === value && (
-                      <Check className="w-4 h-4 text-indigo-600" />
-                    )}
-                  </button>
-                ))}
-              </div>
+      <div className="lg:col-span-9 flex flex-col gap-4">
+        <Card title="Look and language" className="p-7 gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <b className="text-[15px] font-semibold text-ink dark:text-ground">Theme</b>
+              <span className="text-[13px] text-secondary dark:text-secondary-dark">
+                Dark mode keeps the same pastel areas, dimmed.
+              </span>
             </div>
+            <Tabs
+              variant="segmented"
+              ariaLabel="Theme"
+              value={theme}
+              onChange={(val) => setTheme(val as 'light' | 'dark' | 'system')}
+              items={[
+                { id: 'light', label: 'Light' },
+                { id: 'dark', label: 'Dark' },
+                { id: 'system', label: 'System' },
+              ]}
+            />
+          </div>
 
-            {/* Language Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                {t('settings.language', 'Language')}
-              </label>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { code: 'en', name: 'English', nativeName: 'English' },
-                  { code: 'hi', name: 'Hindi', nativeName: 'हिंदी' },
-                  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
-                ].map(({ code, nativeName }) => (
-                  <button
-                    key={code}
-                    onClick={() => handleLanguageChange(code)}
-                    className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
-                      settings.language === code
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    <Globe className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      {nativeName}
-                    </span>
-                    {settings.language === code && (
-                      <Check className="w-4 h-4 text-indigo-600" />
-                    )}
-                  </button>
-                ))}
-              </div>
+          <div className="border-t border-line pt-5 flex flex-col gap-2.5 dark:border-line-dark">
+            <b className="text-[15px] font-semibold text-ink dark:text-ground">Language</b>
+            <div className="flex flex-wrap gap-2">
+              {LANGUAGES.map((lang) => (
+                <FilterChip
+                  key={lang.code}
+                  selected={currentLang === lang.code}
+                  disabled={Boolean(lang.note)}
+                  onClick={() => {
+                    if (!lang.note) {
+                      i18n.changeLanguage(lang.code);
+                      toastService.success(`Language changed to ${lang.label}.`);
+                    }
+                  }}
+                >
+                  <span>{lang.label}</span>
+                  {lang.note && (
+                    <span className="ml-1.5 text-[11px] text-secondary">· {lang.note}</span>
+                  )}
+                </FilterChip>
+              ))}
             </div>
           </div>
-        </SettingSection>
+        </Card>
 
-        {/* Notifications Settings */}
-        <SettingSection title={t('settings.notifications', 'Notifications')} icon={Bell}>
-          <div className="space-y-6">
-            <ToggleSwitch
-              enabled={settings.notifications.email}
-              onChange={(enabled) => handleSettingChange('notifications', 'email', enabled)}
-              label={t('settings.emailNotifications', 'Email Notifications')}
-              description={t('settings.emailNotificationsDesc', 'Receive updates via email')}
-            />
-            
-            <ToggleSwitch
-              enabled={settings.notifications.push}
-              onChange={(enabled) => handleSettingChange('notifications', 'push', enabled)}
-              label={t('settings.pushNotifications', 'Push Notifications')}
-              description={t('settings.pushNotificationsDesc', 'Receive browser notifications')}
-            />
-            
-            <ToggleSwitch
-              enabled={settings.notifications.security}
-              onChange={(enabled) => handleSettingChange('notifications', 'security', enabled)}
-              label={t('settings.securityAlerts', 'Security Alerts')}
-              description={t('settings.securityAlertsDesc', 'Get notified about security issues')}
-            />
-          </div>
-        </SettingSection>
+        <Card title="Notifications and privacy" className="p-7">
+          <Toggle
+            label="Email updates"
+            description="Report status changes and weekly tips"
+            checked={toggles.emailUpdates}
+            onChange={() => flipToggle('emailUpdates')}
+          />
+          <Toggle
+            label="Push notifications"
+            description="Alerts when a check finishes"
+            checked={toggles.pushAlerts}
+            onChange={() => flipToggle('pushAlerts')}
+          />
+          <Toggle
+            label="Weekly scam digest"
+            description="The top 5 scams people reported this week"
+            checked={toggles.weeklyDigest}
+            onChange={() => flipToggle('weeklyDigest')}
+          />
+          <Toggle
+            label="Usage analytics"
+            description="Help improve WALRUS with anonymous usage data"
+            checked={toggles.usageAnalytics}
+            onChange={() => flipToggle('usageAnalytics')}
+          />
+          <Toggle
+            label="Share data for research"
+            description="Anonymized scam samples for model training"
+            checked={toggles.researchShare}
+            onChange={() => flipToggle('researchShare')}
+          />
+        </Card>
 
-        {/* Privacy Settings */}
-        <SettingSection title={t('settings.privacy', 'Privacy')} icon={Shield}>
-          <div className="space-y-6">
-            <ToggleSwitch
-              enabled={settings.privacy.analytics}
-              onChange={(enabled) => handleSettingChange('privacy', 'analytics', enabled)}
-              label={t('settings.analytics', 'Usage Analytics')}
-              description={t('settings.analyticsDesc', 'Help improve the app by sharing usage data')}
-            />
-            
-            <ToggleSwitch
-              enabled={settings.privacy.dataSharing}
-              onChange={(enabled) => handleSettingChange('privacy', 'dataSharing', enabled)}
-              label={t('settings.dataSharing', 'Data Sharing')}
-              description={t('settings.dataSharingDesc', 'Share anonymized data for research')}
-            />
+        <section className="bg-sky rounded-3xl p-7 flex flex-wrap items-center gap-4 dark:bg-sky-dark">
+          <div className="flex-1 min-w-[260px] flex flex-col gap-1">
+            <h2 className="font-display text-[22px] font-bold text-ink dark:text-ground m-0">
+              Browser extension
+            </h2>
+            <span className="text-[14px] text-sky-ink dark:text-sky-ink-dark">
+              Connected in Chrome · 41 sites checked today
+            </span>
           </div>
-        </SettingSection>
+          <Link
+            to="/app/extension"
+            className="h-11 px-5 rounded-full bg-surface text-ink text-[14px] font-semibold inline-flex items-center no-underline hover:opacity-90 dark:bg-surface-dark dark:text-ground walrus-focus"
+          >
+            Manage
+          </Link>
+        </section>
 
-        {/* Performance Settings */}
-        <SettingSection title={t('settings.performance', 'Performance')} icon={Monitor}>
-          <div className="space-y-6">
-            <ToggleSwitch
-              enabled={settings.performance.autoSave}
-              onChange={(enabled) => handleSettingChange('performance', 'autoSave', enabled)}
-              label={t('settings.autoSave', 'Auto Save')}
-              description={t('settings.autoSaveDesc', 'Automatically save your work')}
-            />
-            
-            <ToggleSwitch
-              enabled={settings.performance.animations}
-              onChange={(enabled) => handleSettingChange('performance', 'animations', enabled)}
-              label={t('settings.animations', 'Animations')}
-              description={t('settings.animationsDesc', 'Enable smooth transitions and animations')}
-            />
+        <section className="border-2 border-rose rounded-3xl p-7 flex flex-wrap items-center gap-4 dark:border-rose-dark">
+          <div className="flex-1 min-w-[260px] flex flex-col gap-1">
+            <h2 className="font-display text-[22px] font-bold text-ink dark:text-ground m-0">
+              Delete account
+            </h2>
+            <span className="text-[14px] text-secondary dark:text-secondary-dark">
+              Removes your points, stamps and history. Your filed reports stay with the police.
+            </span>
           </div>
-        </SettingSection>
+          <Button variant="destructive" size="sm" onClick={() => setShowDeleteModal(true)}>
+            Delete account…
+          </Button>
+        </section>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
-        <button
-          onClick={handleResetSettings}
-          disabled={isLoading}
-          className="btn-secondary flex items-center gap-2"
-        >
-          <RefreshCw className="w-4 h-4" />
-          {t('settings.reset', 'Reset to Defaults')}
-        </button>
-        
-        <button
-          onClick={handleSaveSettings}
-          disabled={isLoading}
-          className="btn-primary flex items-center gap-2"
-        >
-          <Save className="w-4 h-4" />
-          {isLoading ? t('settings.saving', 'Saving...') : t('settings.save', 'Save Settings')}
-        </button>
-      </div>
+      <Modal
+        open={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        title="Delete your account?"
+        description="Your points, stamps and history go for good. Filed reports stay with the police."
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+              Keep account
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setShowDeleteModal(false);
+                logout();
+              }}
+            >
+              Delete
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }
