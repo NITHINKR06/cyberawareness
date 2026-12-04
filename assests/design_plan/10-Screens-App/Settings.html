@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="none" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <nav aria-label="Settings sections" style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+    <h1 class="d" style="margin: 0 0 16px; font-size: 40px; font-weight: 700">Settings</h1>
+    <sc-for list="{{sections}}" as="s" hint-placeholder-count="6"><a href="#" style="{{s.style}}">{{s.t}}</a></sc-for>
+  </nav>
+
+  <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Look and language</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+        <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">Theme</b><span style="font-size: 13px; color: #555B66">Dark mode keeps the same pastel areas, dimmed.</span></span>
+        <div role="radiogroup" aria-label="Theme" style="display: flex; background: #F1F3F6; border-radius: 999px; padding: 4px">
+          <sc-for list="{{themes}}" as="t" hint-placeholder-count="3"><button role="radio" aria-checked="{{t.sel}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.t}}</button></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #EEF0F3; padding-top: 20px">
+        <b style="font-size: 15px; font-weight: 600">Language</b>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{langs}}" as="l" hint-placeholder-count="5"><button onClick="{{l.pick}}" style="{{l.style}}">{{l.t}}<span style="font-size: 11px; color: #555B66">{{l.note}}</span></button></sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 4px">
+      <h2 class="d" style="margin: 0 0 12px; font-size: 22px; font-weight: 700">Notifications and privacy</h2>
+      <sc-for list="{{toggles}}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid #EEF0F3">
+          <span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px; font-weight: 600">{{g.t}}</b><span style="font-size: 13px; color: #555B66">{{g.d}}</span></span>
+          <button role="switch" aria-checked="{{g.aria}}" aria-label="{{g.t}}" onClick="{{g.flip}}" style="{{g.track}}"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #DCE6FF; border-radius: 24px; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+      <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Browser extension</h2>
+        <span style="font-size: 14px; color: #1E3A8A">Connected in Chrome · 41 sites checked today</span>
+      </div>
+      <a href="Extension.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; background: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Manage</a>
+    </section>
+
+    <section style="border: 2px solid #FFDDE1; border-radius: 24px; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+      <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Delete account</h2>
+        <span style="font-size: 14px; color: #555B66">Removes your points, stamps and history. Your filed reports stay with the police.</span>
+      </div>
+      <button style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #FFDDE1; color: #881337; font: inherit; font-size: 14px; font-weight: 600">Delete account…</button>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { theme: 'Light', lang: 'English', on: [true, true, false, true, false] }; }
+  renderVals() {
+    const sections = ['Look and language', 'Notifications', 'Privacy', 'Extension and app', 'Account'].map((t, i) => ({ t,
+      style: 'display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 14px; text-decoration: none; ' + (i === 0 ? 'background: #FFFFFF; font-weight: 600' : '') }));
+    const pill = (on) => 'height: 36px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; ' + (on ? 'background: #14161A; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #14161A');
+    const themes = ['Light', 'Dark', 'System'].map((t) => ({ t, sel: this.state.theme === t ? 'true' : 'false', pick: () => this.setState({ theme: t }), style: pill(this.state.theme === t) }));
+    const L = [['English', ''], ['हिन्दी', ''], ['ಕನ್ನಡ', ''], ['తెలుగు', 'soon'], ['தமிழ்', 'soon']];
+    const langs = L.map(([t, note]) => {
+      const on = this.state.lang === t;
+      return { t, note, pick: () => { if (!note) this.setState({ lang: t }); },
+        style: 'display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 15px; ' + (on ? 'background: #14161A; color: #FFFFFF; border: 1px solid #14161A; font-weight: 600' : 'background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2') + (note ? '; opacity: 0.6' : '') };
+    });
+    const T = [['Email updates', 'Report status changes and weekly tips'], ['Push notifications', 'Alerts when a check finishes'], ['Weekly scam digest', 'The top 5 scams people reported this week'], ['Usage analytics', 'Help improve WALRUS with anonymous usage data'], ['Share data for research', 'Anonymized scam samples for model training']];
+    const toggles = T.map(([t, d], i) => {
+      const on = this.state.on[i];
+      return { t, d, aria: on ? 'true' : 'false', flip: () => { const a = this.state.on.slice(); a[i] = !a[i]; this.setState({ on: a }); },
+        track: 'flex: none; width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border: 0; border-radius: 999px; display: flex; cursor: pointer; justify-content: ' + (on ? 'flex-end; background: #2FA866' : 'flex-start; background: #C9CDD4') };
+    });
+    return { sections, themes, langs, toggles };
+  }
+}
+</script>
+</body>
+</html>

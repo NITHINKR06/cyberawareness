@@ -54,7 +54,12 @@ app.use(sanitizeInput);
 app.use(csrfTokenMiddleware);
 
 // CORS configuration
-const frontendOrigin = process.env.FRONTEND_URL?.trim().replace(/\/+$/, '');
+const normalizeOrigin = (url) => {
+  const trimmed = url?.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+const frontendOrigin = normalizeOrigin(process.env.FRONTEND_URL);
 const allowedOrigins = new Set([
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
   frontendOrigin,
@@ -76,10 +81,14 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Session configuration with security
-app.use(session({
-  secret: process.env.SESSION_SECRET || (() => {
+const sessionSecret = process.env.SESSION_SECRET || (
+  process.env.NODE_ENV !== 'production' ? 'walrus-local-dev-session-secret' : (() => {
     throw new Error('SESSION_SECRET environment variable is required for security');
-  })(),
+  })()
+);
+
+app.use(session({
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false, // Changed to false for security
   name: 'sessionId', // Custom session name

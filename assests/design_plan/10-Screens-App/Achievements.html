@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rewards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="rewards" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Your stamp book</h1>
+      <p style="margin: 0; font-size: 16px; color: #555B66">6 of 10 stamps collected. Every stamp is something you actually did.</p>
+    </div>
+    <span class="d" style="font-size: 20px; font-weight: 700">1,250 pts · Level 6</span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-label="Stamps" style="flex: 999 1 600px; min-width: 0; background: #FFF0BF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Achievements</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 12px">
+          <sc-for list="{{ach}}" as="a" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+              <span style="{{a.stamp}}"><span class="d" style="font-size: 20px; font-weight: 700">{{a.k}}</span><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.08em">{{a.date}}</span></span>
+              <span style="font-size: 14px; font-weight: 600">{{a.name}}</span>
+              <span style="font-size: 12px; color: #6B4E12; line-height: 1.4; max-width: 150px">{{a.desc}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="border-top: 2px dashed #E6C766; padding-top: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Point badges</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px">
+          <sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+            <div style="{{b.card}}">
+              <span style="{{b.tier}}">{{b.tierName}}</span>
+              <span style="font-size: 14px; font-weight: 600">{{b.name}}</span>
+              <span style="font-size: 12px; color: #6B4E12">{{b.req}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Leaderboard" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Leaderboard</h2>
+        <div style="display: flex; background: #F1F3F6; border-radius: 999px; padding: 3px">
+          <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Week</button>
+          <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px">All time</button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: flex-end; gap: 8px; height: 190px">
+        <sc-for list="{{podium}}" as="p" hint-placeholder-count="3">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <span style="{{p.avatar}}">{{p.i}}</span>
+            <span style="font-size: 13px; font-weight: 600">{{p.name}}</span>
+            <span style="{{p.block}}"><span class="d" style="font-size: 26px; font-weight: 700">{{p.rank}}</span><span style="font-size: 12px">{{p.pts}}</span></span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+          <div style="{{r.style}}"><span style="width: 24px; font-size: 13px; color: #555B66">{{r.rank}}</span><span style="flex: 1; font-size: 14px; font-weight: 500">{{r.name}}</span><span style="font-size: 13px; font-variant-numeric: tabular-nums">{{r.pts}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+    <sc-for list="{{ways}}" as="w" hint-placeholder-count="4">
+      <a href="{{w.href}}" style="{{w.card}}"><span class="d" style="font-size: 18px; font-weight: 700">{{w.t}}</span><span style="font-size: 13px; line-height: 1.5">{{w.d}}</span><span style="font-size: 13px; font-weight: 600; margin-top: auto">{{w.pts}} →</span></a>
+    </sc-for>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stamp = (got, rot) => 'width: 104px; height: 104px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; transform: rotate(' + rot + 'deg); ' +
+      (got ? 'background: #FFFFFF; color: #713F12; border: 3px solid #713F12; outline: 2px solid #713F12; outline-offset: -10px' : 'background: transparent; color: #9C7A2A; border: 2px dashed #C9A23A');
+    const A = [
+      ['First Steps', 'Complete your first learning module', '1', true, '12 NOV'],
+      ['Knowledge Seeker', 'Complete 3 learning modules', '3', false, '1 / 3'],
+      ['Cyber Guardian', 'Complete all learning modules', 'ALL', false, '1 / 5'],
+      ['Point Collector', 'Earn 500 points', '500', true, '20 NOV'],
+      ['Streak Master', 'Keep a 7-day streak', '7D', true, '4 DEC'],
+      ['Community Protector', 'Report 5 scams', '5', false, '2 / 5']
+    ];
+    const ach = A.map(([name, desc, k, got, date], i) => ({ name, desc, k, date, stamp: stamp(got, [-8, 5, -3, 7, -6, 4][i]) }));
+    const B = [['Bronze Defender', 'BRONZE', '100 points', true, '#E7C3A0', '#6B3A12'], ['Silver Guardian', 'SILVER', '500 points', true, '#DADDE2', '#3A3F47'], ['Gold Protector', 'GOLD', '1,000 points', true, '#F4CF55', '#5C4208'], ['Platinum Champion', 'PLATINUM', '2,000 points · 750 to go', false, '#FFFFFF', '#555B66']];
+    const badges = B.map(([name, tierName, req, got, bg, fg]) => ({ name, tierName, req,
+      card: 'display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; ' + (got ? 'background: #FFFFFF' : 'background: transparent; border: 2px dashed #C9A23A'),
+      tier: 'align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 6px; background: ' + bg + '; color: ' + fg }));
+    const P = [['SecureUser', 'S', 2, '2,100', 110, '#DCE6FF'], ['CyberNinja', 'C', 1, '2,450', 150, '#FFF0BF'], ['SafetyFirst', 'S', 3, '1,850', 84, '#FFE3D1']];
+    const podium = P.map(([name, i, rank, pts, h, bg]) => ({ name, i, rank, pts,
+      avatar: 'width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 600; background: ' + bg,
+      block: 'width: 100%; height: ' + h + 'px; border-radius: 14px 14px 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: ' + bg }));
+    const R = [[4, 'GuardianPro', '1,600'], [5, 'PhishHunter', '1,400'], [6, 'You (Asha)', '1,250'], [7, 'ShieldMaster', '1,200'], [8, 'CyberWatch', '1,050'], [9, 'DataDefender', '900']];
+    const rows = R.map(([rank, name, pts]) => ({ rank, name, pts,
+      style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; ' + (name.startsWith('You') ? 'background: #FFF0BF; font-weight: 600' : '') }));
+    const card = (bg) => 'display: flex; flex-direction: column; gap: 8px; min-height: 150px; padding: 20px; border-radius: 22px; text-decoration: none; color: #14161A; background: ' + bg;
+    const ways = [
+      { t: 'Finish modules', d: 'Pass a module quiz to unlock module stamps.', pts: '+40 per lesson', href: 'Learning.dc.html', card: card('#D9F2E3') },
+      { t: 'Check messages', d: 'Every check you run adds to your points.', pts: '+5 per check', href: 'Analyzer.dc.html', card: card('#DCE6FF') },
+      { t: 'Keep a streak', d: 'Learn something on 7 days in a row.', pts: '+50 at 7 days', href: 'Main.dc.html', card: card('#FFFFFF') },
+      { t: 'Report scams', d: 'Verified reports protect others and count double.', pts: '+30 per report', href: 'Report.dc.html', card: card('#FFDDE1') }
+    ];
+    return { ach, badges, podium, rows, ways };
+  }
+}
+</script>
+</body>
+</html>

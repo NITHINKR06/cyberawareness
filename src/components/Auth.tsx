@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/FirebaseAuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, User, Check, X, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Check, X, Eye, EyeOff, ArrowRight, Shield } from 'lucide-react';
 import { validateUsername, validateEmail, validatePassword } from '../utils/validationTest';
 import MatrixBackground from './MatrixBackground';
 
@@ -19,14 +19,31 @@ export default function Auth() {
   const [validationErrors, setValidationErrors] = useState<Record<string, string[]>>({});
   const [passwordStrength, setPasswordStrength] = useState<any>(null);
 
-  const { user, login, register } = useAuth();
+  const { user, login, demoLogin, register } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [demoLoadingRole, setDemoLoadingRole] = useState<'user' | 'admin' | null>(null);
 
   // Redirect if already logged in
   useEffect(() => {
-    if (user) navigate('/app/dashboard');
+    if (user) {
+      navigate(user.isAdmin || user.role === 'admin' || user.role === 'superadmin' ? '/admin' : '/app/dashboard');
+    }
   }, [user, navigate]);
+
+  const handleDemoLogin = async (role: 'user' | 'admin') => {
+    setError('');
+    setSuccess('');
+    setDemoLoadingRole(role);
+    try {
+      await demoLogin(role);
+      navigate(role === 'admin' ? '/admin' : '/app/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Demo login failed. Please try again.');
+    } finally {
+      setDemoLoadingRole(null);
+    }
+  };
 
   // Update password strength in real‑time
   useEffect(() => {
@@ -272,12 +289,35 @@ export default function Auth() {
               </button>
             </div>
           </form>
-          <div className="mt-5 border-t border-slate-600 pt-4">
+          <div className="mt-5 border-t border-slate-600 pt-4 space-y-2.5">
+            <p className="text-center text-xs font-mono text-slate-400 uppercase tracking-wider">
+              Quick Demo Access (Real Backend Auth)
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleDemoLogin('user')}
+                disabled={isLoading || demoLoadingRole !== null}
+                className="flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-3 py-2.5 text-sm font-bold text-teal-950 hover:bg-teal-300 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <User className="w-4 h-4" />
+                {demoLoadingRole === 'user' ? 'Signing in...' : 'Demo User'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemoLogin('admin')}
+                disabled={isLoading || demoLoadingRole !== null}
+                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <Shield className="w-4 h-4" />
+                {demoLoadingRole === 'admin' ? 'Signing in...' : 'Demo Admin'}
+              </button>
+            </div>
             <Link
               to="/demo"
-              className="block rounded-xl bg-teal-300 px-4 py-3 text-center text-sm font-bold text-teal-950 hover:bg-teal-200"
+              className="block rounded-xl border border-slate-500/60 px-4 py-2 text-center text-xs font-semibold text-slate-300 hover:bg-white/5 transition-colors"
             >
-              {t('demoWorkspace.enter', 'Try demo without an account')}
+              {t('demoWorkspace.enter', 'Explore guest preview without logging in')}
             </Link>
           </div>
         </div>

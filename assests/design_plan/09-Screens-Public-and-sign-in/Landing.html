@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WALRUS — check any message</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.04em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<header style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+  <span style="display: flex; align-items: baseline; gap: 2px"><span class="d" style="font-size: 28px; font-weight: 700">walrus</span><span style="width: 9px; height: 9px; border-radius: 999px; background: #3451F0"></span></span>
+  <nav aria-label="Public" style="display: flex; flex-wrap: wrap; gap: 4px">
+    <a href="#check" style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; text-decoration: none">Check</a>
+    <a href="Learning.dc.html" style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; text-decoration: none">Learn</a>
+    <a href="Community.dc.html" style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; text-decoration: none">Community</a>
+    <a href="TimeMachine.dc.html" style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; text-decoration: none">Time Machine</a>
+  </nav>
+  <div style="display: flex; gap: 8px">
+    <a href="Login.dc.html" style="height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none">Sign in</a>
+    <a href="Login.dc.html" style="height: 44px; padding: 0 20px; border-radius: 999px; background: #14161A; color: #FFFFFF; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none">Join free</a>
+  </div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 56px">
+  <section id="check" style="display: flex; flex-direction: column; gap: 28px; align-items: center; text-align: center; padding-top: 24px">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+      <span style="font-size: 14px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF">English</span>
+      <span style="font-size: 14px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF">हिन्दी</span>
+      <span style="font-size: 14px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF">ಕನ್ನಡ</span>
+    </div>
+    <h1 class="d" style="margin: 0; font-size: 96px; font-weight: 700; line-height: 0.92; max-width: 980px">Got a weird message? <span style="color: #3451F0">Paste it here.</span></h1>
+    <p style="margin: 0; font-size: 19px; color: #555B66; max-width: 640px; line-height: 1.5">WALRUS tells you in seconds if an SMS, link, email or call is a scam — and teaches you to spot the next one yourself. Free, no account needed.</p>
+    <form aria-label="Check a message" style="width: 100%; max-width: 860px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #FFFFFF; border-radius: 999px; padding: 10px 10px 10px 28px; box-sizing: border-box; box-shadow: 0 12px 32px rgba(20,22,26,0.08)">
+      <label for="g" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message to check</label>
+      <input id="g" value="Dear customer your SBI account will be blocked today. Update KYC: sbi-kyc-update.in" style="flex: 1 1 300px; min-width: 0; height: 56px; border: 0; outline: none; font: inherit; font-size: 17px; background: transparent">
+      <button type="button" style="height: 56px; padding: 0 32px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600">Check it</button>
+    </form>
+    <div style="width: 100%; max-width: 860px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: #FFDDE1; border-radius: 28px; padding: 24px 28px; box-sizing: border-box; text-align: left">
+      <span class="d" style="font-size: 52px; font-weight: 700; color: #881337; line-height: 1">Scam.</span>
+      <span style="flex: 1 1 320px; font-size: 15px; line-height: 1.55">Fake SBI domain made 3 days ago, “blocked today” pressure, and 12 community reports. Don’t tap the link.</span>
+      <a href="Login.dc.html" style="font-size: 14px; font-weight: 600">Save to history →</a>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+    <sc-for list="{{pillars}}" as="p" hint-placeholder-count="3">
+      <a href="{{p.href}}" style="{{p.card}}">
+        <span style="font-size: 13px; font-weight: 600">{{p.k}}</span>
+        <span class="d" style="font-size: 36px; font-weight: 700; line-height: 1.05">{{p.t}}</span>
+        <span style="font-size: 15px; line-height: 1.55">{{p.d}}</span>
+        <span style="margin-top: auto; font-size: 15px; font-weight: 600">{{p.cta}} →</span>
+      </a>
+    </sc-for>
+  </section>
+
+  <section style="background: #14161A; color: #FFFFFF; border-radius: 32px; padding: 48px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
+    <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 12px">
+      <span class="d" style="font-size: 64px; font-weight: 700; line-height: 1">₹10,319 crore</span>
+      <span style="font-size: 17px; color: #C9CDD4; line-height: 1.5">lost to digital fraud in India in 2022. Most of it started with one message that looked normal.</span>
+    </div>
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 16px; line-height: 1.5">Keep WALRUS with you: add the browser extension for warnings as you browse, or install the app on your phone.</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <a href="Extension.dc.html" style="height: 48px; padding: 0 22px; border-radius: 999px; background: #FFFFFF; color: #14161A; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none">Add to Chrome</a>
+        <a href="MobileHome.dc.html" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #555B66; color: #FFFFFF; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none">Install on phone</a>
+      </div>
+    </div>
+  </section>
+
+  <footer style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 14px; color: #555B66; border-top: 1px solid #DADDE2; padding-top: 24px">
+    <span>Lost money? Call <b style="color: #14161A">1930</b> or file at cybercrime.gov.in</span>
+    <span>WALRUS · Web App for Learning, Reporting & Understanding Security</span>
+  </footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const card = (bg) => 'display: flex; flex-direction: column; gap: 14px; min-height: 280px; padding: 32px; border-radius: 28px; text-decoration: none; color: #14161A; box-sizing: border-box; background: ' + bg;
+    const pillars = [
+      { k: 'CHECK', t: 'Ask before you tap', d: 'Messages, links, emails, numbers and screenshots — checked by AI, VirusTotal, PhishTank and community reports.', cta: 'Try the checker', href: 'Analyzer.dc.html', card: card('#DCE6FF') },
+      { k: 'LEARN', t: 'Five-minute lessons', d: 'A route from scam basics to UPI tricks, with quizzes, streaks and stamps to keep you going.', cta: 'Start learning', href: 'Learning.dc.html', card: card('#D9F2E3') },
+      { k: 'REPORT', t: 'Tell us, warn others', d: 'File a report in four minutes, get a PDF for the police and track it like a parcel.', cta: 'Report a scam', href: 'Report.dc.html', card: card('#FFE3D1') }
+    ];
+    return { pillars };
+  }
+}
+</script>
+</body>
+</html>

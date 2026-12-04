@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DataTable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 920px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">DataTable</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Admin tables (users, scam database). A white card with a plain table inside; status as chips; one action button per row.</p>
+    <span class="m" style="color: #3451F0">src/admin/components/shared/DataTable.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #F1F3F6; border-radius: 20px; padding: 16px"><div style="background: #FFFFFF; border-radius: 24px; padding: 12px 16px"><table style="width: 100%; border-collapse: collapse"><thead><tr><th style="text-align: left; font-size: 12px; font-weight: 500; color: #555B66; padding: 12px 10px; border-bottom: 1px solid #EEF0F3">User</th><th style="text-align: left; font-size: 12px; font-weight: 500; color: #555B66; padding: 12px 10px; border-bottom: 1px solid #EEF0F3">Role</th><th style="text-align: left; font-size: 12px; font-weight: 500; color: #555B66; padding: 12px 10px; border-bottom: 1px solid #EEF0F3">Points</th><th style="text-align: left; font-size: 12px; font-weight: 500; color: #555B66; padding: 12px 10px; border-bottom: 1px solid #EEF0F3">Status</th><th style="text-align: left; font-size: 12px; font-weight: 500; color: #555B66; padding: 12px 10px; border-bottom: 1px solid #EEF0F3"></th></tr></thead><tbody><tr style="background: #F6F4FF"><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-weight: 600">Asha Rao</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px">User</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-variant-numeric: tabular-nums">1,250</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">Active</span></td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><button style="height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Edit</button></td></tr><tr style=""><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-weight: 600">quickcash_offers</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px">User</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-variant-numeric: tabular-nums">20</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFDDE1; color: #881337; white-space: nowrap">Banned</span></td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><button style="height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Edit</button></td></tr><tr style=""><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-weight: 600">Fatima R.</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px">User</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3; font-size: 14px; font-variant-numeric: tabular-nums">980</td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #555B66; white-space: nowrap">Inactive</span></td><td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F3"><button style="height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; font-weight: 500; ">Edit</button></td></tr></tbody></table></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Card", "v": "white · radius 24 · padding 12/16 · overflow-x auto, table min-width 680"}, {"k": "Header", "v": "12/500 secondary · py 12 · bottom 1px line"}, {"k": "Cells", "v": "14 · py 12 px 10 · numbers tabular"}, {"k": "Selected row", "v": "bg #F6F4FF (lilac 40%)"}, {"k": "Actions", "v": "secondary 36 “Edit” + ground 36 for the rest"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

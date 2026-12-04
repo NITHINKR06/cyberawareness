@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile learn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex: 1; overflow: hidden; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 class="d" style="margin: 0; font-size: 30px; font-weight: 700">Your route</h1>
+      <span style="font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: #FFFFFF">2 of 3 this week</span>
+    </div>
+    <ol style="list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 10px">
+      <span aria-hidden="true" style="position: absolute; left: 21px; top: 20px; bottom: 20px; border-left: 3px dashed #9ED9B6"></span>
+      <sc-for list="{{mods}}" as="m" hint-placeholder-count="6">
+        <li style="position: relative; display: flex; gap: 12px; align-items: center">
+          <span style="{{m.node}}">{{m.mark}}</span>
+          <a href="Lesson.dc.html" style="{{m.card}}"><span style="font-size: 11px; font-weight: 600; color: #555B66">{{m.meta}}</span><span class="d" style="font-size: 17px; font-weight: 700; line-height: 1.15">{{m.t}}</span></a>
+        </li>
+      </sc-for>
+    </ol>
+  </div>
+  <nav aria-label="Main" style="flex: none; height: 76px; background: #FFFFFF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; border-top: 1px solid #EEF0F3">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><a href="{{t.href}}" aria-current="{{t.cur}}" style="{{t.style}}"><span style="{{t.icon}}">{{t.k}}</span>{{t.t}}</a></sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","learn","check","community","me"],"default":"learn"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = [['Cybercrime & Scam Basics', 'Beginner · 6 lessons', 100], ['Financial Scams & Identity', 'Intermediate · 60%', 60], ['Password Security Basics', 'Beginner · 4 lessons', 0], ['Recognizing Phishing', 'Beginner · 5 lessons', 0], ['Two-Factor Authentication', 'Beginner · 4 lessons', 0], ['Social Engineering', 'Intermediate · 6 lessons', 0]];
+    const mods = D.map(([t, meta, p], i) => {
+      const done = p === 100, cur = p > 0 && !done;
+      return { t, meta, mark: done ? '✓' : String(i + 1),
+        node: 'position: relative; z-index: 1; width: 44px; height: 44px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 700; box-sizing: border-box; ' + (done ? 'background: #14532D; color: #FFFFFF' : cur ? 'background: #FFFFFF; color: #14532D; border: 4px solid #14532D' : 'background: #F1F3F6; color: #555B66; border: 3px solid #9ED9B6'),
+        card: 'flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: #14161A; ' + (cur ? 'background: #D9F2E3; border: 2px solid #14532D' : 'background: #FFFFFF; border: 2px solid transparent') };
+    });
+    const active = this.props.active ?? 'learn';
+    const T = [['home', 'Home', 'H', 'MobileHome.dc.html'], ['learn', 'Learn', 'L', 'MobileLearn.dc.html'], ['check', 'Check', '✓', 'MobileCheck.dc.html'], ['community', 'People', 'P', '#'], ['me', 'Me', 'A', '#']];
+    const tabs = T.map(([id, t, k, href]) => {
+      const on = id === active, big = id === 'check';
+      return { t, k, href, cur: on ? 'page' : 'false',
+        style: 'display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; text-decoration: none; ' + (on ? 'color: #14161A; font-weight: 600' : 'color: #555B66'),
+        icon: big ? 'width: 48px; height: 32px; border-radius: 999px; background: #14161A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700'
+          : 'width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: Bricolage Grotesque, Inter, sans-serif; font-weight: 700; font-size: 14px; ' + (on ? 'background: #DCE6FF' : 'background: #F1F3F6') };
+    });
+    return { mods, tabs };
+  }
+}
+</script>
+</body>
+</html>

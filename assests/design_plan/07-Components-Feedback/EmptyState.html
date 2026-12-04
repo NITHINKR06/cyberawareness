@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EmptyState</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 840px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">EmptyState</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">What a card shows when it has nothing yet. Friendly sentence, one action.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/EmptyState.tsx  props: icon, title, text, action?</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="flex: 1; background: #FFFFFF; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; border: 1px solid #EEF0F3"><span class="d" style="width: 64px; height: 64px; border-radius: 999px; background: #DCE6FF; color: #1E3A8A; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700">?</span><b class="d" style="font-size: 22px">No checks yet</b><span style="font-size: 14px; color: #555B66; max-width: 280px">Paste the next message that feels off — your results will show up here.</span><button style="height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; background: #14161A; color: #FFFFFF; border: 0; ">Check a message</button></div><div style="flex: 1; background: #FFFFFF; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; border: 1px solid #EEF0F3"><span class="d" style="width: 64px; height: 64px; border-radius: 999px; background: #D9F2E3; color: #14532D; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700">✓</span><b class="d" style="font-size: 22px">Queue is clear</b><span style="font-size: 14px; color: #555B66; max-width: 280px">No pending reports. New ones will appear here.</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Layout", "v": "centred column · p 32 · gap 10"}, {"k": "Icon", "v": "64 circle in the area tint, one glyph Bricolage 28"}, {"k": "Title", "v": "Bricolage 22"}, {"k": "Text", "v": "14 secondary max 280"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

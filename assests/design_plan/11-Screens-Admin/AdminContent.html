@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin content</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="AdminNav" active="content" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <h1 class="d" style="margin: 0; font-size: 44px; font-weight: 700">Content</h1>
+    <div role="tablist" aria-label="Content type" style="display: flex; background: #FFFFFF; border-radius: 999px; padding: 4px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.t}}</button></sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <span style="font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: #14161A; color: #FFFFFF">Flagged · 7</span>
+        <span style="font-size: 13px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF">Unverified · 23</span>
+        <span style="font-size: 13px; padding: 8px 14px; border-radius: 999px; background: #FFFFFF">All</span>
+      </div>
+      <sc-for list="{{items}}" as="p" hint-placeholder-count="4">
+        <article style="background: #FFFFFF; border-radius: 22px; padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+          <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: #555B66">
+              <span style="font-weight: 600; color: #14161A">{{p.who}}</span><span>· {{p.when}} · {{p.topic}}</span>
+              <span style="{{p.flagStyle}}">{{p.flag}}</span>
+            </div>
+            <span class="d" style="font-size: 19px; font-weight: 700; line-height: 1.25">{{p.t}}</span>
+            <span style="font-size: 14px; color: #2E3238; line-height: 1.5">{{p.b}}</span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button style="height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #D9F2E3; color: #14532D; font: inherit; font-size: 13px; font-weight: 600">Keep + verify</button>
+            <button style="height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 13px">Edit</button>
+            <button style="height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFDDE1; color: #881337; font: inherit; font-size: 13px; font-weight: 600">Remove</button>
+          </div>
+        </article>
+      </sc-for>
+    </section>
+
+    <aside style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Topics</h2><button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">New topic</button></div>
+      <sc-for list="{{topics}}" as="t" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #EEF0F3"><span style="{{t.sw}}"></span><span style="flex: 1; font-size: 14px">{{t.t}}</span><span style="font-size: 13px; color: #555B66">{{t.n}} posts</span></div>
+      </sc-for>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Posts' }; }
+  renderVals() {
+    const tabs = ['Posts', 'Comments', 'Topics'].map((t) => ({ t, sel: this.state.tab === t ? 'true' : 'false', pick: () => this.setState({ tab: t }),
+      style: 'height: 38px; padding: 0 18px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; ' + (this.state.tab === t ? 'background: #14161A; color: #FFFFFF; font-weight: 600' : 'background: transparent') }));
+    const fl = (bg, fg) => 'font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: ' + bg + '; color: ' + fg;
+    const posts = [
+      { who: 'quickcash_offers', when: '3 h ago', topic: 'Job & task scams', flag: '9 flags · spam', flagStyle: fl('#FFDDE1', '#881337'), t: 'Earn ₹3,000/day from home — DM me', b: 'Simple liking tasks, guaranteed payout. Join my Telegram group, first 50 only…' },
+      { who: 'Arjun P.', when: '5 h ago', topic: 'UPI & banking', flag: '2 flags · phone number visible', flagStyle: fl('#FFF0BF', '#713F12'), t: 'Courier “customs duty” video call with a fake police uniform', b: 'They called from +91 70xxx and kept me on video for an hour…' },
+      { who: 'Ravi K.', when: '1 day ago', topic: 'Phishing & SMS', flag: '1 flag · off-topic', flagStyle: fl('#F1F3F6', '#555B66'), t: 'Which antivirus is best for my phone?', b: 'Looking for suggestions, my phone feels slow lately.' }
+    ];
+    const comments = [
+      { who: 'anon_8812', when: '1 h ago', topic: 'on “How I got my money back”', flag: '4 flags · abusive', flagStyle: fl('#FFDDE1', '#881337'), t: 'Comment', b: 'People who fall for this deserve to lose money.' },
+      { who: 'helpdesk_refund', when: '2 h ago', topic: 'on “UPI collect scam”', flag: '6 flags · scam link', flagStyle: fl('#FFDDE1', '#881337'), t: 'Comment', b: 'Contact our recovery agent to get your money back fast: wa.me/…' }
+    ];
+    const items = this.state.tab === 'Comments' ? comments : posts;
+    const C = ['#7C5CF0', '#F2683C', '#3451F0', '#2FA866', '#E8B21C', '#E0435A', '#C9CDD4'];
+    const topics = [['Phishing & SMS', 138], ['UPI & banking', 96], ['Job & task scams', 64], ['Shopping', 52], ['Help & recovery', 41], ['Time Machine stories', 30], ['General', 21]]
+      .map(([t, n], i) => ({ t, n, sw: 'width: 12px; height: 12px; border-radius: 4px; background: ' + C[i] }));
+    return { tabs, items, topics };
+  }
+}
+</script>
+</body>
+</html>

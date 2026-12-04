@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check (analyzer)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1400px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">BLUEPRINT · /app/analyzer</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Check (analyzer)</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Grid map of this page. Numbers are column spans on the 12-column grid; colours match the area of each block.</p>
+    <span class="m" style="color: #3451F0">ScamAnalyzer.tsx · scamAnalyzer/*</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="width: 680px; align-self: center; background: #F1F3F6; border-radius: 16px; overflow: hidden; outline: 1px solid #DADDE2"><div style="height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px"><span style="width: 40px; height: 8px; border-radius: 4px; background: #14161A"></span><span style="width: 200px; height: 16px; border-radius: 999px; background: #14161A"></span><span style="width: 40px; height: 12px; border-radius: 999px; background: #DADDE2"></span></div><div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 14px"><div style="grid-column: span 12; height: 40px; box-sizing: border-box; border-radius: 8px; background: transparent; color: #555B66; border: 1px dashed #C9CDD4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Title 48<span style="font-size: 10px; opacity: 0.8">12 col</span></div><div style="grid-column: span 5; height: 230px; box-sizing: border-box; border-radius: 8px; background: #DCE6FF; color: #1E3A8A; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Input panel · sky<span style="font-size: 10px; opacity: 0.8">5 col</span></div><div style="grid-column: span 7; display: flex; flex-direction: column; gap: 6px"><div style="height: 80px; box-sizing: border-box; border-radius: 8px; background: #FFDDE1; color: #881337; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Verdict band<span style="font-size: 10px; opacity: 0.8"></span></div><div style="height: 96px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Why + Checked against<span style="font-size: 10px; opacity: 0.8"></span></div><div style="height: 40px; box-sizing: border-box; border-radius: 8px; background: transparent; color: #555B66; border: 1px dashed #C9CDD4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Next steps<span style="font-size: 10px; opacity: 0.8"></span></div></div><div style="grid-column: span 12; height: 120px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">History · cards auto-fill 260<span style="font-size: 10px; opacity: 0.8">12 col</span></div></div></div><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>5 + 7: input left, result right, tops aligned (items-start).</span></div><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>Before a check, the right side shows EmptyState; while checking, Skeleton.</span></div><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>History filter pills sit in the card header, right.</span></div></div><a href="Analyzer.dc.html" style="align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 999px; background: #14161A; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Open the finished screen →</a>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Title 48", "v": "col-span-12 · PageHeader"}, {"k": "Input panel · sky", "v": "col-span-5 · AreaTile sky + Tabs pills + TextArea + Button"}, {"k": "Verdict band", "v": "col-span-7 (stacked) · VerdictCard band"}, {"k": "Why + Checked against", "v": "col-span-7 (stacked) · VerdictCard body + Chip"}, {"k": "Next steps", "v": "col-span-7 (stacked) · Alert-style ground box + buttons"}, {"k": "History · cards auto-fill 260", "v": "col-span-12 · WhiteCard + grid of small cards"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

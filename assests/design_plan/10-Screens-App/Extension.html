@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser extension</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="width: 1240px; height: 1440px; box-sizing: border-box; padding: 56px 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="d" style="margin: 0; font-size: 44px; font-weight: 700">Browser extension</h1>
+    <span style="font-size: 16px; color: #555B66">The toolbar popup in its three moods, and the stop page for reported scam sites.</span>
+  </div>
+
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+    <sc-for list="{{popups}}" as="p" hint-placeholder-count="3">
+      <div style="width: 360px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 12px 32px rgba(20,22,26,0.10); overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 18px">
+          <span style="display: flex; align-items: baseline; gap: 2px"><span class="d" style="font-size: 20px; font-weight: 700">walrus</span><span style="width: 7px; height: 7px; border-radius: 999px; background: #3451F0"></span></span>
+          <span style="font-size: 12px; color: #555B66">{{p.domain}}</span>
+        </div>
+        <div style="{{p.hero}}">
+          <span class="d" style="font-size: 52px; font-weight: 700; line-height: 0.95">{{p.word}}</span>
+          <span style="font-size: 14px; line-height: 1.5">{{p.body}}</span>
+        </div>
+        <div style="padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{p.checks}}" as="c" hint-placeholder-count="3"><span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #F1F3F6">{{c}}</span></sc-for>
+        </div>
+        <div style="padding: 0 18px 18px; display: flex; gap: 8px">
+          <button style="flex: 1; height: 44px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Report site</button>
+          <button style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Full check</button>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid #EEF0F3; font-size: 12px; color: #555B66">
+          <span>Watching · 41 sites today</span>
+          <span role="switch" aria-checked="true" aria-label="Protection" style="width: 40px; height: 24px; border-radius: 999px; background: #2FA866; display: flex; justify-content: flex-end; padding: 3px; box-sizing: border-box"><span style="width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF"></span></span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="width: 1160px; height: 560px; border-radius: 24px; overflow: hidden; background: #FFFFFF; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(20,22,26,0.08)">
+    <div style="height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #E4E6EA">
+      <span style="display: flex; gap: 6px"><span style="width: 11px; height: 11px; border-radius: 999px; background: #C9CDD4"></span><span style="width: 11px; height: 11px; border-radius: 999px; background: #C9CDD4"></span><span style="width: 11px; height: 11px; border-radius: 999px; background: #C9CDD4"></span></span>
+      <span style="flex: 1; height: 30px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; padding: 0 14px; font-size: 13px">sbi-kyc-update.in/verify</span>
+    </div>
+    <div style="flex: 1; background: #FFDDE1; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 56px 72px">
+      <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 18px">
+        <span style="font-size: 14px; font-weight: 600; color: #881337">WALRUS STOPPED THIS PAGE</span>
+        <h2 class="d" style="margin: 0; font-size: 72px; font-weight: 700; line-height: 0.95; color: #14161A">Stop. This isn’t SBI.</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; max-width: 560px">12 people reported this page this week and PhishTank lists it. It asks for your card number and OTP — your bank never does that through a link.</p>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+          <button style="height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600">Take me back</button>
+          <button style="height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">Why was it stopped?</button>
+          <a href="#" style="font-size: 14px; color: #881337">I understand the risk, continue</a>
+        </div>
+      </div>
+      <div aria-hidden="true" style="flex: 0 0 220px; height: 220px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <span class="d" style="font-size: 120px; font-weight: 700; color: #881337; line-height: 1">!</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":1440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hero = (bg, fg) => 'margin: 0 10px; padding: 22px; border-radius: 18px; display: flex; flex-direction: column; gap: 10px; background: ' + bg + '; color: ' + fg;
+    const popups = [
+      { domain: 'irctc.co.in', word: 'Safe.', body: 'Official IRCTC site. No reports from the community.', hero: hero('#D9F2E3', '#14532D'), checks: ['VirusTotal 0/90', 'No reports', '20+ yrs old'] },
+      { domain: 'flipkart-bigsale-offer.shop', word: 'Careful.', body: 'Uses Flipkart’s name but isn’t linked to Flipkart. The site is 9 days old.', hero: hero('#FFF0BF', '#713F12'), checks: ['VirusTotal 1/90', '2 reports', '9 days old'] },
+      { domain: 'sbi-kyc-update.in', word: 'Scam.', body: 'Reported for stealing card numbers and OTPs. Don’t type anything here.', hero: hero('#FFDDE1', '#881337'), checks: ['VirusTotal 7/90', '12 reports', 'PhishTank listed'] }
+    ];
+    return { popups };
+  }
+}
+</script>
+</body>
+</html>

@@ -2,8 +2,15 @@ import axios from 'axios';
 import { auth } from '../config/firebase';
 import { toastService } from '../utils/toast';
 
+const normalizeApiBaseUrl = (rawUrl?: string) => {
+  const trimmed = rawUrl?.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
+};
+
 // Use environment variable for API URL, fallback to relative path for production
-const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') ||
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL) ||
   (import.meta.env.PROD ? 'https://cyberawareness.onrender.com/api' : 'http://localhost:5000/api');
 
 // Export API base URL for use in components that need direct fetch calls
@@ -20,7 +27,12 @@ const api = axios.create({
   }
 });
 
+export const DEMO_TOKEN_KEY = 'demoAuthToken';
+export const DEMO_USER_KEY = 'demoAuthUser';
+
 export async function getFirebaseIdToken() {
+  const demoToken = localStorage.getItem(DEMO_TOKEN_KEY);
+  if (demoToken) return demoToken;
   await auth.authStateReady();
   return auth.currentUser?.getIdToken();
 }
@@ -95,8 +107,24 @@ export const authService = {
     return response.data;
   },
 
+  demoLogin: async (role: 'user' | 'admin' = 'user') => {
+    const response = await api.post('/auth/demo-login', { role });
+    if (response.data?.token) {
+      localStorage.setItem(DEMO_TOKEN_KEY, response.data.token);
+      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(response.data.user));
+    }
+    return response.data;
+  },
+
+  clearDemoAuth: () => {
+    localStorage.removeItem(DEMO_TOKEN_KEY);
+    localStorage.removeItem(DEMO_USER_KEY);
+  },
+
   logout: () => {
     localStorage.removeItem('authToken');
+    localStorage.removeItem(DEMO_TOKEN_KEY);
+    localStorage.removeItem(DEMO_USER_KEY);
   },
 
   verify: async () => {

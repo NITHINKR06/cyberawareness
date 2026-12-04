@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hygiene score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1480px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">BLUEPRINT · /app/hygiene (new)</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Hygiene score</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Grid map of this page. Numbers are column spans on the 12-column grid; colours match the area of each block.</p>
+    <span class="m" style="color: #3451F0">new: HygieneScore.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="width: 680px; align-self: center; background: #F1F3F6; border-radius: 16px; overflow: hidden; outline: 1px solid #DADDE2"><div style="height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px"><span style="width: 40px; height: 8px; border-radius: 4px; background: #14161A"></span><span style="width: 200px; height: 16px; border-radius: 999px; background: #14161A"></span><span style="width: 40px; height: 12px; border-radius: 999px; background: #DADDE2"></span></div><div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 14px"><div style="grid-column: span 9; height: 46px; box-sizing: border-box; border-radius: 8px; background: transparent; color: #555B66; border: 1px dashed #C9CDD4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Title + subline<span style="font-size: 10px; opacity: 0.8">9 col</span></div><div style="grid-column: span 3; height: 46px; box-sizing: border-box; border-radius: 8px; background: transparent; color: #555B66; border: 1px dashed #C9CDD4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Actions<span style="font-size: 10px; opacity: 0.8">3 col</span></div><div style="grid-column: span 5; height: 200px; box-sizing: border-box; border-radius: 8px; background: #E7E1FF; color: #3B2A85; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Score · lilac<span style="font-size: 10px; opacity: 0.8">5 col</span></div><div style="grid-column: span 7; height: 200px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Five habits<span style="font-size: 10px; opacity: 0.8">7 col</span></div><div style="grid-column: span 12; height: 22px; box-sizing: border-box; border-radius: 8px; background: transparent; color: #555B66; border: 1px dashed #C9CDD4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Fix list heading<span style="font-size: 10px; opacity: 0.8">12 col</span></div><div style="grid-column: span 3; height: 100px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Fix<span style="font-size: 10px; opacity: 0.8">3 col</span></div><div style="grid-column: span 3; height: 100px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Fix<span style="font-size: 10px; opacity: 0.8">3 col</span></div><div style="grid-column: span 3; height: 100px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; color: #14161A; border: 1px solid #DADDE2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Fix<span style="font-size: 10px; opacity: 0.8">3 col</span></div><div style="grid-column: span 3; height: 100px; box-sizing: border-box; border-radius: 8px; background: #D9F2E3; color: #14532D; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; padding: 4px; font-size: 11px; font-weight: 600; overflow: hidden">Fix · done<span style="font-size: 10px; opacity: 0.8">3 col</span></div></div></div><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>5 + 7; score number Bricolage 140.</span></div><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>Fix cards: auto-fill minmax(220px, 1fr) — five fit on desktop.</span></div><div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5"><span style="color: #3451F0; font-weight: 700">→</span><span>Ticking a fix updates the score live.</span></div></div><a href="Hygiene.dc.html" style="align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 999px; background: #14161A; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; text-decoration: none">Open the finished screen →</a>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Title + subline", "v": "col-span-9 · PageHeader"}, {"k": "Actions", "v": "col-span-3 · Button secondary + primary"}, {"k": "Score · lilac", "v": "col-span-5 · AreaTile lilac + Progress tiers"}, {"k": "Five habits", "v": "col-span-7 · WhiteCard + Progress thick ×5"}, {"k": "Fix list heading", "v": "col-span-12 · Section title + count"}, {"k": "Fix", "v": "col-span-3 · FixCard"}, {"k": "Fix", "v": "col-span-3 · FixCard"}, {"k": "Fix", "v": "col-span-3 · FixCard"}, {"k": "Fix · done", "v": "col-span-3 · FixCard done"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

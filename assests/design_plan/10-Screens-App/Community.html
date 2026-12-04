@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Community</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="community" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">What people are seeing</h1>
+      <p style="margin: 0; font-size: 16px; color: #555B66">Real scam attempts shared by people across India, checked by moderators.</p>
+    </div>
+    <button style="height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #F2683C; color: #14161A; font: inherit; font-size: 15px; font-weight: 600">Share what happened</button>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <nav aria-label="Topics" style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; font-weight: 600; color: #555B66; padding: 0 12px 8px">TOPICS</span>
+      <sc-for list="{{topics}}" as="t" hint-placeholder-count="6">
+        <a href="#" style="{{t.style}}"><span>{{t.name}}</span><span style="font-size: 12px; color: #555B66">{{t.n}}</span></a>
+      </sc-for>
+    </nav>
+
+    <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+        <div style="display: flex; gap: 6px">
+          <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Recent</button>
+          <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px">Popular</button>
+          <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px">Most viewed</button>
+        </div>
+        <label for="cs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search discussions</label>
+        <input id="cs" placeholder="Search discussions…" style="height: 40px; width: 240px; max-width: 100%; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px">
+      </div>
+
+      <sc-for list="{{posts}}" as="p" hint-placeholder-count="3">
+        <article style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; gap: 16px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none">
+            <button aria-label="Upvote" style="width: 44px; height: 36px; border: 0; border-radius: 12px; background: #FFE3D1; color: #7C2D12; font: inherit; font-size: 14px">▲</button>
+            <span class="d" style="font-size: 18px; font-weight: 700">{{p.v}}</span>
+          </div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: #555B66">
+              <span style="{{p.av}}">{{p.i}}</span>
+              <span style="color: #14161A; font-weight: 600">{{p.who}}</span><span>· {{p.when}} · {{p.place}}</span>
+              <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #F1F3F6; color: #14161A">{{p.topic}}</span>
+              <sc-if value="{{p.verified}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #D9F2E3; color: #14532D">✓ Verified by moderators</span></sc-if>
+            </div>
+            <h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2">{{p.title}}</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #2E3238">{{p.body}}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px">
+              <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 13px">{{p.c}} comments</button>
+              <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: #F1F3F6; font: inherit; font-size: 13px">Share</button>
+              <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; color: #555B66">Flag post</button>
+            </div>
+            <sc-if value="{{p.hasReply}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 10px; padding: 14px; background: #F1F3F6; border-radius: 16px; font-size: 14px; line-height: 1.5"><span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #E7E1FF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">R</span><span><b style="font-weight: 600">Ravi K.</b> Same message reached my mother in Mysuru. We reported it on cybercrime.gov.in and the number was blocked in 2 days.</span></div>
+            </sc-if>
+          </div>
+        </article>
+      </sc-for>
+    </section>
+
+    <aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFE3D1; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+        <h2 class="d" style="margin: 0 0 10px; font-size: 20px; font-weight: 700">Rising this week</h2>
+        <sc-for list="{{rising}}" as="r" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #F5C6A8; font-size: 14px"><span>{{r.t}}</span><span style="font-weight: 600; color: #7C2D12">{{r.n}}</span></div>
+        </sc-for>
+      </section>
+      <section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+        <h2 class="d" style="margin: 0; font-size: 20px; font-weight: 700">House rules</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #555B66">Hide phone numbers and OTPs before posting. Be kind to people who got caught — it happens to anyone.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = [['All topics', 412], ['Phishing & SMS', 138], ['UPI & banking', 96], ['Job & task scams', 64], ['Shopping', 52], ['Help & recovery', 41], ['General', 21]];
+    const topics = T.map(([name, n], i) => ({ name, n,
+      style: 'display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; text-decoration: none; ' + (i === 0 ? 'background: #FFFFFF; font-weight: 600' : 'color: #14161A') }));
+    const av = (bg) => 'width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #14161A; background: ' + bg;
+    const posts = [
+      { v: 128, c: 34, who: 'Meera S.', i: 'M', av: av('#FFE3D1'), when: '2 h ago', place: 'Bengaluru', topic: 'Phishing & SMS', verified: true, hasReply: true,
+        title: 'Fake electricity-bill SMS asking me to call an “officer”',
+        body: 'Message said my power would be cut tonight. The “officer” asked me to install a screen-sharing app to pay the bill. I hung up and checked on the BESCOM site — nothing was due.' },
+      { v: 94, c: 19, who: 'Arjun P.', i: 'A', av: av('#DCE6FF'), when: '5 h ago', place: 'Pune', topic: 'UPI & banking', verified: true, hasReply: false,
+        title: 'Courier “customs duty” video call with a fake police uniform',
+        body: 'They said a parcel in my name had drugs and kept me on video for an hour. Real police never investigate over WhatsApp video. Sharing so others don’t panic.' },
+      { v: 61, c: 27, who: 'Fatima R.', i: 'F', av: av('#D9F2E3'), when: 'Yesterday', place: 'Hyderabad', topic: 'Help & recovery', verified: false, hasReply: false,
+        title: 'How I got my money back after a UPI collect scam',
+        body: 'Called 1930 within an hour, filed on cybercrime.gov.in and sent the complaint number to my bank. The amount was frozen and came back after 3 weeks.' }
+    ];
+    const rising = [{ t: 'Electricity bill SMS', n: '+212%' }, { t: '“Digital arrest” video calls', n: '+148%' }, { t: 'Part-time YouTube like jobs', n: '+96%' }, { t: 'Fake Diwali sale sites', n: '+71%' }];
+    return { topics, posts, rising };
+  }
+}
+</script>
+</body>
+</html>

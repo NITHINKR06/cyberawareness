@@ -4,16 +4,25 @@ import { useTranslation } from 'react-i18next';
 import { Shield, Mail, Lock, Terminal } from 'lucide-react';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth, hasAdminAccess } from '../config/firebase';
+import { useAuth } from '../contexts/FirebaseAuthContext';
 
 const FirebaseAdminLogin: React.FC = () => {
   const { t } = useTranslation();
+  const { user: contextUser, demoLogin } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (contextUser && (contextUser.isAdmin || contextUser.role === 'admin' || contextUser.role === 'superadmin')) {
+      navigate('/admin');
+    }
+  }, [contextUser, navigate]);
 
   useEffect(() => auth.onAuthStateChanged(async (user) => {
     if (!user) return;
@@ -23,6 +32,20 @@ const FirebaseAdminLogin: React.FC = () => {
       setError(t('admin.loginFailed'));
     }
   }), [navigate, t]);
+
+  const handleDemoAdminLogin = async () => {
+    setIsDemoLoading(true);
+    setError('');
+    try {
+      await demoLogin('admin');
+      navigate('/admin');
+    } catch (err) {
+      const e = err as { message?: string };
+      setError(e.message || t('admin.loginFailed'));
+    } finally {
+      setIsDemoLoading(false);
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -151,7 +174,7 @@ const FirebaseAdminLogin: React.FC = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || isDemoLoading}
               className="w-full bg-green-600 text-black py-3 rounded-lg font-bold hover:bg-green-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed font-mono tracking-wider shadow-lg shadow-green-900/50"
             >
               {isLoading ? (
@@ -162,6 +185,23 @@ const FirebaseAdminLogin: React.FC = () => {
                 t('admin.accessSystem')
               )}
             </button>
+
+            <div className="pt-2 border-t border-gray-700/80">
+              <button
+                type="button"
+                onClick={handleDemoAdminLogin}
+                disabled={isLoading || isDemoLoading}
+                className="w-full bg-emerald-950/70 border border-emerald-500/70 text-emerald-300 py-3 rounded-lg font-bold hover:bg-emerald-900/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed font-mono tracking-wider"
+              >
+                {isDemoLoading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="animate-spin">⟳</span> AUTHENTICATING DEMO ADMIN...
+                  </span>
+                ) : (
+                  'DEMO ADMIN LOGIN (1-CLICK)'
+                )}
+              </button>
+            </div>
           </form>
 
           {/* Footer */}

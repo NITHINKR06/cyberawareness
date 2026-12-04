@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AnchorTile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 840px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">AnchorTile</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">One dark tile per page holds the key number or message (points, weekly goal, services status, the message under test). It gives each page an anchor without loud colour.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/AnchorTile.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"><div style="width: 300px; background: #14161A; color: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px"><span style="font-size: 13px; font-weight: 600; color: #C9CDD4">POINTS</span><span class="d" style="font-size: 64px; font-weight: 700; line-height: 1">1,250</span><div style="height: 6px; border-radius: 999px; background: #2E3238"><div style="width: 50%; height: 6px; border-radius: 999px; background: #E8B21C"></div></div><span style="font-size: 13px; color: #C9CDD4">Level 6 · 250 to level 7</span></div><div style="display: flex; flex-direction: column; gap: 6px"><span class="r">one per page, max</span><span class="r">bg ink #14161A</span><span class="r">kicker #C9CDD4</span><span class="r">number Bricolage 64</span><span class="r">track #2E3238</span><span class="r">fill = area accent</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Use for", "v": "points · weekly goal · admin services · sandbox message · install band"}, {"k": "Text", "v": "white / #C9CDD4 only"}, {"k": "Never", "v": "two anchor tiles on one screen"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

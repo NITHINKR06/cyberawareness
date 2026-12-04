@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson and quiz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="learn" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <nav aria-label="Lessons in this module" style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+    <a href="Learning.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 12px">← Your route</a>
+    <span style="font-size: 13px; font-weight: 600; color: #14532D">FINANCIAL SCAMS & IDENTITY</span>
+    <sc-for list="{{outline}}" as="o" hint-placeholder-count="8">
+      <a href="#" style="{{o.style}}"><span style="{{o.dot}}">{{o.mark}}</span>{{o.t}}</a>
+    </sc-for>
+  </nav>
+
+  <article style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+      <span style="font-size: 13px; color: #555B66">Lesson 4 of 8 · 6 min read</span>
+      <h1 class="d" style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1">UPI collect requests: when “receive” means pay</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+        <div aria-label="Example of a fake collect request" role="img" style="flex: 0 0 260px; background: #14161A; border-radius: 28px; padding: 18px; box-sizing: border-box">
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; color: #555B66">Payment request</span>
+            <span style="font-size: 14px; font-weight: 600">FlipKart Refund Desk</span>
+            <span class="d" style="font-size: 32px; font-weight: 700">₹4,999</span>
+            <span style="font-size: 12px; color: #555B66">“Refund for order #88213. Enter PIN to receive.”</span>
+            <div style="display: flex; gap: 6px"><span style="flex: 1; height: 34px; border-radius: 999px; background: #F1F3F6; font-size: 13px; display: flex; align-items: center; justify-content: center">Decline</span><span style="flex: 1; height: 34px; border-radius: 999px; background: #3451F0; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">Pay</span></div>
+          </div>
+        </div>
+        <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; font-size: 16px; line-height: 1.6">
+          <p style="margin: 0">A collect request asks <b style="font-weight: 600">you</b> to send money. Scammers label it “refund” or “cashback” so it feels like money coming in.</p>
+          <p style="margin: 0">If an app asks for your UPI PIN, money is leaving your account. Always.</p>
+          <div style="background: #D9F2E3; border-radius: 16px; padding: 16px; font-size: 15px"><b style="font-weight: 600">Rule to remember:</b> PIN = paying. Receiving money never needs a PIN.</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="qh" style="background: #FFFFFF; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="font-size: 13px; font-weight: 600; color: #14532D">QUICK QUIZ · 1 OF 3</span>
+        <div style="display: flex; gap: 4px"><span style="width: 28px; height: 6px; border-radius: 999px; background: #2FA866"></span><span style="width: 28px; height: 6px; border-radius: 999px; background: #DADDE2"></span><span style="width: 28px; height: 6px; border-radius: 999px; background: #DADDE2"></span></div>
+      </div>
+      <h2 id="qh" class="d" style="margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2">You get the request above. What do you do?</h2>
+      <div role="radiogroup" aria-labelledby="qh" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+          <button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="{{o.key}}">{{o.k}}</span>{{o.t}}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+        <div style="{{fbStyle}}"><b style="font-weight: 600">{{fbTitle}}</b> {{fbText}}</div>
+      </sc-if>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px">
+        <span style="font-size: 14px; color: #555B66">Finish all 3 for <b style="color: #14161A">+40 pts</b></span>
+        <button style="height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600">Next question</button>
+      </div>
+    </section>
+  </article>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pick: 2 }; }
+  renderVals() {
+    const titles = ['What financial scams look like', 'Fake KYC messages', 'Loan app traps', 'UPI collect requests', 'Screen-sharing apps', 'Investment groups', 'Protecting your Aadhaar', 'Module quiz'];
+    const outline = titles.map((t, i) => {
+      const done = i < 3, cur = i === 3;
+      return { t, mark: done ? '✓' : String(i + 1),
+        style: 'display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; text-decoration: none; ' + (cur ? 'background: #FFFFFF; font-weight: 600; color: #14161A' : done ? 'color: #555B66' : 'color: #14161A'),
+        dot: 'width: 24px; height: 24px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; ' + (done ? 'background: #14532D; color: #FFFFFF' : cur ? 'background: #2FA866; color: #FFFFFF' : 'background: #FFFFFF; color: #555B66') };
+    });
+    const opts = ['Enter my PIN to get the refund', 'Pay, then ask for the refund later', 'Decline and report the sender', 'Ask the sender to call me first'];
+    const right = 2, pick = this.state.pick;
+    const answered = pick !== null;
+    const list = opts.map((t, i) => {
+      const sel = pick === i, good = sel && i === right, bad = sel && i !== right;
+      return { t, k: 'ABCD'[i], checked: sel ? 'true' : 'false', pick: () => this.setState({ pick: i }),
+        style: 'display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 16px; font: inherit; font-size: 15px; text-align: left; cursor: pointer; ' +
+          (good ? 'background: #D9F2E3; border: 2px solid #14532D' : bad ? 'background: #FFDDE1; border: 2px solid #881337' : 'background: #F1F3F6; border: 2px solid transparent'),
+        key: 'width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600' };
+    });
+    const ok = pick === right;
+    return { outline, opts: list, answered,
+      fbTitle: ok ? 'Correct.' : 'Not quite.',
+      fbText: ok ? 'A real refund lands in your account without any PIN. Declining and reporting stops the sender trying others.' : 'Any request that needs your PIN takes money out. Decline it and report the sender.',
+      fbStyle: 'padding: 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; ' + (ok ? 'background: #D9F2E3; color: #14532D' : 'background: #FFDDE1; color: #881337') };
+  }
+}
+</script>
+</body>
+</html>

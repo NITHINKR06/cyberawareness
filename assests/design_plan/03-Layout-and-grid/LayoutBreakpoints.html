@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breakpoints</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1400px; height: 1000px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Breakpoints</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">How a page reflows, using Home. Rows keep their order; side blocks drop below; on phones the dock becomes the bottom tab bar.</p>
+    <span class="m" style="color: #3451F0">tailwind screens: md 768 · lg 1100 (set lg to 1100)</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 24px; align-items: flex-start">
+      <sc-for list="{{bps}}" as="b" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><b class="d" style="font-size: 20px; font-weight: 700">{{b.t}}</b><span style="font-size: 12px; color: #555B66">{{b.rule}}</span></div>
+          <div style="{{b.frame}}">
+            <div style="{{b.navStyle}}"></div>
+            <div style="{{b.grid}}"><sc-for list="{{b.blocks}}" as="k" hint-placeholder-count="8"><div style="{{k.style}}">{{k.n}}</div></sc-for></div>
+            <sc-if value="{{b.tabbar}}" hint-placeholder-val="{{ false }}"><div style="height: 28px; background: #FFFFFF; border-top: 1px solid #EEF0F3; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555B66">BottomTabBar · 76</div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1400, "height": 1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "lg ≥ 1100", "v": "12 cols, all splits as designed"}, {"k": "md 768–1099", "v": "8 cols: 8+4 → 8 / 8 · 4+4+4 → 4+4 then 4"}, {"k": "< 768", "v": "4 cols, single column, TopNav → BottomTabBar"}, {"k": "Tables", "v": "never squeeze: overflow-x-auto wrapper, min-width 680"}];
+    const bb = (n, span, bg, h) => ({ n, style: 'grid-column: span ' + span + '; height: ' + h + 'px; border-radius: 6px; background: ' + bg + '; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center' });
+    const home = (s) => [bb('Title', s.full, 'transparent;border:1px dashed #C9CDD4', 22), bb('Check bar', s.full, '#FFFFFF', 18), bb('Learn route', s.a, '#D9F2E3', 56), bb('Points', s.b, '#14161A;color:#FFFFFF', 56), bb('Hygiene', s.c, '#E7E1FF', 44), bb('Community', s.c, '#FFE3D1', 44), bb('Rewards', s.c, '#FFF0BF', 44), bb('Recent checks', s.a, '#FFFFFF', 50), bb('Explore', s.b, '#FFFFFF', 50)];
+    const frame = (w) => 'width: ' + w + 'px; background: #F1F3F6; border-radius: 14px; overflow: hidden; outline: 1px solid #DADDE2';
+    const grid = (n, pad, gap) => 'display: grid; grid-template-columns: repeat(' + n + ', minmax(0, 1fr)); gap: ' + gap + 'px; padding: ' + pad + 'px';
+    const bps = [
+      { t: 'Desktop ≥ 1100', rule: '12 cols · dock on top', frame: frame(520), navStyle: 'height: 22px; background: #FFFFFF; border-bottom: 1px solid #EEF0F3', grid: grid(12, 12, 6), tabbar: false, blocks: home({ full: 12, a: 8, b: 4, c: 4 }) },
+      { t: 'Tablet 768–1099', rule: '8 cols · dock wraps under logo', frame: frame(340), navStyle: 'height: 34px; background: #FFFFFF; border-bottom: 1px solid #EEF0F3', grid: grid(8, 10, 6), tabbar: false, blocks: home({ full: 8, a: 8, b: 8, c: 4 }) },
+      { t: 'Phone < 768', rule: '4 cols · tab bar', frame: frame(200), navStyle: 'height: 14px; background: transparent', grid: grid(4, 8, 6), tabbar: true, blocks: home({ full: 4, a: 4, b: 4, c: 4 }) }
+    ];
+    return { specs, bps };
+  }
+}
+</script>
+</body>
+</html>

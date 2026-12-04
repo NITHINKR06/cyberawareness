@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Time Machine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.04em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="TopNav" active="none" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="d" style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.05">Time Machine</h1>
+    <p style="margin: 0; font-size: 16px; color: #555B66">See how the same tricks changed shape over twenty years — and where they’re heading.</p>
+  </div>
+
+  <div role="tablist" aria-label="Era" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative">
+    <sc-for list="{{eras}}" as="e" hint-placeholder-count="3">
+      <button role="tab" aria-selected="{{e.sel}}" onClick="{{e.pick}}" style="{{e.card}}">
+        <span class="d" style="font-size: 96px; font-weight: 700; line-height: 0.9">{{e.y}}</span>
+        <span style="font-size: 16px; font-weight: 600">{{e.name}}</span>
+        <span style="font-size: 13px; line-height: 1.45; color: #2E3238">{{e.d}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="d" style="margin: 0 0 4px; font-size: 22px; font-weight: 700">Scenarios from {{year}}</h2>
+      <sc-for list="{{scen}}" as="s" hint-placeholder-count="3">
+        <a href="#" style="{{s.style}}"><span style="font-size: 15px; font-weight: 600">{{s.t}}</span><span style="font-size: 13px; color: #555B66">{{s.m}}</span></a>
+      </sc-for>
+    </section>
+
+    <section style="flex: 2 1 560px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 6px; max-width: 560px">
+          <span style="font-size: 13px; font-weight: 600; color: #555B66">HOW IT WORKED · {{method}}</span>
+          <h3 class="d" style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.1">{{title}}</h3>
+        </div>
+        <button style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Play the story</button>
+      </div>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+          <li style="display: flex; flex-direction: column; gap: 8px"><span style="{{s.bar}}"></span><span style="font-size: 12px; font-weight: 600; color: #555B66">{{s.when}}</span><span style="font-size: 14px; font-weight: 600">{{s.e}}</span></li>
+        </sc-for>
+      </ol>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+          <h4 class="d" style="margin: 0; font-size: 18px; font-weight: 700">Red flags</h4>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{flags}}" as="f" hint-placeholder-count="4"><span style="font-size: 13px; padding: 8px 12px; border-radius: 999px; background: #FFDDE1; color: #881337">{{f}}</span></sc-for></div>
+        </div>
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+          <h4 class="d" style="margin: 0; font-size: 18px; font-weight: 700">What protects you</h4>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{prevent}}" as="f" hint-placeholder-count="4"><span style="font-size: 13px; padding: 8px 12px; border-radius: 999px; background: #D9F2E3; color: #14532D">{{f}}</span></sc-for></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { e: 1 }; }
+  renderVals() {
+    const E = [
+      { y: '2015', name: 'Classic scams', d: 'Email lotteries, fake bank notices and simple social engineering.', bg: '#FFF0BF', ac: '#713F12',
+        scen: [['Fake bank notification', 'Email · password theft'], ['Nigerian prince letter', 'Email · advance fee'], ['Lottery winner call', 'Phone · processing fee']],
+        method: 'Fake bank notification email', title: 'An email that looked like your bank asked you to “verify” your account',
+        steps: [['Day 1', 'Mass email sent'], ['Day 1', 'Link to look-alike site'], ['Day 2', 'Password entered'], ['Day 3', 'Account emptied']],
+        flags: ['Generic greeting', 'Spelling mistakes', 'Urgent deadline', 'Odd sender address'], prevent: ['Type the bank URL yourself', 'Never click email links', 'Turn on SMS alerts'] },
+      { y: '2025', name: 'Modern threats', d: 'AI-written messages, deepfake calls and very personal attacks.', bg: '#FFE3D1', ac: '#7C2D12',
+        scen: [['AI video call from “your boss”', 'Deepfake · urgent transfer'], ['Digital arrest call', 'Video · fake police'], ['Part-time task job', 'Telegram · deposits']],
+        method: 'AI-generated video call impersonation', title: 'A video call from someone who looked and sounded exactly like your manager',
+        steps: [['Week 1', 'Social media studied'], ['Week 2', 'Persona created'], ['Week 3', 'Voice and face cloned'], ['Day 0', 'Urgent call made']],
+        flags: ['Perfect grammar and personal details', 'Realistic cloned voice', 'Pressure to act alone', 'Payment to a new account'], prevent: ['Call back on a known number', 'Agree a family code word', 'Slow down any urgent payment'] },
+      { y: '2035', name: 'Future frauds', d: 'Quantum-cracked encryption and AI agents talking to AI agents.', bg: '#E7E1FF', ac: '#3B2A85',
+        scen: [['Agent-to-agent con', 'Your AI assistant is tricked'], ['Harvest now, decrypt later', 'Old data unlocked'], ['Synthetic identity', 'A person who never existed']],
+        method: 'Quantum algorithm exploitation', title: 'Messages you encrypted years ago are opened and used to impersonate you',
+        steps: [['2026', 'Encrypted data stolen'], ['2033', 'Quantum key break'], ['2035', 'Private chats read'], ['2035', 'Tailored scam sent']],
+        flags: ['Scammer knows old private details', 'Your AI agent acting oddly', 'Identity with no history'], prevent: ['Post-quantum encryption', 'Limits on what AI agents may pay', 'Digital identity protection'] }
+    ];
+    const cur = this.state.e, e = E[cur];
+    const eras = E.map((x, i) => ({ y: x.y, name: x.name, d: x.d, sel: i === cur ? 'true' : 'false', pick: () => this.setState({ e: i }),
+      card: 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px; border-radius: 28px; text-align: left; font: inherit; color: #14161A; cursor: pointer; border: 3px solid ' + (i === cur ? '#14161A' : 'transparent') + '; background: ' + (i === cur ? x.bg : '#FFFFFF') }));
+    const scen = e.scen.map(([t, m], i) => ({ t, m,
+      style: 'display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 20px; text-decoration: none; color: #14161A; ' + (i === 0 ? 'background: ' + e.bg + '; border: 2px solid #14161A' : 'background: #FFFFFF; border: 2px solid transparent') }));
+    const steps = e.steps.map(([when, ev], i) => ({ when, e: ev, bar: 'height: 8px; border-radius: 999px; background: ' + (i === 3 ? '#881337' : e.ac) + '; opacity: ' + (0.4 + i * 0.2) }));
+    return { eras, year: e.y, scen, method: e.method, title: e.title, steps, flags: e.flags, prevent: e.prevent };
+  }
+}
+</script>
+</body>
+</html>

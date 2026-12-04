@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 840px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Alert</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Inline messages inside a page or form. Tinted box, bold first words, no icon needed.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Alert.tsx  props: tone, title, children</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div role="alert" style="background: #FFF0BF; color: #713F12; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Too many attempts.</b> For your safety, sign-in is paused for 15 minutes.</div><div role="alert" style="background: #FFDDE1; color: #881337; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Lost money in the last 24 hours?</b> Call 1930 now — quick calls can freeze the money.</div><div role="alert" style="background: #D9F2E3; color: #14532D; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Report sent.</b> Complaint #WR-221. We’ll email you when it moves.</div><div role="alert" style="background: #DCE6FF; color: #1E3A8A; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Links are opened on our servers,</b> never on your phone.</div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Box", "v": "radius 16 · p 14/16 · text 14 lh 1.5 · tone tint + its text shade"}, {"k": "Tones", "v": "butter warning · rose danger · mint success · sky info"}, {"k": "Big version", "v": "helpline tile: rose AreaTile with Bricolage 40 “Call 1930”"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

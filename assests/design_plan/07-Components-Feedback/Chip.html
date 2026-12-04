@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1000px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Chip</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Small read-only labels. Colours always come from the area tints; grey for neutral or finished states.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Chip.tsx  props: tone: safe | careful | scam | neutral | area</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Verdict</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">Looks safe</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFF0BF; color: #713F12; white-space: nowrap">Be careful</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFDDE1; color: #881337; white-space: nowrap">Scam</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Report status</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #555B66; white-space: nowrap">Pending</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFF0BF; color: #713F12; white-space: nowrap">Reviewing</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">Verified</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">Resolved</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #555B66; white-space: nowrap">Dismissed</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Severity</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFDDE1; color: #881337; white-space: nowrap">High</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFF0BF; color: #713F12; white-space: nowrap">Medium</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #555B66; white-space: nowrap">Low</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Info / count</span><div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #D9F2E3; color: #14532D; white-space: nowrap">✓ Verified by moderators</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #DCE6FF; color: #1E3A8A; white-space: nowrap">New</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E7E1FF; color: #3B2A85; white-space: nowrap">Admin</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; background: #E7E1FF; color: #3B2A85">18</span><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F1F3F6; color: #14161A; white-space: nowrap">VirusTotal · 7 of 90</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Size", "v": "text 12/600 · py 4 px 10 · radius full (13px in source lists: py 8 px 12)"}, {"k": "Verdict", "v": "Looks safe mint · Be careful butter · Scam rose"}, {"k": "Status", "v": "Pending/Dismissed grey · Reviewing butter · Verified/Resolved mint"}, {"k": "Count badge", "v": "min 22 × 22 · lilac on admin nav"}, {"k": "Never", "v": "chips are not buttons — use FilterChip for choices"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

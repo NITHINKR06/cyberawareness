@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ListRow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1040px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">ListRow</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Rows that live inside a WhiteCard. Left slot (chip, icon tile, rank), text, right slot (time, value, arrow).</p>
+    <span class="m" style="color: #3451F0">src/components/ui/ListRow.tsx  props: leading, title, subtitle?, trailing, highlight?</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Check row</span><div style="display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 12px; border-top: 1px solid #EEF0F3"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFDDE1; color: #881337; white-space: nowrap">Scam</span><span style="flex: 1; font-size: 14px">sbi-kyc-update.in/verify</span><span style="font-size: 13px; color: #555B66">Today, 10:12</span></div></div><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Activity row</span><div style="display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 12px; border-top: 1px solid #EEF0F3"><span style="width: 36px; height: 36px; border-radius: 12px; background: #D9F2E3; color: #14532D; display: flex; align-items: center; justify-content: center; font-weight: 700">L</span><span style="flex: 1; font-size: 14px">Finished “Loan app traps”</span><span style="font-size: 13px; color: #555B66">Yesterday</span></div></div><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Leaderboard row · you</span><div style="display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: #FFF0BF; font-weight: 600"><span style="width: 24px; color: #555B66">6</span><span style="flex: 1; font-size: 14px">You (Asha)</span><span style="font-size: 13px; color: #555B66">1,250</span></div></div><div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">Setting / link row</span><div style="display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 12px; border-top: 1px solid #EEF0F3"><span style="width: 44px; height: 44px; border-radius: 14px; background: #FFF0BF; display: flex; align-items: center; justify-content: center; font-weight: 700">’15</span><span style="flex: 1; font-size: 14px"><b>Time Machine</b><br><span style="color: #555B66; font-size: 13px">Scams of 2015, 2025 and 2035</span></span><span style="font-size: 13px; color: #555B66">→</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Height", "v": "min 48 · py 12–14"}, {"k": "Leading", "v": "chip min-w 96 · icon tile 36–44 radius 12–14 · rank 24"}, {"k": "Divider", "v": "border-top 1px #EEF0F3"}, {"k": "Highlight", "v": "your own row: butter bg, radius 12, no divider"}, {"k": "Overflow", "v": "title truncates with ellipsis, trailing never wraps"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

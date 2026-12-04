@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EraCard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1100px; height: 840px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CARDS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">EraCard</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Time Machine era picker. Three in a row; the selected one fills with its colour and gets an ink border.</p>
+    <span class="m" style="color: #3451F0">src/components/timeMachine/EraCard.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="background: #F1F3F6; border-radius: 20px; padding: 16px; display: flex; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 28px; background: #FFFFFF; border: 3px solid transparent"><span class="d" style="font-size: 88px; font-weight: 700; line-height: 0.9">2015</span><b style="font-size: 16px">Classic scams</b><span style="font-size: 13px; color: #2E3238">Email lotteries, fake bank notices.</span></div><div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 28px; background: #FFE3D1; border: 3px solid #14161A"><span class="d" style="font-size: 88px; font-weight: 700; line-height: 0.9">2025</span><b style="font-size: 16px">Modern threats</b><span style="font-size: 13px; color: #2E3238">Deepfake calls, AI-written messages.</span></div><div style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 28px; background: #FFFFFF; border: 3px solid transparent"><span class="d" style="font-size: 88px; font-weight: 700; line-height: 0.9">2035</span><b style="font-size: 16px">Future frauds</b><span style="font-size: 13px; color: #2E3238">Quantum-cracked encryption.</span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1100, "height": 840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Card", "v": "radius 28 · p 28 · role=tab"}, {"k": "Year", "v": "Bricolage 96/700 lh .9 (phone 64)"}, {"k": "Selected", "v": "era tint + 3px ink border · others white"}, {"k": "Colours", "v": "2015 butter · 2025 peach · 2035 lilac"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toggle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 800px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · CONTROLS</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Toggle</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">On/off settings that apply immediately. Always paired with a label and description in a setting row.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Toggle.tsx  props: checked, onChange, label</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span role="switch" aria-checked="true" style="width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border-radius: 999px; display: inline-flex; justify-content: flex-end; background: #2FA866;"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span><span style="font-size: 12px; color: #555B66">on</span><span role="switch" aria-checked="false" style="width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border-radius: 999px; display: inline-flex; justify-content: flex-start; background: #C9CDD4;"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span><span style="font-size: 12px; color: #555B66">off</span><span role="switch" aria-checked="true" style="width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border-radius: 999px; display: inline-flex; justify-content: flex-end; background: #2FA866; opacity: 0.4"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span><span style="font-size: 12px; color: #555B66">disabled</span></div><div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">Setting row</span><div style="display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid #EEF0F3; border-bottom: 1px solid #EEF0F3"><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">Weekly scam digest</b><span style="font-size: 13px; color: #555B66">The top 5 scams people reported this week</span></span><span role="switch" aria-checked="true" style="width: 52px; height: 30px; padding: 4px; box-sizing: border-box; border-radius: 999px; display: inline-flex; justify-content: flex-end; background: #2FA866;"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span></div></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Track", "v": "52 × 30 · p 4 · on #2FA866 · off #C9CDD4"}, {"k": "Thumb", "v": "22 white circle"}, {"k": "Row", "v": "title 15/600 + description 13 secondary · toggle right · py 14 · divider"}, {"k": "A11y", "v": "button role=switch aria-checked"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

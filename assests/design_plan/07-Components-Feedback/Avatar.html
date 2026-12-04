@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 720px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">COMPONENT · FEEDBACK</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Avatar</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Initials on a pastel circle. No photos needed; colour comes from the user id so it stays stable.</p>
+    <span class="m" style="color: #3451F0">src/components/ui/Avatar.tsx  props: name, size</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><span style="width: 28px; height: 28px; border-radius: 999px; background: #FFE3D1; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px" class="">A</span><span style="width: 34px; height: 34px; border-radius: 999px; background: #DCE6FF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px" class="">A</span><span style="width: 40px; height: 40px; border-radius: 999px; background: #D9F2E3; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px" class="">A</span><span style="width: 56px; height: 56px; border-radius: 999px; background: #E7E1FF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 24px" class="">A</span><span style="width: 112px; height: 112px; border-radius: 999px; background: #FFFFFF;border:1px solid #DADDE2; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 52px" class="d">A</span></div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Sizes", "v": "28 post meta · 34 table · 40 top bar · 56 edit panel · 112 profile"}, {"k": "Colour", "v": "tints cycle peach, sky, mint, butter, lilac by id"}, {"k": "Text", "v": "first letter · 600 · Bricolage from 56 up"}];
+    return { specs };
+  }
+}
+</script>
+</body>
+</html>

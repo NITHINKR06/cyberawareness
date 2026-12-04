@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin reports queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F1F3F6}
+a{color:#14161A}a:hover{color:#3451F0}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A">
+<dc-import name="AdminNav" active="reports" hint-size="100%,88px"></dc-import>
+<main style="max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <h1 class="d" style="margin: 0; font-size: 44px; font-weight: 700">Reports</h1>
+    <div role="tablist" aria-label="Status" style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button role="tab" aria-selected="{{t.sel}}" style="{{t.style}}">{{t.t}} <b style="font-weight: 600">{{t.n}}</b></button></sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-label="Queue" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <label for="rs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search reports</label>
+      <input id="rs" placeholder="Search by complaint #, name or link…" style="height: 44px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <button onClick="{{r.pick}}" style="{{r.style}}">
+          <span style="display: flex; justify-content: space-between; gap: 8px; width: 100%"><span style="font-size: 12px; color: #555B66">{{r.id}} · {{r.when}}</span><span style="{{r.sev}}">{{r.s}}</span></span>
+          <span style="font-size: 15px; font-weight: 600; text-align: left">{{r.t}}</span>
+          <span style="font-size: 13px; color: #555B66">{{r.type}} · {{r.amt}}</span>
+        </button>
+      </sc-for>
+    </section>
+
+    <article style="flex: 1.6 1 520px; min-width: 0; background: #FFFFFF; border-radius: 28px; overflow: hidden">
+      <div style="background: #FFDDE1; padding: 28px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #881337">{{cur.id}} · {{cur.type}} · {{cur.s}} severity</span>
+        <h2 class="d" style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.1">{{cur.t}}</h2>
+        <span style="font-size: 14px">Reported by {{cur.who}} · {{cur.place}} · {{cur.when}}</span>
+      </div>
+      <div style="padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <p style="margin: 0; font-size: 15px; line-height: 1.6">{{cur.body}}</p>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{cur.facts}}" as="f" hint-placeholder-count="3"><div style="background: #F1F3F6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #555B66">{{f.k}}</span><span style="font-size: 14px; font-weight: 600; overflow-wrap: anywhere">{{f.v}}</span></div></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 13px; color: #555B66">Auto-check:</span>
+          <span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFDDE1; color: #881337">AI · scam 93%</span>
+          <span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFE3D1; color: #7C2D12">Matches 3 other reports</span>
+          <span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #F1F3F6">Not yet in scam DB</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="note" style="font-size: 14px; font-weight: 600">Note for the team</label>
+          <textarea id="note" rows="2" placeholder="Visible to moderators only" style="box-sizing: border-box; width: 100%; padding: 12px 16px; border: 1px solid #DADDE2; border-radius: 14px; font: inherit; font-size: 14px; resize: none"></textarea>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #EEF0F3; padding-top: 20px">
+          <button style="height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #14161A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Verify + add to scam DB</button>
+          <button style="height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #FFF0BF; color: #713F12; font: inherit; font-size: 14px; font-weight: 600">Mark investigating</button>
+          <button style="height: 48px; padding: 0 18px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px">Download PDF</button>
+          <button style="margin-left: auto; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #555B66; font: inherit; font-size: 14px">Dismiss</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const tabs = [['Pending', 18, true], ['Investigating', 6], ['Verified', 142], ['Resolved', 310], ['Dismissed', 57]].map(([t, n, on]) => ({ t, n, sel: on ? 'true' : 'false',
+      style: 'height: 38px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; ' + (on ? 'background: #14161A; color: #FFFFFF' : 'background: #FFFFFF; color: #14161A') }));
+    const sev = (s) => 'font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; ' + (s === 'High' ? 'background: #FFDDE1; color: #881337' : s === 'Medium' ? 'background: #FFF0BF; color: #713F12' : 'background: #F1F3F6; color: #555B66');
+    const R = [
+      { id: '#WR-221', when: '2 days ago', s: 'High', t: 'UPI collect “Flipkart refund”', type: 'UPI fraud', amt: '₹4,999 lost', who: 'Asha R.', place: 'Bengaluru',
+        body: 'Got a collect request of ₹4,999 called “Flipkart refund”. I entered my PIN and the money left my account at 7:42 pm. The sender’s UPI ID was flipkartrefund@ybl.',
+        facts: [{ k: 'UPI ID', v: 'flipkartrefund@ybl' }, { k: 'Amount', v: '₹4,999' }, { k: 'Date', v: '3 Dec, 7:42 pm' }] },
+      { id: '#WR-219', when: '2 days ago', s: 'High', t: 'Digital arrest video call', type: 'Phone call', amt: '₹1.2 lakh lost', who: 'Karan M.', place: 'Delhi',
+        body: 'Man in police uniform said a parcel with drugs was booked in my name and kept me on video call for 3 hours until I transferred money “for verification”.',
+        facts: [{ k: 'Phone', v: '+91 70xxx xx118' }, { k: 'Amount', v: '₹1,20,000' }, { k: 'Date', v: '2 Dec, 11:10 am' }] },
+      { id: '#WR-216', when: '1 day ago', s: 'Medium', t: 'Fake electricity bill SMS', type: 'SMS scam', amt: 'No loss', who: 'Meera S.', place: 'Bengaluru',
+        body: 'SMS said power would be cut tonight and gave a number to call. The caller asked me to install AnyDesk to pay. I hung up.',
+        facts: [{ k: 'Sender', v: 'VM-BLLDSK' }, { k: 'Amount', v: '—' }, { k: 'Date', v: '3 Dec, 8:05 pm' }] },
+      { id: '#WR-214', when: '1 day ago', s: 'Low', t: 'Telegram “like videos” job group', type: 'Job / task scam', amt: 'No loss', who: 'Asha R.', place: 'Bengaluru',
+        body: 'Added to a Telegram group paying ₹50 per liked video. After 3 tasks they asked for a ₹1,000 “upgrade” deposit.',
+        facts: [{ k: 'Group', v: 't.me/likejobs_in' }, { k: 'Amount', v: '—' }, { k: 'Date', v: '3 Dec' }] }
+    ];
+    const cur = R[this.state.i];
+    const rows = R.map((r, i) => ({ ...r, sev: sev(r.s), pick: () => this.setState({ i }),
+      style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 18px; border-radius: 20px; font: inherit; color: #14161A; cursor: pointer; text-align: left; ' + (i === this.state.i ? 'background: #FFFFFF; border: 2px solid #14161A' : 'background: #FFFFFF; border: 2px solid transparent') }));
+    return { tabs, rows, cur };
+  }
+}
+</script>
+</body>
+</html>

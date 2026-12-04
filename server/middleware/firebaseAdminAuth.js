@@ -1,12 +1,71 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import jwt from 'jsonwebtoken';
 
 let firebaseAuth;
+
+const DEMO_JWT_ISSUER = 'walrus-demo-auth';
+
+function getDemoJwtSecret() {
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV !== 'production') {
+    return 'walrus-local-demo-jwt-secret';
+  }
+  return null;
+}
+
+export function signDemoToken({ uid, email, username, role, isAdmin }) {
+  const secret = getDemoJwtSecret();
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required for demo authentication in production');
+  }
+  return jwt.sign(
+    {
+      uid,
+      email,
+      username,
+      role,
+      isAdmin: Boolean(isAdmin),
+      isDemo: true,
+    },
+    secret,
+    {
+      expiresIn: '24h',
+      issuer: DEMO_JWT_ISSUER,
+    }
+  );
+}
 
 async function verifyIdentity(req, res, next) {
   const token = /^Bearer ([^\s]+)$/i.exec(req.get('authorization') ?? '')?.[1];
   if (!token) {
     return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  // Check if token is a backend-signed Demo JWT
+  const demoSecret = getDemoJwtSecret();
+  if (demoSecret) {
+    try {
+      const decoded = jwt.verify(token, demoSecret, { issuer: DEMO_JWT_ISSUER });
+      if (decoded?.isDemo && decoded?.uid) {
+        req.firebaseUserId = decoded.uid;
+        req.firebaseIdentity = {
+          uid: decoded.uid,
+          email: decoded.email,
+          username: decoded.username,
+          role: decoded.role || 'user',
+          admin: decoded.isAdmin === true,
+          isDemo: true,
+        };
+        return next();
+      }
+    } catch (jwtError) {
+      if (jwtError.name === 'TokenExpiredError') {
+        return res.status(401).json({ error: 'Demo session expired. Please sign in again.' });
+      }
+      // Not a valid demo JWT; fall through to Firebase ID token verification
+    }
   }
 
   const projectId = process.env.FIREBASE_PROJECT_ID?.trim();

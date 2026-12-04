@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vertical rhythm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 760px; height: 1320px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Vertical rhythm</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">The spacing from top to bottom of a page, using the Home page as the example. Every page follows the same steps.</p>
+    <span class="m" style="color: #3451F0">flex flex-col gap-5 on <main>; tiles use gap-4</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<sc-for list="{{rhythm}}" as="r" hint-placeholder-count="9">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="{{r.block}}">{{r.t}}</div>
+        <sc-if value="{{r.hasGap}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px; padding-left: 12px"><span style="{{r.gapBar}}"></span><span class="r">{{r.gap}}</span></div></sc-if>
+      </div>
+    </sc-for>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 760, "height": 1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Header → title", "v": "16"}, {"k": "Title → first block", "v": "20"}, {"k": "Between rows of tiles", "v": "16"}, {"k": "Section heading → its content", "v": "12"}, {"k": "Last block → page end", "v": "64"}];
+    const blk = (bg, h) => 'height: ' + h + 'px; border-radius: 10px; background: ' + bg + '; display: flex; align-items: center; padding: 0 14px; font-size: 13px; font-weight: 600';
+    const R = [
+      ['TopNav', '#14161A;color:#FFFFFF', 36, 'padding-top 16'],
+      ['Page title (H1 48) + subline', 'transparent;border:1px dashed #C9CDD4', 52, '20'],
+      ['Check bar · h 64', '#FFFFFF;border:1px solid #DADDE2', 36, '12 to its helper chips'],
+      ['Helper chips · h 32', 'transparent;border:1px dashed #C9CDD4', 22, '20'],
+      ['Row 1 · tiles', '#D9F2E3', 60, '16 between rows'],
+      ['Row 2 · tiles', '#E7E1FF', 50, '16'],
+      ['Row 3 · white cards', '#FFFFFF;border:1px solid #DADDE2', 50, '64 to page bottom'],
+      ['Inside a tile: kicker → title', '#FFF0BF', 30, '6'],
+      ['Inside a tile: title → content → CTA', '#FFF0BF', 30, '']
+    ];
+    const rhythm = R.map(([t, bg, h, gap]) => ({ t, gap, hasGap: !!gap, block: blk(bg, h), gapBar: 'width: 4px; height: ' + Math.max(8, Math.min(24, parseInt(gap) || 12)) + 'px; background: #F2A7B3; border-radius: 2px' }));
+    return { specs, rhythm };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 100%; box-sizing: border-box; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; color: #14161A">
+  <a href="Main.dc.html" aria-label="WALRUS home" style="display: flex; align-items: baseline; gap: 2px; color: #14161A; text-decoration: none">
+    <span style="font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">walrus</span>
+    <span style="width: 9px; height: 9px; border-radius: 999px; background: #3451F0"></span>
+  </a>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 5px; background: #14161A; border-radius: 999px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="7">
+      <a href="{{it.href}}" aria-current="{{it.current}}" style="{{it.style}}"><sc-if value="{{it.on}}" hint-placeholder-val="{{ false }}"><span style="{{it.dot}}"></span></sc-if>{{it.label}}</a>
+    </sc-for>
+  </nav>
+  <div style="display: flex; gap: 8px; align-items: center">
+    <button aria-label="Language: English" style="height: 40px; padding: 0 12px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #14161A">EN · हिं · ಕ</button>
+    <button aria-label="Notifications, 2 new" style="position: relative; width: 40px; height: 40px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; color: #14161A; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 999px; background: #F2683C; border: 2px solid #FFFFFF"></span></button>
+    <a href="Profile.dc.html" aria-label="Your profile" style="width: 40px; height: 40px; border-radius: 999px; background: #FFE3D1; color: #7C2D12; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; text-decoration: none">A</a>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","learn","check","hygiene","community","report","rewards","none"],"default":"home"},"$preview":{"width":1440,"height":88}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const list = [
+      ['home', 'Home', 'Main.dc.html', '#3451F0'],
+      ['learn', 'Learn', 'Learning.dc.html', '#2FA866'],
+      ['check', 'Check', 'Analyzer.dc.html', '#3451F0'],
+      ['hygiene', 'Hygiene', 'Hygiene.dc.html', '#7C5CF0'],
+      ['community', 'Community', 'Community.dc.html', '#F2683C'],
+      ['report', 'Report', 'Report.dc.html', '#E0435A'],
+      ['rewards', 'Rewards', 'Achievements.dc.html', '#E8B21C']
+    ];
+    const items = list.map(([id, label, href, c]) => {
+      const on = id === active;
+      return { label, href, on, current: on ? 'page' : 'false',
+        dot: 'width: 7px; height: 7px; border-radius: 999px; background: ' + c,
+        style: 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14px; text-decoration: none; ' +
+          (on ? 'background: #FFFFFF; color: #14161A; font-weight: 600' : 'color: #C9CDD4; font-weight: 500') };
+    });
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page shell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14161A}
+.d{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-0.03em}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.lab{font-size:11px;font-weight:600;color:#555B66;letter-spacing:0.06em;text-transform:uppercase}
+.r{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:#C0262D;background:#FFFFFF;padding:2px 6px;border-radius:6px;border:1px solid #F2A7B3;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1400px; height: 1120px; box-sizing: border-box; padding: 40px; background: #F1F3F6; font-family: Inter, system-ui, sans-serif; color: #14161A; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <span class="lab">LAYOUT · 03</span>
+    <h1 class="d" style="margin: 0; font-size: 36px; font-weight: 700; line-height: 1.15">Page shell</h1>
+    <p style="margin: 0; font-size: 15px; color: #555B66; line-height: 1.5">Every signed-in desktop page: TopNav (or AdminNav) on top, then one centred container. The page itself never has a background image or decoration.</p>
+    <span class="m" style="color: #3451F0">src/components/AppLayout.tsx · admin/AdminLayout.tsx</span>
+  </header>
+  <section aria-label="Examples" style="background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<div style="position: relative; width: 100%; background: #F1F3F6; border-radius: 16px; padding-bottom: 24px; outline: 1px dashed #C9CDD4">
+      <div style="height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px dashed #C9CDD4">
+        <span style="display: flex; gap: 8px; align-items: center"><span class="d" style="font-size: 20px; font-weight: 700">walrus.</span><span class="r">logo · left</span></span>
+        <span style="display: flex; gap: 8px; align-items: center"><span style="height: 32px; width: 300px; border-radius: 999px; background: #14161A"></span><span class="r">dock · centred · h 48</span></span>
+        <span style="display: flex; gap: 8px; align-items: center"><span class="r">actions · right · 40</span><span style="width: 28px; height: 28px; border-radius: 999px; background: #FFE3D1"></span></span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 6px 22px"><span class="r">header h 88 · padding 16 / 24</span><span class="r">wraps on narrow screens, gap 12 / 20</span></div>
+      <div style="margin: 30px auto 0; width: 86%; border-left: 2px solid #3451F0; border-right: 2px solid #3451F0; box-sizing: border-box; padding: 0 2%; position: relative">
+        <div style="position: absolute; top: -24px; left: 0; right: 0; display: flex; justify-content: center"><span class="r">container max-width 1240 · margin auto · padding-inline 24</span></div>
+        <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; height: 240px; padding-top: 18px">
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="12"><div style="background: rgba(52,81,240,0.10); border-radius: 6px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 11px; color: #1E3A8A; font-weight: 600">{{c}}</div></sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px"><span class="r">12 columns ≈ 85</span><span class="r">gutter 16</span><span class="r">content width 1192</span><span class="r">page bottom padding 64</span></div>
+      </div>
+    </div>
+  </section>
+  <section aria-label="Specs" style="background: #FFFFFF; border-radius: 24px; padding: 20px 28px; display: flex; flex-direction: column">
+    <span class="lab" style="padding-bottom: 8px">Spec</span>
+    <sc-for list="{{specs}}" as="s" hint-placeholder-count="6"><div style="display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid #EEF0F3; font-size: 13px; line-height: 1.45"><span style="width: 150px; flex: none; color: #555B66">{{s.k}}</span><span class="m" style="color: #14161A; font-size: 12.5px">{{s.v}}</span></div></sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1400, "height": 1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const specs = [{"k": "Root", "v": "min-h-screen bg-ground font-sans text-ink"}, {"k": "Header", "v": "<TopNav active=\"…\"/> · height 88 · not sticky on phones"}, {"k": "Container", "v": "max-w-[1240px] mx-auto px-6 pt-4 pb-16"}, {"k": "Page stack", "v": "flex flex-col gap-5 (20) · gap-6 (24) on form pages"}, {"k": "Public pages", "v": "PublicHeader instead of TopNav, same container"}, {"k": "Phone", "v": "TopNav hidden · BottomTabBar fixed · container px-4"}];
+    const cols = Array.from({ length: 12 }, (_, i) => String(i + 1));
+    return { specs, cols };
+  }
+}
+</script>
+</body>
+</html>

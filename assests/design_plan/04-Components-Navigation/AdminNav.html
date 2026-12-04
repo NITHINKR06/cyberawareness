@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 100%; box-sizing: border-box; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; font-family: Inter, system-ui, sans-serif; color: #14161A">
+  <a href="AdminDash.dc.html" aria-label="WALRUS admin home" style="display: flex; align-items: center; gap: 10px; color: #14161A; text-decoration: none">
+    <span style="display: flex; align-items: baseline; gap: 2px"><span style="font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">walrus</span><span style="width: 9px; height: 9px; border-radius: 999px; background: #7C5CF0"></span></span>
+    <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E7E1FF; color: #3B2A85">Admin</span>
+  </a>
+  <nav aria-label="Admin" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 5px; background: #E7E1FF; border-radius: 999px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+      <a href="{{it.href}}" aria-current="{{it.current}}" style="{{it.style}}">{{it.label}}<sc-if value="{{it.hasCount}}" hint-placeholder-val="{{ false }}"><span style="{{it.badge}}">{{it.count}}</span></sc-if></a>
+    </sc-for>
+  </nav>
+  <div style="display: flex; gap: 8px; align-items: center">
+    <a href="Main.dc.html" style="height: 40px; padding: 0 14px; border: 1px solid #DADDE2; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #14161A; text-decoration: none">Open user app</a>
+    <span aria-label="Signed in as Meghna, moderator" style="width: 40px; height: 40px; border-radius: 999px; background: #14161A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">M</span>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","reports","users","content","scams"],"default":"overview"},"$preview":{"width":1440,"height":88}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'overview';
+    const list = [['overview', 'Overview', 'AdminDash.dc.html', ''], ['reports', 'Reports', 'AdminReports.dc.html', '18'], ['users', 'Users', 'AdminUsers.dc.html', ''], ['content', 'Content', 'AdminContent.dc.html', '7'], ['scams', 'Scam database', 'AdminScams.dc.html', '']];
+    const items = list.map(([id, label, href, count]) => {
+      const on = id === active;
+      return { label, href, count, hasCount: !!count, current: on ? 'page' : 'false',
+        badge: 'margin-left: 8px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; ' + (on ? 'background: #E7E1FF; color: #3B2A85' : 'background: #FFFFFF; color: #3B2A85'),
+        style: 'display: flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14px; text-decoration: none; ' + (on ? 'background: #14161A; color: #FFFFFF; font-weight: 600' : 'color: #3B2A85; font-weight: 500') };
+    });
+    return { items };
+  }
+}
+</script>
+</body>
+</html>

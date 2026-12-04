@@ -19,11 +19,13 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
+import { authService, DEMO_TOKEN_KEY, DEMO_USER_KEY } from '../services/backendApi';
 import type { User } from '../types';
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
+  demoLogin: (role?: 'user' | 'admin') => Promise<User>;
   register: (username: string, email: string, password: string) => Promise<void>;
   updateUser: (updateData: { username?: string; email?: string; currentPassword?: string; newPassword?: string }) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -39,24 +41,47 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
 
-  // Listen to Firebase auth state changes
+  // Listen to Firebase auth state changes and restore demo session if present
   useEffect(() => {
+    let active = true;
+    const demoToken = localStorage.getItem(DEMO_TOKEN_KEY);
+    const demoUserRaw = localStorage.getItem(DEMO_USER_KEY);
+
+    if (demoToken && demoUserRaw) {
+      try {
+        const parsedDemoUser = JSON.parse(demoUserRaw) as User;
+        setUser(parsedDemoUser);
+        setIsLoading(false);
+        authService.verify().catch(() => {
+          if (!active) return;
+          authService.clearDemoAuth();
+          setUser(null);
+        });
+      } catch {
+        authService.clearDemoAuth();
+      }
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        authService.clearDemoAuth();
         setFirebaseUser(firebaseUser);
         // Fetch additional user data from Firestore
         await loadUserData(firebaseUser.uid);
-      } else {
+      } else if (!localStorage.getItem(DEMO_TOKEN_KEY)) {
         setFirebaseUser(null);
         setUser(null);
         // Clear Firebase user ID from localStorage on logout
         localStorage.removeItem('firebaseUserId');
         localStorage.removeItem('user');
       }
-      setIsLoading(false);
+      if (active) setIsLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   // Load user data from Firestore
@@ -123,9 +148,28 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Demo login function (posts to backend and receives real signed JWT)
+  const demoLogin = async (role: 'user' | 'admin' = 'user'): Promise<User> => {
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+      const data = await authService.demoLogin(role);
+      const demoUser: User = data.user;
+      setFirebaseUser(null);
+      setUser(demoUser);
+      localStorage.setItem('user', JSON.stringify(demoUser));
+      return demoUser;
+    } catch (error: any) {
+      console.error('Demo login error:', error);
+      throw new Error(error?.response?.data?.error || 'Demo login failed. Please check that the backend server is running.');
+    }
+  };
+
   // Login function
   const login = async (email: string, password: string) => {
     try {
+      authService.clearDemoAuth();
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       await loadUserData(userCredential.user.uid);
     } catch (error: any) {
@@ -269,7 +313,10 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   // Logout function
   const logout = async () => {
     try {
-      await signOut(auth);
+      authService.logout();
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
       setUser(null);
       setFirebaseUser(null);
       // Clear Firebase user ID from localStorage
@@ -294,6 +341,7 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={{ 
       user, 
       login, 
+      demoLogin,
       register, 
       updateUser, 
       refreshUser,
