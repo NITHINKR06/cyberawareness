@@ -1,40 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Star } from 'lucide-react';
 import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
-import DataTable from './shared/DataTable';
-import '../styles/kali-theme.css';
+import { toastService } from '../../utils/toast';
+import DataTable, { Column } from './shared/DataTable';
+import { Avatar, Button, Chip, Modal, PageHeader, Select, Tabs } from '../../components/ui';
 
-interface User {
+interface UserRow extends Record<string, unknown> {
   _id: string;
   username: string;
   email: string;
   role: string;
-  isAdmin: boolean;
-  isActive: boolean;
   isBanned: boolean;
-  banReason?: string;
+  isActive: boolean;
   level: number;
   totalPoints: number;
-  currentStreak: number;
   createdAt: string;
-  lastActivity: string;
 }
 
 const UsersManager: React.FC = () => {
-  const { t } = useTranslation();
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [showModal, setShowModal] = useState(false);
-
-  useEffect(() => {
-    fetchUsers();
-  }, [currentPage, searchQuery]);
+  const [roleFilter, setRoleFilter] = useState('All');
+  const [selectedUser, setSelectedUser] = useState<UserRow | null>(null);
+  const [selectedRole, setSelectedRole] = useState('user');
+  const [showBanModal, setShowBanModal] = useState(false);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -45,303 +37,272 @@ const UsersManager: React.FC = () => {
         limit: '10',
         search: searchQuery,
       });
-
       const response = await fetch(`${getApiBaseUrl()}/admin/users?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch users');
+      if (response.ok) {
+        const data = await response.json();
+        const list: UserRow[] = Array.isArray(data.users) ? data.users : [];
+        setUsers(list);
+        setTotalPages(data.totalPages || 1);
+        setTotalUsers(data.totalUsers || list.length);
+        if (!selectedUser && list.length > 0) {
+          setSelectedUser(list[0]);
+          setSelectedRole(list[0].role || 'user');
+        }
       }
-
-      const data = await response.json();
-      setUsers(data.users);
-      setTotalPages(data.totalPages);
-      setTotalUsers(data.total || data.users.length);
-    } catch (error) {
-      console.error('Error fetching users:', error);
+    } catch {
+      // keep empty
     } finally {
       setLoading(false);
     }
   };
 
-  const handleEdit = (user: User) => {
-    setEditingUser(user);
-    setShowModal(true);
-  };
+  useEffect(() => {
+    fetchUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, searchQuery]);
 
-  const handleDelete = async (user: User) => {
+  const handleSaveRole = async () => {
+    if (!selectedUser) return;
     try {
       const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/users/${user._id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        fetchUsers();
-      }
-    } catch (error) {
-      console.error('Error deleting user:', error);
-    }
-  };
-
-  const handleBulkDelete = async (userIds: string[]) => {
-    try {
-      const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/bulk/users/delete`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ userIds })
-      });
-
-      if (response.ok) {
-        fetchUsers();
-      }
-    } catch (error) {
-      console.error('Error bulk deleting users:', error);
-    }
-  };
-
-  const handleBanToggle = async (user: User) => {
-    try {
-      const token = await getFirebaseIdToken();
-      const endpoint = user.isBanned ? 'unban' : 'ban';
-      const response = await fetch(`${getApiBaseUrl()}/admin/users/${user._id}/${endpoint}`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ reason: 'Admin action' })
-      });
-
-      if (response.ok) {
-        fetchUsers();
-      }
-    } catch (error) {
-      console.error('Error toggling ban:', error);
-    }
-  };
-
-  const handleSaveUser = async () => {
-    if (!editingUser) return;
-
-    try {
-      const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/users/${editingUser._id}`, {
+      const res = await fetch(`${getApiBaseUrl()}/admin/users/${selectedUser._id}`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(editingUser)
+        body: JSON.stringify({ role: selectedRole }),
       });
-
-      if (response.ok) {
-        setShowModal(false);
-        setEditingUser(null);
+      if (res.ok) {
+        toastService.success('User updated.');
         fetchUsers();
+      } else {
+        toastService.error('Could not update user.');
       }
-    } catch (error) {
-      console.error('Error updating user:', error);
+    } catch {
+      toastService.error('Could not update user.');
     }
   };
 
-  const columns = [
+  const handleBanToggle = async () => {
+    if (!selectedUser) return;
+    try {
+      const token = await getFirebaseIdToken();
+      const res = await fetch(`${getApiBaseUrl()}/admin/users/${selectedUser._id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ isBanned: !selectedUser.isBanned }),
+      });
+      if (res.ok) {
+        toastService.success(selectedUser.isBanned ? 'User unbanned.' : 'User banned.');
+        setShowBanModal(false);
+        fetchUsers();
+      }
+    } catch {
+      toastService.error('Action failed.');
+    }
+  };
+
+  const filteredUsers = users.filter((u) => {
+    if (roleFilter === 'All') return true;
+    if (roleFilter === 'Banned') return u.isBanned;
+    if (roleFilter === 'Admins') return u.role === 'admin' || u.role === 'superadmin';
+    if (roleFilter === 'Moderators') return u.role === 'moderator';
+    return true;
+  });
+
+  const columns: Column<UserRow>[] = [
     {
       key: 'username',
-      label: t('admin.users.username', 'Username'),
-      render: (value: string, row: User) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span>{value}</span>
-          {row.isAdmin && <span className="badge badge-danger">ADMIN</span>}
+      label: 'User',
+      render: (_, row) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar name={row.username} id={row._id} size={34} />
+          <div className="flex flex-col">
+            <b className="font-semibold text-ink dark:text-ground">{row.username}</b>
+            <span className="text-[12px] text-secondary dark:text-secondary-dark">
+              {row.email}
+            </span>
+          </div>
         </div>
-      )
-    },
-    {
-      key: 'email',
-      label: t('admin.users.email', 'Email'),
+      ),
     },
     {
       key: 'role',
-      label: t('admin.users.role', 'Role'),
-      render: (value: string) => (
-        <span className={`badge badge-${value === 'admin' || value === 'superadmin' ? 'danger' : value === 'moderator' ? 'warning' : 'info'}`}>
-          {value}
-        </span>
-      )
+      label: 'Role',
+      render: (val) => <span className="capitalize">{String(val || 'user')}</span>,
     },
-    {
-      key: 'level',
-      label: t('admin.users.level', 'Level'),
-      render: (value: number) => (
-        <span style={{ color: 'var(--kali-cyan)' }}>{t('common.level', 'Level {{level}}').replace('{{level}}', value.toString())}</span>
-      )
-    },
+    { key: 'level', label: 'Level' },
     {
       key: 'totalPoints',
-      label: t('admin.users.points', 'Points'),
-      render: (value: number) => (
-        <span style={{ color: 'var(--kali-yellow)' }} className="flex items-center gap-1">
-          <Star className="w-4 h-4" />
-          {value}
-        </span>
-      )
+      label: 'Points',
+      render: (val) => <span className="tabular-nums">{Number(val || 0).toLocaleString()}</span>,
     },
     {
-      key: 'isActive',
-      label: t('admin.users.status', 'Status'),
-      render: (value: boolean, row: User) => {
-        if (row.isBanned) {
-          return <span className="badge badge-danger">{t('admin.users.banned', 'BANNED')}</span>;
-        }
-        return <span className={`badge badge-${value ? 'success' : 'warning'}`}>
-          {value ? t('admin.users.active', 'ACTIVE') : t('admin.users.inactive', 'INACTIVE')}
-        </span>;
-      }
+      key: 'isBanned',
+      label: 'Status',
+      render: (_, row) => (
+        <Chip tone={row.isBanned ? 'scam' : row.isActive ? 'safe' : 'neutral'}>
+          {row.isBanned ? 'Banned' : row.isActive ? 'Active' : 'Inactive'}
+        </Chip>
+      ),
     },
-    {
-      key: 'createdAt',
-      label: t('admin.users.joined', 'Joined'),
-      render: (value: string) => new Date(value).toLocaleDateString()
-    },
-    {
-      key: 'actions',
-      label: t('admin.users.quickActions', 'Quick Actions'),
-      render: (_: any, row: User) => (
-        <button
-          onClick={() => handleBanToggle(row)}
-          className={`terminal-btn ${row.isBanned ? 'terminal-btn-primary' : 'terminal-btn-danger'}`}
-          style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
-        >
-          {row.isBanned ? `✓ ${t('admin.users.unban', 'Unban')}` : `⛔ ${t('admin.users.ban', 'Ban')}`}
-        </button>
-      )
-    }
   ];
 
   return (
-    <div>
-      <div className="terminal-card">
-        <div className="terminal-card-header">
-          <h2 className="terminal-card-title">👥 {t('admin.users.userManagement', 'USER MANAGEMENT')}</h2>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <span className="badge badge-info">{t('admin.users.total', 'Total')}: {totalUsers}</span>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        isAdmin
+        title="Users"
+        count={totalUsers.toLocaleString()}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              aria-label="Search users"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search name or email…"
+              className="h-11 w-[240px] px-4 rounded-full bg-surface text-[14px] text-ink border-0 focus:outline-none dark:bg-surface-dark dark:text-ground"
+            />
+            <Tabs
+              variant="pills"
+              ariaLabel="Filter users"
+              value={roleFilter}
+              onChange={setRoleFilter}
+              items={[
+                { id: 'All', label: 'All' },
+                { id: 'Admins', label: 'Admins' },
+                { id: 'Moderators', label: 'Moderators' },
+                { id: 'Banned', label: 'Banned' },
+              ]}
+            />
           </div>
+        }
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-8">
+          <DataTable
+            columns={columns}
+            data={filteredUsers}
+            loading={loading}
+            selectedId={selectedUser?._id}
+            onSelectRow={(row) => {
+              setSelectedUser(row);
+              setSelectedRole(row.role || 'user');
+            }}
+            onEdit={(row) => {
+              setSelectedUser(row);
+              setSelectedRole(row.role || 'user');
+            }}
+            pagination={{
+              currentPage,
+              totalPages,
+              onPageChange: setCurrentPage,
+            }}
+          />
         </div>
 
-        <DataTable
-          columns={columns}
-          data={users}
-          loading={loading}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onBulkDelete={handleBulkDelete}
-          searchable={true}
-          onSearch={setSearchQuery}
-          selectable={true}
-          pagination={{
-            currentPage,
-            totalPages,
-            onPageChange: setCurrentPage
-          }}
-        />
+        <aside
+          aria-label="Edit user"
+          className="lg:col-span-4 bg-lilac rounded-3xl p-6 flex flex-col gap-4 dark:bg-lilac-dark"
+        >
+          {selectedUser ? (
+            <>
+              <div className="flex items-center gap-3.5">
+                <Avatar name={selectedUser.username} id={selectedUser._id} size={56} />
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="font-display text-[24px] font-bold text-ink dark:text-ground truncate">
+                    {selectedUser.username}
+                  </span>
+                  <span className="text-[13px] text-lilac-ink dark:text-lilac-ink-dark truncate">
+                    {selectedUser.email}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-surface rounded-input p-3 dark:bg-surface-dark">
+                  <span className="font-display text-[22px] font-bold block tabular-nums">
+                    {(selectedUser.totalPoints || 0).toLocaleString()}
+                  </span>
+                  <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                    points
+                  </span>
+                </div>
+                <div className="bg-surface rounded-input p-3 dark:bg-surface-dark">
+                  <span className="font-display text-[22px] font-bold block tabular-nums">
+                    {selectedUser.level || 1}
+                  </span>
+                  <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                    level
+                  </span>
+                </div>
+                <div className="bg-surface rounded-input p-3 dark:bg-surface-dark">
+                  <span className="font-display text-[22px] font-bold block">
+                    {selectedUser.isBanned ? 'Yes' : 'No'}
+                  </span>
+                  <span className="text-[12px] text-secondary dark:text-secondary-dark">
+                    banned
+                  </span>
+                </div>
+              </div>
+
+              <Select
+                label="Role"
+                onLilacPanel
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                options={[
+                  { value: 'user', label: 'User' },
+                  { value: 'moderator', label: 'Moderator' },
+                  { value: 'admin', label: 'Admin' },
+                  { value: 'superadmin', label: 'Super Admin' },
+                ]}
+              />
+
+              <Button onClick={handleSaveRole}>Save changes</Button>
+              <Button variant="destructive" onClick={() => setShowBanModal(true)}>
+                {selectedUser.isBanned ? 'Unban user…' : 'Ban user…'}
+              </Button>
+            </>
+          ) : (
+            <p className="text-[14px] text-lilac-ink dark:text-lilac-ink-dark m-0">
+              Select a user row to edit role or status.
+            </p>
+          )}
+        </aside>
       </div>
 
-      {/* Edit Modal */}
-      {showModal && editingUser && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">{t('admin.users.editUser', 'EDIT USER')}: {editingUser.username}</h3>
-              <button onClick={() => setShowModal(false)} className="terminal-btn">✕</button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ color: 'var(--kali-text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
-                  {t('admin.users.username', 'Username')}
-                </label>
-                <input
-                  type="text"
-                  className="terminal-input"
-                  value={editingUser.username}
-                  onChange={(e) => setEditingUser({ ...editingUser, username: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label style={{ color: 'var(--kali-text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
-                  {t('admin.users.email', 'Email')}
-                </label>
-                <input
-                  type="email"
-                  className="terminal-input"
-                  value={editingUser.email}
-                  onChange={(e) => setEditingUser({ ...editingUser, email: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label style={{ color: 'var(--kali-text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
-                  {t('admin.users.role', 'Role')}
-                </label>
-                <select
-                  className="terminal-select"
-                  value={editingUser.role}
-                  onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}
-                >
-                  <option value="user">{t('admin.users.user', 'User')}</option>
-                  <option value="moderator">{t('admin.users.moderator', 'Moderator')}</option>
-                  <option value="admin">{t('admin.users.admin', 'Admin')}</option>
-                  <option value="superadmin">{t('admin.users.superAdmin', 'Super Admin')}</option>
-                </select>
-              </div>
-
-              <div>
-                <label style={{ color: 'var(--kali-text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
-                  {t('admin.users.level', 'Level')}
-                </label>
-                <input
-                  type="number"
-                  className="terminal-input"
-                  value={editingUser.level}
-                  onChange={(e) => setEditingUser({ ...editingUser, level: parseInt(e.target.value) })}
-                />
-              </div>
-
-              <div>
-                <label style={{ color: 'var(--kali-text-secondary)', display: 'block', marginBottom: '0.25rem' }}>
-                  {t('admin.users.totalPoints', 'Total Points')}
-                </label>
-                <input
-                  type="number"
-                  className="terminal-input"
-                  value={editingUser.totalPoints}
-                  onChange={(e) => setEditingUser({ ...editingUser, totalPoints: parseInt(e.target.value) })}
-                />
-              </div>
-
-              <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-                <button onClick={handleSaveUser} className="terminal-btn terminal-btn-primary">
-                  💾 {t('admin.users.saveChanges', 'Save Changes')}
-                </button>
-                <button onClick={() => setShowModal(false)} className="terminal-btn">
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={showBanModal}
+        onClose={() => setShowBanModal(false)}
+        title={selectedUser?.isBanned ? 'Unban user?' : 'Ban user?'}
+        description={
+          selectedUser?.isBanned
+            ? `Restore access for ${selectedUser?.username}?`
+            : `${selectedUser?.username} will lose access to posting and checks.`
+        }
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setShowBanModal(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleBanToggle}>
+              {selectedUser?.isBanned ? 'Unban' : 'Ban user'}
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 };

@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
-import { Search, Trash2, Edit, Trash } from 'lucide-react';
-import '../../styles/kali-theme.css';
+import { Button, Pagination, Skeleton } from '../../../components/ui';
 
-interface Column {
+export interface Column<T extends Record<string, unknown>> {
   key: string;
   label: string;
-  render?: (value: any, row: any) => React.ReactNode;
+  render?: (value: unknown, row: T) => React.ReactNode;
   sortable?: boolean;
 }
 
-interface DataTableProps {
-  columns: Column[];
-  data: any[];
-  onEdit?: (row: any) => void;
-  onDelete?: (row: any) => void;
-  onBulkDelete?: (selectedIds: string[]) => void;
+export interface DataTableProps<T extends Record<string, unknown>> {
+  columns: Column<T>[];
+  data: T[];
+  selectedId?: string;
+  onSelectRow?: (row: T) => void;
+  onEdit?: (row: T) => void;
+  onDelete?: (row: T) => void;
   loading?: boolean;
   pagination?: {
     currentPage: number;
@@ -23,214 +23,145 @@ interface DataTableProps {
   };
   searchable?: boolean;
   onSearch?: (query: string) => void;
-  selectable?: boolean;
 }
 
-const DataTable: React.FC<DataTableProps> = ({
+function DataTable<T extends Record<string, unknown>>({
   columns,
   data,
+  selectedId,
+  onSelectRow,
   onEdit,
   onDelete,
-  onBulkDelete,
   loading = false,
   pagination,
   searchable = false,
   onSearch,
-  selectable = false,
-}) => {
-  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+}: DataTableProps<T>) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
-
-  const handleSelectAll = () => {
-    if (selectedRows.size === data.length) {
-      setSelectedRows(new Set());
-    } else {
-      setSelectedRows(new Set(data.map(row => row._id || row.id)));
-    }
-  };
-
-  const handleSelectRow = (id: string) => {
-    const newSelected = new Set(selectedRows);
-    if (newSelected.has(id)) {
-      newSelected.delete(id);
-    } else {
-      newSelected.add(id);
-    }
-    setSelectedRows(newSelected);
-  };
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(
+    null
+  );
 
   const handleSort = (key: string) => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
+    setSortConfig((prev) =>
+      prev && prev.key === key && prev.direction === 'asc'
+        ? { key, direction: 'desc' }
+        : { key, direction: 'asc' }
+    );
   };
 
   const sortedData = React.useMemo(() => {
     if (!sortConfig) return data;
-
     return [...data].sort((a, b) => {
-      const aValue = a[sortConfig.key];
-      const bValue = b[sortConfig.key];
-
-      if (aValue === null || aValue === undefined) return 1;
-      if (bValue === null || bValue === undefined) return -1;
-
-      if (aValue < bValue) {
-        return sortConfig.direction === 'asc' ? -1 : 1;
-      }
-      if (aValue > bValue) {
-        return sortConfig.direction === 'asc' ? 1 : -1;
-      }
+      const av = a[sortConfig.key];
+      const bv = b[sortConfig.key];
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (av < bv) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (av > bv) return sortConfig.direction === 'asc' ? 1 : -1;
       return 0;
     });
   }, [data, sortConfig]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (onSearch) {
-      onSearch(searchQuery);
-    }
-  };
-
-  const handleBulkDelete = () => {
-    if (onBulkDelete && selectedRows.size > 0) {
-      if (window.confirm(`Are you sure you want to delete ${selectedRows.size} items?`)) {
-        onBulkDelete(Array.from(selectedRows));
-        setSelectedRows(new Set());
-      }
-    }
-  };
-
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
-        <div className="terminal-loader"></div>
-      </div>
-    );
+    return <Skeleton rows={5} />;
   }
 
   return (
-    <div>
-      {/* Search and Bulk Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', gap: '1rem', flexWrap: 'wrap' }}>
-        {searchable && (
-          <form onSubmit={handleSearch} style={{ display: 'flex', gap: '0.5rem', flex: 1, maxWidth: '400px' }}>
-            <input
-              type="text"
-              className="terminal-input"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ flex: 1 }}
-            />
-            <button type="submit" className="terminal-btn flex items-center gap-2">
-              <Search className="w-4 h-4" />
-              Search
-            </button>
-          </form>
-        )}
+    <div className="flex flex-col gap-3">
+      {searchable && onSearch && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearch(searchQuery);
+          }}
+          className="flex gap-2"
+        >
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              onSearch(e.target.value);
+            }}
+            placeholder="Search…"
+            className="h-11 w-full max-w-[280px] px-4 rounded-full bg-surface text-[14px] text-ink border border-border focus:outline-none dark:bg-surface-dark dark:border-line-dark dark:text-ground"
+          />
+        </form>
+      )}
 
-        {selectable && selectedRows.size > 0 && (
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <span style={{ color: 'var(--kali-text-secondary)' }}>
-              {selectedRows.size} selected
-            </span>
-            {onBulkDelete && (
-              <button onClick={handleBulkDelete} className="terminal-btn terminal-btn-danger flex items-center gap-2">
-                <Trash2 className="w-4 h-4" />
-                Delete Selected
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Table */}
-      <div style={{ overflowX: 'auto' }}>
-        <table className="data-table">
-          <thead>
-            <tr>
-              {selectable && (
-                <th style={{ width: '50px' }}>
-                  <input
-                    type="checkbox"
-                    checked={selectedRows.size === data.length && data.length > 0}
-                    onChange={handleSelectAll}
-                    style={{ cursor: 'pointer' }}
-                  />
-                </th>
-              )}
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  onClick={() => column.sortable !== false && handleSort(column.key)}
-                  style={{ cursor: column.sortable !== false ? 'pointer' : 'default' }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    {column.label}
-                    {column.sortable !== false && sortConfig?.key === column.key && (
-                      <span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
-                    )}
-                  </div>
-                </th>
-              ))}
-              {(onEdit || onDelete) && <th>Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {sortedData.length === 0 ? (
+      <div className="bg-surface rounded-3xl px-4 py-3 dark:bg-surface-dark">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] border-collapse">
+            <thead>
               <tr>
-                <td colSpan={columns.length + (selectable ? 1 : 0) + (onEdit || onDelete ? 1 : 0)} style={{ textAlign: 'center', padding: '2rem' }}>
-                  <span style={{ color: 'var(--kali-text-secondary)' }}>No data available</span>
-                </td>
+                {columns.map((col) => (
+                  <th
+                    key={col.key}
+                    onClick={() => col.sortable && handleSort(col.key)}
+                    className={`text-left text-[12px] font-medium text-secondary py-3 px-2.5 border-b border-line dark:text-secondary-dark dark:border-line-dark ${
+                      col.sortable ? 'cursor-pointer hover:text-ink dark:hover:text-ground' : ''
+                    }`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+                {(onEdit || onDelete) && (
+                  <th className="text-left text-[12px] font-medium text-secondary py-3 px-2.5 border-b border-line dark:border-line-dark">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
-            ) : (
-              sortedData.map((row) => {
-                const rowId = row._id || row.id;
+            </thead>
+            <tbody>
+              {sortedData.map((row, idx) => {
+                const rowId = String(row._id || row.id || idx);
+                const isSelected = Boolean(selectedId && selectedId === rowId);
                 return (
-                  <tr key={rowId}>
-                    {selectable && (
-                      <td>
-                        <input
-                          type="checkbox"
-                          checked={selectedRows.has(rowId)}
-                          onChange={() => handleSelectRow(rowId)}
-                          style={{ cursor: 'pointer' }}
-                        />
-                      </td>
-                    )}
-                    {columns.map((column) => (
-                      <td key={column.key}>
-                        {column.render ? column.render(row[column.key], row) : row[column.key]}
-                      </td>
-                    ))}
+                  <tr
+                    key={rowId}
+                    onClick={() => onSelectRow?.(row)}
+                    className={`${
+                      isSelected
+                        ? 'bg-[#F6F4FF] dark:bg-lilac-dark/40'
+                        : 'hover:bg-ground/40 dark:hover:bg-line-dark/30'
+                    } ${onSelectRow ? 'cursor-pointer' : ''}`}
+                  >
+                    {columns.map((col) => {
+                      const val = row[col.key];
+                      return (
+                        <td
+                          key={col.key}
+                          className="py-3 px-2.5 border-b border-line text-[14px] text-ink dark:border-line-dark dark:text-ground"
+                        >
+                          {col.render ? col.render(val, row) : String(val ?? '—')}
+                        </td>
+                      );
+                    })}
                     {(onEdit || onDelete) && (
-                      <td>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <td className="py-3 px-2.5 border-b border-line dark:border-line-dark">
+                        <div className="flex items-center gap-1.5">
                           {onEdit && (
-                            <button 
-                              onClick={() => onEdit(row)} 
-                              className="terminal-btn terminal-btn-primary flex items-center gap-1"
-                              style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
+                            <Button
+                              variant="secondary"
+                              size="xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(row);
+                              }}
                             >
-                              <Edit className="w-3 h-3" />
                               Edit
-                            </button>
+                            </Button>
                           )}
                           {onDelete && (
                             <button
-                              onClick={() => {
-                                if (window.confirm('Are you sure you want to delete this item?')) {
-                                  onDelete(row);
-                                }
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(row);
                               }}
-                              className="terminal-btn terminal-btn-danger flex items-center gap-1"
-                              style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
+                              className="h-9 px-3 rounded-full bg-ground text-[13px] font-medium text-ink hover:bg-rose hover:text-rose-ink transition-colors dark:bg-line-dark dark:text-ground walrus-focus"
                             >
-                              <Trash className="w-3 h-3" />
                               Delete
                             </button>
                           )}
@@ -239,38 +170,23 @@ const DataTable: React.FC<DataTableProps> = ({
                     )}
                   </tr>
                 );
-              })
-            )}
-          </tbody>
-        </table>
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Pagination */}
-      {pagination && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '1.5rem' }}>
-          <button
-            onClick={() => pagination.onPageChange(pagination.currentPage - 1)}
-            disabled={pagination.currentPage === 1}
-            className="terminal-btn"
-            style={{ opacity: pagination.currentPage === 1 ? 0.5 : 1 }}
-          >
-            ← Previous
-          </button>
-          <span style={{ color: 'var(--kali-text-secondary)' }}>
-            Page {pagination.currentPage} of {pagination.totalPages}
-          </span>
-          <button
-            onClick={() => pagination.onPageChange(pagination.currentPage + 1)}
-            disabled={pagination.currentPage === pagination.totalPages}
-            className="terminal-btn"
-            style={{ opacity: pagination.currentPage === pagination.totalPages ? 0.5 : 1 }}
-          >
-            Next →
-          </button>
+      {pagination && pagination.totalPages > 1 && (
+        <div className="pt-2">
+          <Pagination
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            onPageChange={pagination.onPageChange}
+          />
         </div>
       )}
     </div>
   );
-};
+}
 
 export default DataTable;

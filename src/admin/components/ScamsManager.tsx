@@ -1,37 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Shield } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { getApiBaseUrl, getFirebaseIdToken } from '../../services/backendApi';
-import DataTable from './shared/DataTable';
-import '../styles/kali-theme.css';
+import { toastService } from '../../utils/toast';
+import DataTable, { Column } from './shared/DataTable';
+import { Button, Chip, FilterChip, PageHeader } from '../../components/ui';
 
-interface Scam {
+interface ScamRow extends Record<string, unknown> {
   _id: string;
   title: string;
-  description: string;
   category: string;
   severity: string;
   websiteUrl?: string;
   phoneNumber?: string;
-  emailAddress?: string;
   isVerified: boolean;
   reportCount: number;
   createdAt: string;
-  updatedAt: string;
 }
 
+const CATEGORIES = [
+  'All',
+  'Phishing',
+  'Fraud',
+  'Investment',
+  'Identity theft',
+  'Romance',
+  'Other',
+];
+
 const ScamsManager: React.FC = () => {
-  const { t } = useTranslation();
-  const [scams, setScams] = useState<Scam[]>([]);
+  const [scams, setScams] = useState<ScamRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
-
-  useEffect(() => {
-    fetchScams();
-  }, [currentPage, searchQuery, categoryFilter]);
+  const [categoryFilter, setCategoryFilter] = useState('All');
 
   const fetchScams = async () => {
     setLoading(true);
@@ -40,219 +41,148 @@ const ScamsManager: React.FC = () => {
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: '10',
-        search: searchQuery,
-        ...(categoryFilter && { category: categoryFilter })
+        ...(categoryFilter !== 'All' && { category: categoryFilter.toLowerCase() }),
       });
-
-      const response = await fetch(`${getApiBaseUrl()}/admin/scams?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const res = await fetch(`${getApiBaseUrl()}/admin/scams?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch scams');
+      if (res.ok) {
+        const data = await res.json();
+        setScams(Array.isArray(data.scams) ? data.scams : []);
+        setTotalPages(data.totalPages || 1);
       }
-
-      const data = await response.json();
-      setScams(data.scams || data);
-      setTotalPages(data.totalPages || 1);
-    } catch (error) {
-      console.error('Error fetching scams:', error);
+    } catch {
+      setScams([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleEdit = async (scam: Scam) => {
-    const newCategory = prompt('Enter new category:', scam.category);
-    if (newCategory) {
-      try {
-        const token = await getFirebaseIdToken();
-        const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ category: newCategory })
-        });
+  useEffect(() => {
+    fetchScams();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, categoryFilter]);
 
-        if (response.ok) {
-          fetchScams();
-        }
-      } catch (error) {
-        console.error('Error updating scam:', error);
-      }
-    }
-  };
-
-  const handleDelete = async (scam: Scam) => {
-    if (!window.confirm('Are you sure you want to delete this scam record?')) return;
-
+  const handleDelete = async (row: ScamRow) => {
     try {
       const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
+      const res = await fetch(`${getApiBaseUrl()}/admin/scams/${row._id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      if (response.ok) {
+      if (res.ok) {
+        toastService.success('Entry removed.');
         fetchScams();
       }
-    } catch (error) {
-      console.error('Error deleting scam:', error);
+    } catch {
+      toastService.error('Could not delete entry.');
     }
   };
 
-  const handleBulkDelete = async (scamIds: string[]) => {
-    if (!window.confirm(`Are you sure you want to delete ${scamIds.length} scam records?`)) return;
-
-    try {
-      const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/bulk/scams/delete`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ scamIds })
-      });
-
-      if (response.ok) {
-        fetchScams();
-      }
-    } catch (error) {
-      console.error('Error bulk deleting scams:', error);
-    }
-  };
-
-  const handleVerifyToggle = async (scam: Scam) => {
-    try {
-      const token = await getFirebaseIdToken();
-      const response = await fetch(`${getApiBaseUrl()}/admin/scams/${scam._id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ isVerified: !scam.isVerified })
-      });
-
-      if (response.ok) {
-        fetchScams();
-      }
-    } catch (error) {
-      console.error('Error toggling verification:', error);
-    }
-  };
-
-  const columns = [
+  const columns: Column<ScamRow>[] = [
     {
       key: 'title',
-      label: t('admin.scams.title', 'Title'),
-      render: (value: string) => (
-        <span style={{ fontWeight: 'bold' }}>{value}</span>
-      )
+      label: 'Entry',
+      render: (_, row) => (
+        <div className="flex flex-col gap-0.5">
+          <b className="font-semibold text-ink dark:text-ground">{row.title}</b>
+          <span className="font-mono text-[12px] text-secondary dark:text-secondary-dark">
+            {row.websiteUrl || row.phoneNumber || '—'}
+          </span>
+        </div>
+      ),
     },
     {
       key: 'category',
-      label: t('admin.scams.category', 'Category'),
-      render: (value: string) => (
-        <span className="badge badge-info">{value}</span>
-      )
+      label: 'Category',
+      render: (v) => <span className="capitalize">{String(v || 'Other')}</span>,
     },
     {
       key: 'severity',
-      label: t('admin.scams.severity', 'Severity'),
-      render: (value: string) => (
-        <span className={`badge badge-${value === 'high' ? 'danger' : value === 'medium' ? 'warning' : 'success'}`}>
-          {value ? value.toUpperCase() : 'N/A'}
-        </span>
-      )
-    },
-    {
-      key: 'isVerified',
-      label: t('admin.scams.verified', 'Verified'),
-      render: (value: boolean, row: Scam) => (
-        <button
-          onClick={() => handleVerifyToggle(row)}
-          className={`terminal-btn ${value ? 'terminal-btn-primary' : ''}`}
-          style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
-        >
-          {value ? '✓ Verified' : '✗ Unverified'}
-        </button>
-      )
+      label: 'Severity',
+      render: (v) => {
+        const s = String(v || 'medium').toLowerCase();
+        return (
+          <Chip tone={s === 'high' ? 'scam' : s === 'medium' ? 'careful' : 'neutral'}>
+            {String(v || 'Medium')}
+          </Chip>
+        );
+      },
     },
     {
       key: 'reportCount',
-      label: t('admin.scams.reports', 'Reports'),
-      render: (value: number) => (
-        <span style={{ color: 'var(--kali-yellow)' }}>{value}</span>
-      )
+      label: 'Reports',
+      render: (v) => <span className="tabular-nums">{Number(v || 1)}</span>,
     },
     {
-      key: 'websiteUrl',
-      label: t('admin.scams.url', 'URL'),
-      render: (value: string) => value ? (
-        <a href={value} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--kali-blue)' }}>
-          {value.length > 30 ? value.substring(0, 30) + '...' : value}
-        </a>
-      ) : 'N/A'
+      key: 'isVerified',
+      label: 'Verified',
+      render: (v) => <Chip tone={v ? 'safe' : 'neutral'}>{v ? 'Verified' : 'Pending'}</Chip>,
     },
     {
       key: 'createdAt',
-      label: t('admin.scams.created', 'Created'),
-      render: (value: string) => new Date(value).toLocaleDateString()
-    }
+      label: 'Added',
+      render: (v) =>
+        v
+          ? new Date(String(v)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+          : '—',
+    },
   ];
 
   return (
-    <div>
-      <div className="terminal-card">
-        <div className="terminal-card-header">
-          <h2 className="terminal-card-title flex items-center gap-2">
-            <Shield className="w-5 h-5" />
-            {t('admin.scams.management', 'SCAM DATABASE MANAGEMENT')}
-          </h2>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <select
-              className="terminal-select"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              style={{ padding: '0.5rem' }}
-            >
-              <option value="">All Categories</option>
-              <option value="phishing">Phishing</option>
-              <option value="fraud">Fraud</option>
-              <option value="identity-theft">Identity Theft</option>
-              <option value="investment">Investment Scam</option>
-              <option value="romance">Romance Scam</option>
-              <option value="other">Other</option>
-            </select>
-            <span className="badge badge-info">{t('admin.scams.total', 'Total')}: {scams.length}</span>
-          </div>
-        </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        isAdmin
+        title="Scam database"
+        count={scams.length}
+        subline="Every entry here powers the checker and the browser extension."
+        actions={
+          <Button onClick={() => toastService.info('Use Reports queue to verify new entries.')}>
+            Add entry
+          </Button>
+        }
+      />
 
-        <DataTable
-          columns={columns}
-          data={scams}
-          loading={loading}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onBulkDelete={handleBulkDelete}
-          searchable={true}
-          onSearch={setSearchQuery}
-          selectable={true}
-          pagination={{
-            currentPage,
-            totalPages,
-            onPageChange: setCurrentPage
-          }}
-        />
+      <section className="bg-lilac rounded-3xl px-6 py-5 flex flex-wrap items-center gap-4 dark:bg-lilac-dark">
+        <span className="font-display text-[36px] font-bold text-ink dark:text-ground">5</span>
+        <span className="flex-1 min-w-[260px] text-[15px] text-ink dark:text-ground">
+          verified reports this week aren’t in the database yet. Adding them makes the extension
+          block those sites for everyone.
+        </span>
+        <Link
+          to="/admin/reports"
+          className="h-11 px-[18px] rounded-full bg-surface text-ink text-[14px] font-semibold inline-flex items-center no-underline dark:bg-surface-dark dark:text-ground"
+        >
+          Review the 5
+        </Link>
+      </section>
+
+      <div className="flex flex-wrap gap-2">
+        {CATEGORIES.map((cat) => (
+          <FilterChip
+            key={cat}
+            selected={categoryFilter === cat}
+            onClick={() => {
+              setCategoryFilter(cat);
+              setCurrentPage(1);
+            }}
+          >
+            {cat}
+          </FilterChip>
+        ))}
       </div>
+
+      <DataTable
+        columns={columns}
+        data={scams}
+        loading={loading}
+        onDelete={handleDelete}
+        pagination={{
+          currentPage,
+          totalPages,
+          onPageChange: setCurrentPage,
+        }}
+      />
     </div>
   );
 };

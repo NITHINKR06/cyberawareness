@@ -13,7 +13,7 @@ import TopicsManager from './components/TopicsManager';
 import ScamsManager from './components/ScamsManager';
 import ReportsManager from './components/ReportsManager';
 import AnalyticsManager from './components/AnalyticsManager';
-import './styles/kali-theme.css';
+import { Skeleton } from '../components/ui';
 
 const AdminPanel: React.FC = () => {
   const { user: contextUser, isLoading: authLoading } = useAuth();
@@ -23,8 +23,8 @@ const AdminPanel: React.FC = () => {
   useEffect(() => {
     const hasDemoAdmin = Boolean(
       localStorage.getItem(DEMO_TOKEN_KEY) &&
-      contextUser &&
-      (contextUser.isAdmin || contextUser.role === 'admin' || contextUser.role === 'superadmin')
+        contextUser &&
+        (contextUser.isAdmin || contextUser.role === 'admin' || contextUser.role === 'superadmin')
     );
 
     if (hasDemoAdmin) {
@@ -48,8 +48,10 @@ const AdminPanel: React.FC = () => {
 
   if (isLoading || authLoading) {
     return (
-      <div className="admin-panel" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <div className="terminal-loader"></div>
+      <div className="min-h-screen bg-ground p-6 dark:bg-ground-dark">
+        <div className="max-w-[1240px] mx-auto">
+          <Skeleton rows={5} />
+        </div>
       </div>
     );
   }
@@ -59,20 +61,18 @@ const AdminPanel: React.FC = () => {
   }
 
   return (
-    <div className="admin-panel">
-      <AdminLayout>
-        <Routes>
-          <Route path="/" element={<AdminDashboard />} />
-          <Route path="/users" element={<UsersManager />} />
-          <Route path="/posts" element={<PostsManager />} />
-          <Route path="/comments" element={<CommentsManager />} />
-          <Route path="/topics" element={<TopicsManager />} />
-          <Route path="/scams" element={<ScamsManager />} />
-          <Route path="/reports" element={<ReportsManager />} />
-          <Route path="/analytics" element={<AnalyticsManager />} />
-        </Routes>
-      </AdminLayout>
-    </div>
+    <AdminLayout>
+      <Routes>
+        <Route path="/" element={<AdminDashboard />} />
+        <Route path="/users" element={<UsersManager />} />
+        <Route path="/posts" element={<PostsManager />} />
+        <Route path="/comments" element={<CommentsManager />} />
+        <Route path="/topics" element={<TopicsManager />} />
+        <Route path="/scams" element={<ScamsManager />} />
+        <Route path="/reports" element={<ReportsManager />} />
+        <Route path="/analytics" element={<AnalyticsManager />} />
+      </Routes>
+    </AdminLayout>
   );
 };
 
