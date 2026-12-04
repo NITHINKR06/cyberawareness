@@ -341,6 +341,12 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   // Delete account permanently
   const deleteAccount = async () => {
     try {
+      if (firebaseUser?.metadata?.lastSignInTime) {
+        const lastSignInMs = new Date(firebaseUser.metadata.lastSignInTime).getTime();
+        if (Number.isFinite(lastSignInMs) && Date.now() - lastSignInMs > 4 * 60 * 1000) {
+          throw new Error('For security, please log out and sign back in before deleting your account.');
+        }
+      }
       await userService.deleteAccount();
       if (firebaseUser) {
         await deleteDoc(doc(db, 'users', firebaseUser.uid));

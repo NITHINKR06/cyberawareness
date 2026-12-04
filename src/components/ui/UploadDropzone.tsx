@@ -14,7 +14,7 @@ export function UploadDropzone({
   files,
   onFilesChange,
   title = 'Add screenshots',
-  subtitle = 'Payment screen, chat, SMS. We blur phone numbers for you.',
+  subtitle = 'Payment screen, chat, or SMS. Crop or blur phone numbers and OTPs before uploading.',
   maxFiles = 5,
   maxSizeMb = 5,
 }: UploadDropzoneProps) {

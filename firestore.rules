@@ -28,7 +28,17 @@ service cloud.firestore {
         request.resource.data.get('isActive', true) == true &&
         request.resource.data.get('isBanned', false) == false;
       allow update: if request.auth != null && request.auth.uid == userId &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin', 'isActive', 'isBanned']);
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'isAdmin', 'isActive', 'isBanned', 'createdAt', 'email'
+        ]) &&
+        request.resource.data.get('totalPoints', 0) >= resource.data.get('totalPoints', 0) &&
+        request.resource.data.get('totalPoints', 0) <= resource.data.get('totalPoints', 0) + 200 &&
+        request.resource.data.get('level', 1) >= resource.data.get('level', 1) &&
+        request.resource.data.get('level', 1) <= resource.data.get('level', 1) + 1 &&
+        request.resource.data.get('currentStreak', 0) >= 0 &&
+        request.resource.data.get('currentStreak', 0) <= resource.data.get('currentStreak', 0) + 1 &&
+        request.resource.data.get('completedModules', []).hasAll(resource.data.get('completedModules', [])) &&
+        request.resource.data.get('completedModules', []).size() <= resource.data.get('completedModules', []).size() + 1;
       // Admins can read all user data
       allow read: if request.auth != null && 
         isAdmin();

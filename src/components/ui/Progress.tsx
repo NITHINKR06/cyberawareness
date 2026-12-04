@@ -92,7 +92,7 @@ export function Progress({
           />
         ))}
         <span
-          style={{ left: `calc(${clamped}% - 12px)` }}
+          style={{ left: `clamp(0px, calc(${clamped}% - 12px), calc(100% - 24px))` }}
           className="absolute -top-1.5 w-6 h-6 rounded-full bg-surface border-4 border-ink box-border dark:bg-surface-dark dark:border-ground"
         />
       </div>

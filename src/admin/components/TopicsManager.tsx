@@ -57,7 +57,7 @@ const TopicsManager: React.FC = () => {
   const handleCreate = async () => {
     try {
       const token = await getFirebaseIdToken();
-      const response = await fetch('${getApiBaseUrl()}/admin/topics', {
+      const response = await fetch(`${getApiBaseUrl()}/admin/topics`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

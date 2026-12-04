@@ -97,6 +97,9 @@ export function optionalFirebaseAuth(req, res, next) {
 
 function requireRole(...roles) {
   return (req, res, next) => verifyIdentity(req, res, () => {
+    if (req.firebaseIdentity?.isDemo) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
     const { role, admin } = req.firebaseIdentity;
     const assignedRole = role ?? (admin === true ? 'admin' : 'user');
     if (!roles.includes(assignedRole)) {
