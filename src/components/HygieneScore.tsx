@@ -1,75 +1,92 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../contexts/FirebaseAuthContext';
+import { userService } from '../services/backendApi';
+import {
+  getHygieneSummary,
+  HYGIENE_FIX_ITEMS,
+  loadHygieneDoneMap,
+  saveHygieneDoneMap,
+} from '../utils/hygiene';
 import FixCard from './hygiene/FixCard';
 import { Button, Card, PageHeader, Progress } from './ui';
 import { toastService } from '../utils/toast';
 
-const FIX_ITEMS = [
-  {
-    id: '2fa',
-    title: 'Turn on 2FA in your banking app',
-    how: 'Settings › Security › Two-step verification.',
-    gain: 8,
-    defaultDone: false,
-  },
-  {
-    id: 'pwd',
-    title: 'Stop reusing your email password',
-    how: 'A password manager makes a unique one for you.',
-    gain: 7,
-    defaultDone: false,
-  },
-  {
-    id: 'breach',
-    title: 'Check your email for breaches',
-    how: 'Change any password that shows up.',
-    gain: 5,
-    defaultDone: false,
-  },
-  {
-    id: 'lock',
-    title: 'Set a screen lock on your phone',
-    how: 'Settings › Lock screen › PIN or biometric.',
-    gain: 3,
-    defaultDone: true,
-  },
-  {
-    id: 'updates',
-    title: 'Turn on automatic updates',
-    how: 'Keep OS and banking apps up to date.',
-    gain: 2,
-    defaultDone: true,
-  },
-];
-
-const HABIT_AREAS = [
-  { name: 'Passwords', note: 'reused on 2+ accounts', value: 55 },
-  { name: 'Links & SMS', note: 'you usually check first', value: 80 },
-  { name: 'Two-factor', note: 'off for your bank app', value: 60 },
-  { name: 'Breaches', note: 'email not checked yet', value: 40 },
-  { name: 'Devices', note: 'auto-updates and screen lock on', value: 95 },
-];
-
 export default function HygieneScore() {
+  const { user } = useAuth();
   const [doneMap, setDoneMap] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(FIX_ITEMS.map((item) => [item.id, item.defaultDone]))
+    loadHygieneDoneMap(user?.id)
   );
+  const [checksCount, setChecksCount] = useState<number>(0);
 
-  const extraScore = FIX_ITEMS.slice(0, 3).reduce(
-    (sum, item) => sum + (doneMap[item.id] ? item.gain : 0),
-    0
-  );
-  const score = Math.min(100, 72 + extraScore);
-  const tier =
-    score >= 85 ? 'Guardian' : score >= 65 ? 'Defender' : score >= 40 ? 'Aware' : 'Beginner';
+  useEffect(() => {
+    setDoneMap(loadHygieneDoneMap(user?.id));
+  }, [user?.id]);
 
+  useEffect(() => {
+    if (!user) return;
+    userService
+      .getHistory()
+      .then((res) => {
+        setChecksCount(Array.isArray(res?.history) ? res.history.length : 0);
+      })
+      .catch(() => setChecksCount(0));
+  }, [user]);
+
+  const { score, tier } = getHygieneSummary(doneMap);
   const doneCount = Object.values(doneMap).filter(Boolean).length;
 
+  const deviceItemsDone =
+    (doneMap.lock ? 50 : 0) + (doneMap.updates ? 50 : 0);
+  const linkScore = Math.min(100, checksCount * 20);
+
+  const habitAreas = [
+    {
+      name: 'Passwords',
+      note: doneMap.pwd ? 'unique email password set' : 'reused passwords not fixed yet',
+      value: doneMap.pwd ? 100 : 0,
+    },
+    {
+      name: 'Links & SMS',
+      note:
+        checksCount > 0
+          ? `${checksCount} message${checksCount === 1 ? '' : 's'} checked`
+          : 'no messages checked yet',
+      value: linkScore,
+    },
+    {
+      name: 'Two-factor',
+      note: doneMap['2fa'] ? 'enabled on your bank app' : 'off for your bank app',
+      value: doneMap['2fa'] ? 100 : 0,
+    },
+    {
+      name: 'Breaches',
+      note: doneMap.breach ? 'email checked for breaches' : 'email not checked yet',
+      value: doneMap.breach ? 100 : 0,
+    },
+    {
+      name: 'Devices',
+      note:
+        deviceItemsDone === 100
+          ? 'auto-updates and screen lock on'
+          : deviceItemsDone === 50
+            ? '1 of 2 device protections on'
+            : 'screen lock & auto-updates not confirmed',
+      value: deviceItemsDone,
+    },
+  ];
+
   const toggleItem = (id: string) => {
-    setDoneMap((prev) => ({ ...prev, [id]: !prev[id] }));
+    setDoneMap((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      saveHygieneDoneMap(next, user?.id);
+      return next;
+    });
   };
 
   const resetQuiz = () => {
-    setDoneMap(Object.fromEntries(FIX_ITEMS.map((item) => [item.id, false])));
+    const empty = Object.fromEntries(HYGIENE_FIX_ITEMS.map((item) => [item.id, false]));
+    setDoneMap(empty);
+    saveHygieneDoneMap(empty, user?.id);
     toastService.info('Hygiene checklist reset.');
   };
 
@@ -77,7 +94,7 @@ export default function HygieneScore() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Your hygiene score"
-        subline="From your 10 answers. It goes up as you fix things below."
+        subline="Based on the security habits you’ve completed below."
         actions={
           <>
             <Button
@@ -136,7 +153,7 @@ export default function HygieneScore() {
 
         <Card title="Five habits" className="lg:col-span-7 rounded-4xl p-6 md:p-8 gap-4">
           <div className="flex flex-col gap-4 pt-1">
-            {HABIT_AREAS.map((area) => {
+            {habitAreas.map((area) => {
               const color =
                 area.value >= 80 ? '#2FA866' : area.value >= 60 ? '#7C5CF0' : '#F2683C';
               return (
@@ -166,12 +183,12 @@ export default function HygieneScore() {
             Fix list
           </h2>
           <span className="text-[14px] text-secondary dark:text-secondary-dark">
-            {doneCount} of {FIX_ITEMS.length} done · tick one when you’ve done it
+            {doneCount} of {HYGIENE_FIX_ITEMS.length} done · tick one when you’ve done it
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {FIX_ITEMS.map((item) => (
+          {HYGIENE_FIX_ITEMS.map((item) => (
             <FixCard
               key={item.id}
               title={item.title}

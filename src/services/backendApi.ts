@@ -272,6 +272,11 @@ export const userService = {
   getLeaderboard: async (limit?: number) => {
     const response = await api.get('/user/leaderboard', { params: { limit } });
     return response.data;
+  },
+
+  deleteAccount: async () => {
+    const response = await api.delete('/user/account');
+    return response.data;
   }
 };
 

@@ -88,7 +88,7 @@ export default function ExtensionPreview() {
             </div>
 
             <div className="flex items-center justify-between px-[18px] py-3 border-t border-line text-[12px] text-secondary dark:border-line-dark dark:text-secondary-dark">
-              <span>Watching · 41 sites today</span>
+              <span>{watching ? 'Protection active · Live URL checks' : 'Protection paused'}</span>
               <Toggle checked={watching} onChange={setWatching} label="Extension protection" />
             </div>
           </div>

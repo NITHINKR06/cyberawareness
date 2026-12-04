@@ -14,31 +14,23 @@ interface LeaderboardUser {
   totalPoints: number;
 }
 
-const FALLBACK_LEADERS: LeaderboardUser[] = [
-  { id: '1', username: 'CyberNinja', totalPoints: 2450 },
-  { id: '2', username: 'SecureUser', totalPoints: 2100 },
-  { id: '3', username: 'SafetyFirst', totalPoints: 1850 },
-  { id: '4', username: 'GuardianPro', totalPoints: 1600 },
-  { id: '5', username: 'PhishHunter', totalPoints: 1400 },
-  { id: '7', username: 'ShieldMaster', totalPoints: 1200 },
-  { id: '8', username: 'CyberWatch', totalPoints: 1050 },
-  { id: '9', username: 'DataDefender', totalPoints: 900 },
-];
-
 export default function Achievements() {
   const { user } = useAuth();
   const [period, setPeriod] = useState<'week' | 'all'>('week');
-  const [leaders, setLeaders] = useState<LeaderboardUser[]>(FALLBACK_LEADERS);
+  const [leaders, setLeaders] = useState<LeaderboardUser[]>([]);
+  const [loadingLeaders, setLoadingLeaders] = useState(true);
 
   useEffect(() => {
+    setLoadingLeaders(true);
     userService
       .getLeaderboard?.()
       ?.then((res: { leaderboard?: LeaderboardUser[] }) => {
-        if (Array.isArray(res?.leaderboard) && res.leaderboard.length > 0) {
+        if (Array.isArray(res?.leaderboard)) {
           setLeaders(res.leaderboard);
         }
       })
-      .catch(() => {});
+      .catch(() => setLeaders([]))
+      .finally(() => setLoadingLeaders(false));
   }, []);
 
   if (!user) return null;
@@ -48,19 +40,22 @@ export default function Achievements() {
   const completedModules = Math.floor(userPoints / 150);
 
   const stampItems = achievements.map((a, idx) => {
-    const unlocked =
+    const currentVal =
       a.requirementType === 'points'
-        ? userPoints >= a.requirementValue
+        ? userPoints
         : a.requirementType === 'modules'
-          ? completedModules >= a.requirementValue
-          : (user.currentStreak || 0) >= a.requirementValue;
+          ? completedModules
+          : user.currentStreak || 0;
+    const unlocked = currentVal >= a.requirementValue;
     const tilts = [-8, 5, -3, 7, -6, 4];
     return {
       id: a.id,
       name: a.name,
       desc: a.description,
       code: a.requirementType === 'streak' ? `${a.requirementValue}D` : String(a.requirementValue),
-      dateOrProgress: unlocked ? 'EARNED' : `0 / ${a.requirementValue}`,
+      dateOrProgress: unlocked
+        ? 'EARNED'
+        : `${Math.min(currentVal, a.requirementValue)} / ${a.requirementValue}`,
       unlocked,
       tilt: tilts[idx % tilts.length],
     };
@@ -163,7 +158,13 @@ export default function Achievements() {
             />
           }
         >
-          <div className="flex items-end gap-2 h-[190px] pt-4 pb-2">
+          {loadingLeaders ? (
+            <div className="py-6 text-[14px] text-secondary dark:text-secondary-dark">
+              Loading leaderboard…
+            </div>
+          ) : (
+            <>
+              <div className="flex items-end gap-2 h-[190px] pt-4 pb-2">
             {podiumOrder.map((entry) => {
               const rank = mergedLeaders.indexOf(entry) + 1;
               const height = rank === 1 ? 'h-[140px]' : rank === 2 ? 'h-[110px]' : 'h-[84px]';
@@ -194,7 +195,7 @@ export default function Achievements() {
                 </div>
               );
             })}
-          </div>
+            </div>
 
           <div className="flex flex-col">
             {restRows.map((entry, idx) => {
@@ -214,7 +215,9 @@ export default function Achievements() {
                 />
               );
             })}
-          </div>
+            </div>
+            </>
+          )}
         </Card>
       </div>
 

@@ -49,13 +49,6 @@ interface Comment {
   createdAt: string;
 }
 
-const RISING_TOPICS = [
-  { t: 'Electricity bill SMS', n: '+212%' },
-  { t: '“Digital arrest” video calls', n: '+148%' },
-  { t: 'Part-time YouTube like jobs', n: '+96%' },
-  { t: 'Fake sale sites', n: '+71%' },
-];
-
 export default function Community() {
   const { user } = useAuth();
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -359,19 +352,30 @@ export default function Community() {
         <aside className="lg:col-span-3 flex flex-col gap-4">
           <section className="bg-peach rounded-3xl p-6 flex flex-col gap-1 dark:bg-peach-dark">
             <h2 className="font-display text-[20px] font-bold text-ink dark:text-ground m-0 mb-2">
-              Rising this week
+              Active topics
             </h2>
-            {RISING_TOPICS.map((item) => (
-              <div
-                key={item.t}
-                className="flex items-center justify-between gap-3 py-2.5 border-t border-[#F5C6A8] text-[14px] dark:border-peach-ink/30"
-              >
-                <span className="text-ink dark:text-ground">{item.t}</span>
-                <span className="font-semibold text-peach-ink dark:text-peach-ink-dark tabular-nums">
-                  {item.n}
-                </span>
-              </div>
-            ))}
+            {topics.length === 0 ? (
+              <span className="text-[14px] text-peach-ink dark:text-peach-ink-dark pt-2 border-t border-[#F5C6A8] dark:border-peach-ink/30">
+                No topics yet.
+              </span>
+            ) : (
+              [...topics]
+                .sort((a, b) => (b.postCount || 0) - (a.postCount || 0))
+                .slice(0, 4)
+                .map((topic) => (
+                  <button
+                    key={topic._id}
+                    type="button"
+                    onClick={() => setSelectedTopic(topic._id)}
+                    className="flex items-center justify-between gap-3 py-2.5 border-t border-[#F5C6A8] text-[14px] text-left bg-transparent border-x-0 border-b-0 cursor-pointer hover:opacity-80 dark:border-peach-ink/30"
+                  >
+                    <span className="text-ink dark:text-ground">{topic.name}</span>
+                    <span className="font-semibold text-peach-ink dark:text-peach-ink-dark tabular-nums">
+                      {topic.postCount || 0} posts
+                    </span>
+                  </button>
+                ))
+            )}
           </section>
 
           <Card title="House rules">

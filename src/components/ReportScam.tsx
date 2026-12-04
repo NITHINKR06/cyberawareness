@@ -67,10 +67,7 @@ export default function ReportScam() {
   const [pincode, setPincode] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tickets, setTickets] = useState<ReportTicket[]>([
-    { id: 'WR-214', title: 'Fake KYC SMS · ₹0 lost', status: 'Reviewing', step: 2 },
-    { id: 'WR-187', title: 'Part-time job scam · ₹2,500', status: 'Resolved', step: 4 },
-  ]);
+  const [tickets, setTickets] = useState<ReportTicket[]>([]);
 
   useEffect(() => {
     reportService
@@ -365,15 +362,21 @@ export default function ReportScam() {
           </h2>
 
           <div className="flex flex-col gap-3">
-            {tickets.map((ticket) => (
-              <TicketCard
-                key={ticket.id}
-                id={ticket.id}
-                title={ticket.title}
-                status={ticket.status}
-                step={ticket.step}
-              />
-            ))}
+            {tickets.length === 0 ? (
+              <div className="p-4 rounded-2xl bg-surface text-[14px] text-secondary dark:bg-surface-dark dark:text-secondary-dark">
+                No reports filed yet. Any scam reports you submit will appear here for tracking.
+              </div>
+            ) : (
+              tickets.map((ticket) => (
+                <TicketCard
+                  key={ticket.id}
+                  id={ticket.id}
+                  title={ticket.title}
+                  status={ticket.status}
+                  step={ticket.step}
+                />
+              ))
+            )}
           </div>
         </aside>
       </div>

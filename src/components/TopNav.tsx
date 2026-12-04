@@ -1,8 +1,10 @@
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/FirebaseAuthContext';
+import { userService } from '../services/backendApi';
+import { getHygieneSummary, loadHygieneDoneMap } from '../utils/hygiene';
 
 export type TopNavActive =
   | 'home'
@@ -36,6 +38,56 @@ const NAV_ITEMS: Array<{
 export function TopNav({ active }: TopNavProps) {
   const { user } = useAuth();
   const { i18n } = useTranslation();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [recentItems, setRecentItems] = useState<Array<{ id: string; text: string; date: string }>>([]);
+  const [hasUnread, setHasUnread] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const hygiene = getHygieneSummary(loadHygieneDoneMap(user?.id));
+
+  useEffect(() => {
+    setHasUnread(hygiene.remainingCount > 0);
+  }, [hygiene.remainingCount]);
+
+  useEffect(() => {
+    if (!notifOpen || !user) return;
+    userService
+      .getHistory()
+      .then((res) => {
+        const list = Array.isArray(res?.history) ? res.history.slice(0, 4) : [];
+        setRecentItems(
+          list.map((item: { _id?: string; id?: string; details?: string; action?: string; target?: string; createdAt?: string }, idx: number) => ({
+            id: item._id || item.id || String(idx),
+            text: item.target || item.details || item.action || 'Activity recorded',
+            date: item.createdAt
+              ? new Date(item.createdAt).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                })
+              : 'Today',
+          }))
+        );
+      })
+      .catch(() => setRecentItems([]));
+  }, [notifOpen, user]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notifOpen]);
 
   const cycleLanguage = () => {
     const langs = ['en', 'hi', 'kn'];
@@ -98,14 +150,75 @@ export function TopNav({ active }: TopNavProps) {
           EN · हिं · ಕ
         </button>
 
-        <Link
-          to="/app/settings"
-          aria-label="Notifications"
-          className="relative w-10 h-10 border border-border rounded-full bg-surface text-ink flex items-center justify-center hover:bg-ground transition-colors dark:bg-surface-dark dark:border-line-dark dark:text-ground walrus-focus"
-        >
-          <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
-          <span className="absolute top-2 right-[9px] w-2 h-2 rounded-full bg-[#F2683C] border-2 border-surface dark:border-surface-dark" />
-        </Link>
+        <div ref={notifRef} className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setNotifOpen((prev) => !prev);
+              setHasUnread(false);
+            }}
+            aria-label="Notifications"
+            aria-expanded={notifOpen}
+            className="relative w-10 h-10 border border-border rounded-full bg-surface text-ink flex items-center justify-center hover:bg-ground transition-colors dark:bg-surface-dark dark:border-line-dark dark:text-ground walrus-focus"
+          >
+            <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            {hasUnread && (
+              <span className="absolute top-2 right-[9px] w-2 h-2 rounded-full bg-[#F2683C] border-2 border-surface dark:border-surface-dark" />
+            )}
+          </button>
+
+          {notifOpen && (
+            <div
+              role="dialog"
+              aria-label="Notifications"
+              className="absolute right-0 mt-2 w-[300px] sm:w-[330px] rounded-3xl bg-surface border border-border shadow-float p-4 z-50 flex flex-col gap-3 dark:bg-surface-dark dark:border-line-dark"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-[16px] font-bold text-ink dark:text-ground">
+                  Notifications
+                </span>
+                <Link
+                  to="/app/profile#settings"
+                  onClick={() => setNotifOpen(false)}
+                  className="text-[12px] font-semibold text-accent no-underline hover:underline"
+                >
+                  Preferences
+                </Link>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {hygiene.nextFix && (
+                  <Link
+                    to="/app/hygiene"
+                    onClick={() => setNotifOpen(false)}
+                    className="p-3 rounded-2xl bg-lilac text-ink no-underline text-[13px] leading-[1.4] hover:opacity-90 dark:bg-lilac-dark dark:text-ground"
+                  >
+                    <b className="font-semibold">Security tip:</b> {hygiene.nextFix.title} (+
+                    {hygiene.nextFix.gain} pts)
+                  </Link>
+                )}
+
+                {recentItems.length > 0 ? (
+                  recentItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 py-2 border-t border-line text-[13px] dark:border-line-dark"
+                    >
+                      <span className="text-ink dark:text-ground truncate">{item.text}</span>
+                      <span className="text-[11px] text-secondary dark:text-secondary-dark shrink-0">
+                        {item.date}
+                      </span>
+                    </div>
+                  ))
+                ) : !hygiene.nextFix ? (
+                  <p className="text-[13px] text-secondary dark:text-secondary-dark m-0 py-2">
+                    You’re all caught up.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </div>
 
         <Link
           to="/app/profile"

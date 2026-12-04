@@ -9,6 +9,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   sendEmailVerification,
+  deleteUser,
   User as FirebaseUser
 } from 'firebase/auth';
 import { 
@@ -16,10 +17,11 @@ import {
   setDoc, 
   getDoc, 
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import { authService, DEMO_TOKEN_KEY, DEMO_USER_KEY } from '../services/backendApi';
+import { authService, userService, DEMO_TOKEN_KEY, DEMO_USER_KEY } from '../services/backendApi';
 import type { User } from '../types';
 
 interface AuthContextType {
@@ -30,6 +32,7 @@ interface AuthContextType {
   updateUser: (updateData: { username?: string; email?: string; currentPassword?: string; newPassword?: string }) => Promise<void>;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   isLoading: boolean;
   isAdmin: boolean;
 }
@@ -335,6 +338,32 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Delete account permanently
+  const deleteAccount = async () => {
+    try {
+      await userService.deleteAccount().catch(() => {});
+      if (firebaseUser) {
+        await deleteDoc(doc(db, 'users', firebaseUser.uid)).catch(() => {});
+        await deleteUser(firebaseUser);
+      }
+      authService.logout();
+      setUser(null);
+      setFirebaseUser(null);
+      localStorage.removeItem('firebaseUserId');
+      localStorage.removeItem('user');
+      if (user?.id) {
+        localStorage.removeItem(`walrus_hygiene_${user.id}`);
+      }
+    } catch (error: unknown) {
+      console.error('Delete account error:', error);
+      const err = error as { code?: string; message?: string };
+      if (err?.code === 'auth/requires-recent-login') {
+        throw new Error('For security, please log out and sign back in before deleting your account.');
+      }
+      throw new Error(err?.message || 'Failed to delete account. Please try again.');
+    }
+  };
+
   const isAdmin = user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin' || user?.role === 'moderator' || false;
 
   return (
@@ -346,6 +375,7 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
       updateUser, 
       refreshUser,
       logout, 
+      deleteAccount,
       isLoading, 
       isAdmin 
     }}>

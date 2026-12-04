@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../config/firebase';
 import { useAuth } from '../contexts/FirebaseAuthContext';
-import { badges } from '../data/mockData';
-import { userService } from '../services/backendApi';
+import { badges, learningModules } from '../data/mockData';
+import { communityService, userService } from '../services/backendApi';
+import { getHygieneSummary, loadHygieneDoneMap } from '../utils/hygiene';
 import CheckBar from './CheckBar';
 import {
   AnchorTile,
@@ -25,22 +28,23 @@ interface ActivityItem {
   createdAt?: string;
 }
 
-const ROUTE_STOPS = ['Basics', 'Fake KYC', 'UPI tricks', 'Loan apps', 'Investment', 'Quiz'];
-
-const TRENDING_POSTS = [
-  { v: 128, t: 'Fake electricity-bill SMS asking to call “officer” — Bengaluru' },
-  { v: 94, t: 'Scammers now use courier “customs duty” video calls' },
-  { v: 61, t: 'How I got my money back after a UPI collect scam' },
-];
+interface TrendingPost {
+  _id: string;
+  title: string;
+  likes?: string[];
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activityHistory, setActivityHistory] = useState<ActivityItem[]>([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
+  const [completedModuleIds, setCompletedModuleIds] = useState<Set<string>>(new Set());
+  const [trendingPosts, setTrendingPosts] = useState<TrendingPost[]>([]);
+  const [loadingTrending, setLoadingTrending] = useState(true);
 
   useEffect(() => {
-    const loadActivities = async () => {
+    const loadDashboardData = async () => {
       if (!user) return;
       try {
         setLoadingActivities(true);
@@ -51,15 +55,39 @@ export default function Dashboard() {
       } finally {
         setLoadingActivities(false);
       }
+
+      try {
+        const userDoc = await getDoc(doc(db, 'users', user.id));
+        if (userDoc.exists()) {
+          const completed = userDoc.data().completedModules || [];
+          setCompletedModuleIds(new Set(completed));
+        }
+      } catch {
+        // Ignore Firestore read error if offline
+      }
     };
-    loadActivities();
+    loadDashboardData();
   }, [user]);
+
+  useEffect(() => {
+    setLoadingTrending(true);
+    communityService
+      .getPosts({ sort: 'popular', limit: 3 })
+      .then((data) => {
+        setTrendingPosts(Array.isArray(data?.posts) ? data.posts.slice(0, 3) : []);
+      })
+      .catch(() => setTrendingPosts([]))
+      .finally(() => setLoadingTrending(false));
+  }, []);
 
   if (!user) return null;
 
-  const totalModules = 7;
-  const completedModules = Math.min(totalModules, Math.floor((user.totalPoints || 0) / 150));
-  const learnPct = Math.min(100, Math.max(15, Math.round((completedModules / totalModules) * 100)));
+  const totalModules = learningModules.length;
+  const completedModules = completedModuleIds.size;
+  const learnPct = totalModules > 0 ? Math.round((completedModules / totalModules) * 100) : 0;
+  const nextModule = learningModules.find((m) => !completedModuleIds.has(m.id)) || null;
+  const routeModules = learningModules.slice(0, 6);
+
   const currentLevel = Math.floor((user.totalPoints || 0) / 250) + 1;
   const pointsInLevel = (user.totalPoints || 0) % 250;
   const levelProgress = Math.round((pointsInLevel / 250) * 100);
@@ -67,7 +95,9 @@ export default function Dashboard() {
 
   const nextBadge = badges.find((b) => (user.totalPoints || 0) < b.requirementPoints);
   const streak = user.currentStreak || 0;
-  const daysActive = Array.from({ length: 7 }, (_, i) => i < Math.min(7, Math.max(1, streak || 5)));
+  const daysActive = Array.from({ length: 7 }, (_, i) => i < Math.min(7, streak));
+
+  const hygiene = getHygieneSummary(loadHygieneDoneMap(user.id));
 
   const todayLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -135,12 +165,14 @@ export default function Dashboard() {
                 style={{ width: `${Math.min(92, learnPct)}%` }}
               />
               <div className="relative flex justify-between">
-                {ROUTE_STOPS.map((name, i) => {
-                  const done = i < 3;
-                  const isCur = i === 3;
+                {routeModules.map((mod, i) => {
+                  const done = completedModuleIds.has(mod.id);
+                  const isCur = nextModule?.id === mod.id;
+                  const shortTitle =
+                    mod.title.length > 14 ? `${mod.title.slice(0, 12).trim()}…` : mod.title;
                   return (
                     <div
-                      key={name}
+                      key={mod.id}
                       className="flex flex-col items-center gap-2 w-20 text-center"
                     >
                       <span
@@ -161,7 +193,7 @@ export default function Dashboard() {
                             : 'text-mint-ink dark:text-mint-ink-dark'
                         }`}
                       >
-                        {name}
+                        {shortTitle}
                       </span>
                     </div>
                   );
@@ -175,10 +207,12 @@ export default function Dashboard() {
               to="/app/modules"
               className="h-11 px-5 rounded-full bg-ink text-surface text-[14px] font-semibold inline-flex items-center no-underline hover:opacity-90 dark:bg-ground dark:text-ink walrus-focus"
             >
-              Continue: UPI collect requests →
+              {nextModule ? `Continue: ${nextModule.title} →` : 'Review all lessons →'}
             </Link>
             <span className="text-[13px] text-mint-ink dark:text-mint-ink-dark">
-              6 min · +40 pts
+              {nextModule
+                ? `+${nextModule.pointsReward} pts`
+                : `${completedModules} / ${totalModules} completed`}
             </span>
           </div>
         </section>
@@ -207,14 +241,22 @@ export default function Dashboard() {
           </span>
           <span className="flex items-baseline gap-2">
             <span className="font-display text-[56px] font-bold leading-none tabular-nums">
-              72
+              {hygiene.score}
             </span>
             <span className="text-[15px] text-lilac-ink dark:text-lilac-ink-dark">
-              / 100 · Defender
+              / 100 · {hygiene.tier}
             </span>
           </span>
-          <span className="text-[14px]">Turn on 2FA in your bank app to gain 8 points.</span>
-          <span className="mt-auto text-[14px] font-semibold pt-2">See 3 quick fixes →</span>
+          <span className="text-[14px]">
+            {hygiene.nextFix
+              ? `${hygiene.nextFix.title} to gain ${hygiene.nextFix.gain} points.`
+              : 'All security hygiene checks completed.'}
+          </span>
+          <span className="mt-auto text-[14px] font-semibold pt-2">
+            {hygiene.remainingCount > 0
+              ? `See ${hygiene.remainingCount} quick ${hygiene.remainingCount === 1 ? 'fix' : 'fixes'} →`
+              : 'Review checklist →'}
+          </span>
         </Link>
 
         <section className="bg-peach rounded-3xl p-6 flex flex-col gap-3 dark:bg-peach-dark">
@@ -229,17 +271,38 @@ export default function Dashboard() {
               All
             </Link>
           </div>
-          {TRENDING_POSTS.map((post) => (
-            <div
-              key={post.t}
-              className="flex items-start gap-3 pt-2.5 border-t border-[#F5C6A8] dark:border-peach-ink/30"
-            >
-              <span className="min-w-[36px] h-7 px-2 rounded-full bg-surface text-ink text-[12px] font-semibold flex items-center justify-center shrink-0 tabular-nums dark:bg-surface-dark dark:text-ground">
-                ▲ {post.v}
+          {loadingTrending ? (
+            <span className="text-[14px] text-peach-ink dark:text-peach-ink-dark">
+              Loading trending posts…
+            </span>
+          ) : trendingPosts.length === 0 ? (
+            <div className="flex flex-col gap-2 pt-2 border-t border-[#F5C6A8] dark:border-peach-ink/30">
+              <span className="text-[14px] leading-[1.4] text-ink dark:text-ground">
+                No community posts yet. Be the first to share a scam alert.
               </span>
-              <span className="text-[14px] leading-[1.4] text-ink dark:text-ground">{post.t}</span>
+              <Link
+                to="/app/community"
+                className="text-[14px] font-semibold text-ink no-underline hover:text-accent dark:text-ground"
+              >
+                Open community →
+              </Link>
             </div>
-          ))}
+          ) : (
+            trendingPosts.map((post) => (
+              <Link
+                key={post._id}
+                to="/app/community"
+                className="flex items-start gap-3 pt-2.5 border-t border-[#F5C6A8] dark:border-peach-ink/30 no-underline hover:opacity-80"
+              >
+                <span className="min-w-[36px] h-7 px-2 rounded-full bg-surface text-ink text-[12px] font-semibold flex items-center justify-center shrink-0 tabular-nums dark:bg-surface-dark dark:text-ground">
+                  ▲ {post.likes?.length || 0}
+                </span>
+                <span className="text-[14px] leading-[1.4] text-ink dark:text-ground">
+                  {post.title}
+                </span>
+              </Link>
+            ))
+          )}
         </section>
 
         <Link
@@ -250,11 +313,12 @@ export default function Dashboard() {
             REWARDS · STAMPS
           </span>
           <div className="flex gap-2.5">
-            {['BRZ', 'SLV', 'GLD', 'PLT'].map((code, idx) => {
-              const unlocked = idx < 3;
+            {badges.slice(0, 4).map((badge, idx) => {
+              const code = ['BRZ', 'SLV', 'GLD', 'PLT'][idx] || 'BDG';
+              const unlocked = (user.totalPoints || 0) >= badge.requirementPoints;
               return (
                 <span
-                  key={code}
+                  key={badge.id}
                   className={`w-[52px] h-[52px] rounded-full flex items-center justify-center text-[12px] font-bold -rotate-6 ${
                     unlocked
                       ? 'bg-surface text-butter-ink border-2 border-butter-ink dark:bg-surface-dark dark:text-butter-ink-dark dark:border-butter-ink-dark'
