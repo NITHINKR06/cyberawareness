@@ -20,6 +20,7 @@ const Settings = lazy(() => import('../components/Settings'));
 const Community = lazy(() => import('../components/Community'));
 const AdminPanel = lazy(() => import('../admin/AdminPanel'));
 const FirebaseAdminLogin = lazy(() => import('../components/FirebaseAdminLogin'));
+const HygieneScore = lazy(() => import('../components/HygieneScore'));
 
 const routeLoading = <p role="status" className="p-6 text-center">Loading page…</p>;
 
@@ -48,6 +49,10 @@ export const router = createBrowserRouter([
       {
         path: 'community',
         element: <Suspense fallback={routeLoading}><Community /></Suspense>,
+      },
+      {
+        path: 'hygiene',
+        element: <Suspense fallback={routeLoading}><HygieneScore /></Suspense>,
       },
       {
         path: 'timemachine',
@@ -104,6 +109,10 @@ export const router = createBrowserRouter([
       {
         path: 'community',
         element: <Suspense fallback={routeLoading}><Community /></Suspense>,
+      },
+      {
+        path: 'hygiene',
+        element: <Suspense fallback={routeLoading}><HygieneScore /></Suspense>,
       },
     ],
   },
