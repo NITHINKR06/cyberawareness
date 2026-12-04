@@ -320,6 +320,11 @@ export const communityService = {
   createComment: async (postId: string, content: string) => {
     const response = await api.post(`/community/posts/${postId}/comments`, { content });
     return response.data;
+  },
+
+  likePost: async (postId: string) => {
+    const response = await api.post(`/community/posts/${postId}/like`);
+    return response.data;
   }
 };
 

@@ -31,27 +31,36 @@ function mapResultToVerdict(result: AnalysisResult): {
   reasons: string[];
   sources: string[];
 } {
-  const rawScore = Number(result.riskScore ?? 0);
+  const rawScore = Number(result.threatScore ?? result.confidence ?? 0);
   const score10 = rawScore > 10 ? rawScore / 10 : rawScore;
-  const riskLevel = (result.riskLevel || '').toLowerCase();
+  const threatLevel = (result.threatLevel || '').toLowerCase();
+  const verdictText = (result.verdict || '').toLowerCase();
 
   let verdict: VerdictType = 'safe';
-  if (riskLevel.includes('high') || riskLevel.includes('scam') || score10 >= 7) {
+  if (
+    threatLevel === 'dangerous' ||
+    verdictText.includes('scam') ||
+    verdictText.includes('danger') ||
+    score10 >= 7
+  ) {
     verdict = 'scam';
-  } else if (riskLevel.includes('medium') || riskLevel.includes('warn') || score10 >= 4) {
+  } else if (
+    threatLevel === 'suspicious' ||
+    verdictText.includes('suspicious') ||
+    verdictText.includes('warn') ||
+    score10 >= 4
+  ) {
     verdict = 'careful';
   }
 
   const reasons =
-    (result.warnings && result.warnings.length > 0 ? result.warnings : null) ||
-    (result.reasons && result.reasons.length > 0 ? result.reasons : null) ||
-    (result.indicators && result.indicators.length > 0 ? result.indicators : null) || [
-      result.explanation || 'Analysis completed.',
+    (result.indicators && result.indicators.length > 0 ? result.indicators : null) ||
+    (result.recommendations && result.recommendations.length > 0 ? result.recommendations : null) || [
+      result.reasoning || result.summary || result.verdict || 'Analysis completed.',
     ];
 
   const sources = ['AI model', 'Patterns'];
-  if (result.virusTotal) sources.push('VirusTotal');
-  if (result.phishTank) sources.push('PhishTank');
+  if (result.source) sources.push(result.source);
 
   return { verdict, score: score10, reasons, sources };
 }
@@ -165,7 +174,6 @@ export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?
               <TextAnalyzer
                 onAnalysisComplete={handleTextAnalysisComplete}
                 onError={handleError}
-                showImageUpload={activeTab === 'image'}
               />
             )}
           </div>
