@@ -15,9 +15,10 @@ const STORAGE_KEY_URL_INPUT = 'scamAnalyzer_urlInput';
 interface UrlAnalyzerProps {
   onAnalysisComplete: (result: AnalysisResult) => void;
   onError: (error: string) => void;
+  onLoadingChange?: (loading: boolean) => void;
 }
 
-export default function UrlAnalyzer({ onAnalysisComplete, onError }: UrlAnalyzerProps) {
+export default function UrlAnalyzer({ onAnalysisComplete, onError, onLoadingChange }: UrlAnalyzerProps) {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
@@ -63,6 +64,7 @@ export default function UrlAnalyzer({ onAnalysisComplete, onError }: UrlAnalyzer
     }
 
     setIsProcessing(true);
+    onLoadingChange?.(true);
     onError('');
     setScanStatus('Initializing deep security scan...');
 
@@ -151,6 +153,7 @@ export default function UrlAnalyzer({ onAnalysisComplete, onError }: UrlAnalyzer
       }
     } finally {
       setIsProcessing(false);
+      onLoadingChange?.(false);
       setScanStatus('');
     }
   };

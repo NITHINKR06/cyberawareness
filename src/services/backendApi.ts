@@ -11,7 +11,7 @@ const normalizeApiBaseUrl = (rawUrl?: string) => {
 
 // Use environment variable for API URL, fallback to relative path for production
 const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL) ||
-  (import.meta.env.PROD ? 'https://cyberawareness.onrender.com/api' : 'http://localhost:5000/api');
+  (import.meta.env.PROD ? 'https://cyberawareness-backend-acky.onrender.com/api' : 'http://localhost:5000/api');
 
 // Export API base URL for use in components that need direct fetch calls
 export const getApiBaseUrl = () => {
@@ -50,12 +50,20 @@ api.interceptors.response.use(
     // Handle network errors (connection refused, server down, etc.)
     if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
       console.error('API Error: Backend server is not running or unreachable.');
-      toastService.error('Please try again later.');
+      window.dispatchEvent(new CustomEvent('walrus:server-waking'));
+      toastService.error('Server is waking up. Please wait a moment…');
     }
     // Handle timeout errors
     else if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
       console.error('API Error: Request timeout. Server may be slow or unavailable.');
-      toastService.error('Please try again later.');
+      window.dispatchEvent(new CustomEvent('walrus:server-waking'));
+      toastService.error('Server is waking up. Please wait a moment…');
+    }
+    // Handle Render gateway / cold-start errors
+    else if ([502, 503, 504].includes(error.response?.status)) {
+      console.error('API Error: Gateway/unavailable', error.response?.status);
+      window.dispatchEvent(new CustomEvent('walrus:server-waking'));
+      toastService.error('Server is waking up. Please wait a moment…');
     }
     // Handle specific error codes
     else if (error.response?.status === 501) {
