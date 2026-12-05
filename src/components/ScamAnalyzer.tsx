@@ -5,7 +5,7 @@ import GuestAnalyzerDemo from './scamAnalyzer/GuestAnalyzerDemo';
 import TextAnalyzer from './scamAnalyzer/TextAnalyzer';
 import UrlAnalyzer from './scamAnalyzer/UrlAnalyzer';
 import VerdictCard, { VerdictType } from './scamAnalyzer/VerdictCard';
-import { Card, Chip, EmptyState, PageHeader, Tabs } from './ui';
+import { Card, Chip, EmptyState, PageHeader, Tabs, ThoughtLine, ThoughtLineStatus } from './ui';
 import { userService } from '../services/backendApi';
 
 const STORAGE_KEYS = {
@@ -87,6 +87,30 @@ export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?
   );
   const [historyFilter, setHistoryFilter] = useState<'all' | 'scam' | 'safe'>('all');
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const thoughtStatus: ThoughtLineStatus = isAnalyzing
+    ? 'thinking'
+    : error
+      ? 'error'
+      : result
+        ? 'done'
+        : 'idle';
+
+  const thoughtSteps =
+    activeTab === 'url'
+      ? [
+          'Resolving URL & domain info',
+          'Inspecting SSL & security headers',
+          'Checking threat databases',
+          'Generating AI verdict',
+        ]
+      : [
+          'Scanning message patterns',
+          'Checking phishing & UPI indicators',
+          'Running AI analysis',
+          'Preparing verdict',
+        ];
 
   useEffect(() => {
     if (result) localStorage.setItem(STORAGE_KEYS.RESULT, JSON.stringify(result));
@@ -169,11 +193,13 @@ export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?
               <UrlAnalyzer
                 onAnalysisComplete={handleUrlAnalysisComplete}
                 onError={handleError}
+                onLoadingChange={setIsAnalyzing}
               />
             ) : (
               <TextAnalyzer
                 onAnalysisComplete={handleTextAnalysisComplete}
                 onError={handleError}
+                onLoadingChange={setIsAnalyzing}
               />
             )}
           </div>
@@ -183,7 +209,15 @@ export default function ScamAnalyzer({ showGuestDemo = false }: { showGuestDemo?
           </p>
         </section>
 
-        <section className="lg:col-span-7" aria-label="Verdict">
+        <section className="lg:col-span-7 flex flex-col gap-3" aria-label="Verdict">
+          {thoughtStatus !== 'idle' && (
+            <ThoughtLine
+              status={thoughtStatus}
+              title={activeTab === 'url' ? 'Inspecting link' : 'Analyzing message'}
+              steps={thoughtSteps}
+              tone="sky"
+            />
+          )}
           {error ? (
             <div className="bg-rose text-rose-ink rounded-3xl p-7 flex flex-col gap-3 dark:bg-rose-dark dark:text-rose-ink-dark">
               <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">

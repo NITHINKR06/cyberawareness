@@ -48,6 +48,8 @@ export { TextArea } from './TextArea';
 export type { TextAreaProps } from './TextArea';
 export { TextField } from './TextField';
 export type { TextFieldProps } from './TextField';
+export { ThoughtLine } from './ThoughtLine';
+export type { ThoughtLineProps, ThoughtLineStatus } from './ThoughtLine';
 export { Toggle } from './Toggle';
 export type { ToggleProps } from './Toggle';
 export { UploadDropzone } from './UploadDropzone';

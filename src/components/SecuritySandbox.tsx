@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { analyzeContent, analyzeContentVulnerable } from '../services/backendApi';
-import { Card, Chip, PageHeader } from './ui';
+import { Card, Chip, PageHeader, ThoughtLine } from './ui';
 
 interface AttackItem {
   id: string;
@@ -63,6 +63,7 @@ export default function SecuritySandbox() {
   const [weakOutput, setWeakOutput] = useState<string>(ATTACKS[0].fallbackWeak);
   const [strongOutput, setStrongOutput] = useState<string>(ATTACKS[0].fallbackStrong);
   const [connected, setConnected] = useState(false);
+  const [hasRun, setHasRun] = useState(false);
 
   const active = ATTACKS[selectedIdx];
 
@@ -74,6 +75,7 @@ export default function SecuritySandbox() {
 
   const runBoth = async (item: AttackItem) => {
     setIsLoading(true);
+    setHasRun(true);
     try {
       const [unsecured, secured] = await Promise.all([
         analyzeContentVulnerable('text', item.prompt).catch(() => null),
@@ -154,6 +156,19 @@ export default function SecuritySandbox() {
           </button>
         </div>
       </section>
+
+      {(isLoading || hasRun) && (
+        <ThoughtLine
+          status={isLoading ? 'thinking' : 'done'}
+          title="Testing prompt resistance"
+          steps={[
+            'Sending prompt to plain AI',
+            'Sending prompt to WALRUS',
+            'Comparing instruction resistance',
+          ]}
+          tone="lilac"
+        />
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <Card

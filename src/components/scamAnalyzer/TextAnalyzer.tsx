@@ -14,9 +14,10 @@ const STORAGE_KEY_TEXT_INPUT = 'scamAnalyzer_textInput';
 interface TextAnalyzerProps {
   onAnalysisComplete: (result: AnalysisResult) => void;
   onError: (error: string) => void;
+  onLoadingChange?: (loading: boolean) => void;
 }
 
-export default function TextAnalyzer({ onAnalysisComplete, onError }: TextAnalyzerProps) {
+export default function TextAnalyzer({ onAnalysisComplete, onError, onLoadingChange }: TextAnalyzerProps) {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
   const [textInput, setTextInput] = useState<string>(() => {
@@ -43,6 +44,7 @@ export default function TextAnalyzer({ onAnalysisComplete, onError }: TextAnalyz
     }
 
     setIsProcessing(true);
+    onLoadingChange?.(true);
     onError('');
 
     try {
@@ -110,6 +112,7 @@ export default function TextAnalyzer({ onAnalysisComplete, onError }: TextAnalyz
       }));
     } finally {
       setIsProcessing(false);
+      onLoadingChange?.(false);
     }
   };
 
