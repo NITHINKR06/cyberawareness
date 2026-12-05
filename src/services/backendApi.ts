@@ -9,9 +9,9 @@ const normalizeApiBaseUrl = (rawUrl?: string) => {
   return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
 };
 
-// Use environment variable for API URL, fallback to relative path for production
+// Use VITE_API_URL when configured, otherwise relative /api in production or localhost in dev
 const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL) ||
-  (import.meta.env.PROD ? 'https://cyberawareness-backend-acky.onrender.com/api' : 'http://localhost:5000/api');
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 // Export API base URL for use in components that need direct fetch calls
 export const getApiBaseUrl = () => {
@@ -398,20 +398,26 @@ export const isAuthenticated = () => {
 // Keep-alive service to prevent Render server from sleeping
 export const keepAliveService = {
   ping: async () => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch(`${API_BASE_URL}/health`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
       });
-      if (!response.ok) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
         throw new Error(`Server responded with status ${response.status}`);
       }
       return response;
     } catch (error) {
       console.warn('Keep-alive ping failed:', error);
       return null;
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 };
